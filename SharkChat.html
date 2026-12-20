@@ -509,7 +509,7 @@ function renderMessageHTML(e){
   if(m.glowEnabled==="true" || m.glowEnabled===true){
     style += `text-shadow:0 0 8px ${m.glowColor||"#ffff00"};`
   }
-    const del = (m.name===username || username==="SharkTomato")
+    const del = (m.name===username || username==="NekoSharky")
     ? `<span class="delete" onclick="deleteMsg('${e.key}','${String(m.name).replace(/'/g,"\\'")}')">[削除]</span>`
     : ''
 
@@ -838,7 +838,7 @@ if(cmd==="/sanes"){
   db.ref("channel"+currentChannel).push({
     name:"システム",
     avatar:"",
-    text:'<img src="https://media.tenor.com/r0GIKcYiA3kAAAAi/sans-dance.gif" alt="a black and white drawing of sans from undertale"/>',
+    text:'<img src="https://media.tenor.com/r0GIKcYiA3kAAAAi/sans-dance.gif"/>',
     timestamp:Date.now(),
     textColor:"#ffffff",
     glowEnabled:"false",
@@ -850,7 +850,7 @@ if(cmd==="/fuck"){
   db.ref("channel"+currentChannel).push({
     name:"システム",
     avatar:"",
-    text:'<img src="https://media1.tenor.com/m/KlOvFD0acnsAAAAC/fuck-you-fuck.gif" alt="a green uno card with three middle fingers pointing in opposite directions"/>',
+    text:'<img src="https://media1.tenor.com/m/KlOvFD0acnsAAAAC/fuck-you-fuck.gif"/>',
     timestamp:Date.now(),
     textColor:"#ffffff",
     glowEnabled:"false",
