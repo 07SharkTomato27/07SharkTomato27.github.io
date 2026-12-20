@@ -2,880 +2,1325 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>SC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SharkChat</title>
 <link rel="icon" href="icon/favicon3.ico" type="image/x-icon">
 <style>
-body {
+:root {
+  color-scheme: dark;
+  font-family: sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html, body {
+  width: 100%;
+  height: 100%;
   margin: 0;
   padding: 0;
-  font-family: sans-serif;
-  background: linear-gradient(to bottom right, #1e1e2f, #3a3a5c);
-  color: white;
+  overflow: hidden;
+}
+body {
+  color: #fff;
+  background: linear-gradient(135deg, #1e1e2f, #3a3a5c);
+}
+button, input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
 }
 #login {
   display: flex;
-  height: 100vh;
-  justify-content: center;
+  width: 100%;
+  height: 100%;
   align-items: center;
+  justify-content: center;
   flex-direction: column;
+  gap: 12px;
+}
+#login h2 {
+  margin: 0 0 8px;
+}
+#login input {
+  width: min(280px, calc(100vw - 40px));
+  padding: 12px;
+  color: #fff;
+  background: #242631;
+  border: 1px solid #606477;
+  border-radius: 7px;
+  outline: none;
+}
+#login button {
+  min-width: 120px;
+  padding: 10px 18px;
+  color: #fff;
+  background: #5865f2;
+  border: 0;
+  border-radius: 7px;
+}
+#login button:disabled {
+  opacity: .65;
+  cursor: wait;
 }
 #app {
   display: none;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
 }
 #main {
   display: flex;
+  width: 100%;
   height: 100%;
+  min-width: 0;
 }
 #channels {
-  width: 220px;
-  background: #2f3136;
-  padding: 10px;
-  box-sizing: border-box;
   display: flex;
+  flex: 0 0 240px;
   flex-direction: column;
-  gap: 5px;
-}
-.channel {
-  padding: 5px;
-  cursor: pointer;
-}
-.channel:hover {
-  background: #40444b;
-}
-.active {
-  background: #5865f2;
-}
-#chat {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background: #36393f;
-}
-#chat-header {
-  padding: 10px;
-  background: #202225;
-  border-bottom: 1px solid #444;
-}
-#messages {
-  flex: 1;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px;
   overflow-y: auto;
-  padding: 10px;
+  background: #2f3136;
 }
-#input-box {
-  display: flex;
-  border-top: 1px solid #444;
-}
-#input-box input {
-  flex: 1;
-  padding: 10px;
-  border: none;
-}
-#input-box button {
-  padding: 10px;
-  background: #7289da;
-  border: none;
-  color: white;
-}
-.msg {
-  margin-bottom: 5px;
-}
-.msg:hover .delete {
-  display: inline;
-}
-.delete {
-  display: none;
-  color: red;
-  cursor: pointer;
-  margin-left: 10px;
+#channels h3 {
+  margin: 3px 0 8px;
 }
 #user-settings {
-  margin-bottom: 10px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  align-items: stretch;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+#username, #msg {
+  min-width: 0;
+}
+#username, #settings-panel input:not([type="checkbox"]):not([type="color"]) {
+  padding: 8px;
+  color: #fff;
+  background: #202225;
+  border: 1px solid #50535d;
+  border-radius: 5px;
+}
+#avatar {
+  width: 100%;
+  font-size: 12px;
 }
 #avatar-preview {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   object-fit: cover;
+  background: #444;
+}
+#settings-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-width: 36px;
+  height: 34px;
+  padding: 0;
+  color: #fff;
+  background: #454955;
+  border: 0;
+  border-radius: 5px;
+  font-size: 19px;
 }
 #settings-panel {
   display: none;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px;
+  background: #25272d;
+  border-radius: 7px;
 }
-.vc-channel {
-  background: #2f3136;
-  padding: 5px;
+#settings-panel label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+#settings-panel input[type="color"] {
+  width: 38px;
+  min-width: 38px;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#settings-panel select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+  color: #fff;
+  background: #202225;
+  border: 1px solid #50535d;
   border-radius: 5px;
-  margin-top: 5px;
+  font: inherit;
+  font-size: 12px;
 }
-.vc-users {
+#settings-panel .font-setting-label {
+  grid-template-columns: minmax(0, 1fr);
+}
+#settings-panel input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+.channel {
+  padding: 8px 9px;
+  color: #d5d7dc;
+  cursor: pointer;
+  border-radius: 5px;
+  user-select: none;
+}
+.channel:hover {
+  background: #40444b;
+}
+.channel.active {
+  color: #fff;
+  background: #5865f2;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+#chat {
   display: flex;
-  gap: 5px;
-  margin-top: 5px;
-  flex-wrap: wrap;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #36393f;
 }
-.vc-join-btn {
-  margin-top: 5px;
-  padding: 3px 6px;
-  background: #43b581;
-  border: none;
-  color: white;
-  cursor: pointer;
-  border-radius: 3px;
+#chat-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 9px 14px;
+  background: #202225;
+  border-bottom: 1px solid #444;
 }
-.vc-mic-btn {
-  margin-top: 5px;
-  padding: 3px 6px;
-  background: #faa61a;
-  border: none;
-  color: white;
-  cursor: pointer;
-  border-radius: 3px;
+#channel-title {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#resetBtn {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  color: #ddd;
+  background: #393c43;
+  border: 0;
+  border-radius: 5px;
+  font-size: 14px;
+}
+#resetBtn:hover {
+  background: #a33f48;
+}
+#messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  scroll-behavior: auto;
 }
 .msg {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 6px 8px;
+  gap: 9px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 0 7px;
+  padding: 7px 8px;
   border-radius: 6px;
-  transition: background 0.2s;
-  max-width: 600px;
+  transition: background .15s;
 }
-
 .msg:hover {
-  background: rgba(255,255,255,0.05);
+  background: rgba(255,255,255,.055);
 }
-
-.msg > img {
-  width: 47px;
-  height: 47px;
+.msg-avatar {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  flex-shrink: 0;
-  image-rendering: auto;
   object-fit: cover;
-  object-position: center;
+  background: #444;
 }
-
-.msg-image {
-  width: auto;
-  height: auto;
-  max-width: 200px;
-  max-height: 200px;
-  border-radius: 8px;
-  object-fit: contain;
-}
-
 .msg-content {
   flex: 1;
   min-width: 0;
-  word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
-
-.msg-embed {
-  margin-top: 6px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: none;
+.msg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+  min-height: 20px;
+}
+.msg-name {
+  font-weight: 700;
+}
+.msg-date {
+  color: #aaa;
+  font-size: 11px;
+}
+.msg-action {
+  display: none;
+  padding: 0 2px;
+  color: #bbb;
+  background: transparent;
+  border: 0;
+  font-size: 11px;
+}
+.msg-action.delete {
+  color: #ff7777;
+}
+.msg:hover .msg-action, .msg:focus-within .msg-action {
   display: inline-block;
-  width: auto;
 }
-.msg-embed img {
-  display: inline-block;
-  background: none;
-  max-width: 200px;
-  max-height: 200px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 8px;
+.msg-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.45;
 }
-
-.msg-embed video,
-.msg-embed iframe {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 8px;
-  object-fit: contain;
-}
-
-.msg .edit {
-  color:#888;
-  font-size:0.8em;
-  cursor:pointer;
-  display:none;
-  margin-left:4px;
-}
-.msg:hover .delete,
-.msg:hover .edit {
-  display:inline;
+.msg-text a {
+  color: #55baff;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 .msg-edited {
-  color:#888;
-  font-size:0.75em;
-  margin-left:4px;
+  margin-top: 2px;
+  color: #999;
+  font-size: 11px;
 }
-
+.msg-embed {
+  display: block;
+  max-width: min(420px, 100%);
+  margin-top: 7px;
+}
+.msg-embed img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.msg-embed video {
+  display: block;
+  width: min(420px, 100%);
+  max-height: 320px;
+  background: #111;
+  border-radius: 8px;
+}
+.msg-embed audio {
+  display: block;
+  width: min(360px, 100%);
+}
+.msg-embed iframe {
+  display: block;
+  width: min(420px, 100%);
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;
+}
+#input-box {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #444;
+  background: rgba(20,20,24,.25);
+}
+#msg {
+  flex: 1;
+  padding: 11px;
+  color: #fff;
+  background: #25272d;
+  border: 1px solid #50535d;
+  border-radius: 6px;
+  outline: none;
+}
+#send-button {
+  flex: 0 0 auto;
+  padding: 8px 13px;
+  color: #fff;
+  background: #5865f2;
+  border: 0;
+  border-radius: 6px;
+}
+#send-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.channel, button, #settings-panel, .msg, .msg-embed, #chat-header {
+  transition: background-color .2s ease, color .2s ease, transform .2s ease, opacity .2s ease, box-shadow .2s ease;
+}
+.channel:hover { transform: translateX(3px); }
+button:hover { filter: brightness(1.12); }
+button:active { transform: scale(.96); }
+#settings-panel { transform-origin: top; animation: settings-in .22s ease both; }
+.msg { animation: message-in .24s cubic-bezier(.2,.75,.25,1) both; }
+.msg:hover { transform: translateX(2px); }
+.msg-embed { animation: embed-in .28s ease both; }
+.msg-embed iframe { background: #17191f; }
+@keyframes message-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes embed-in {
+  from { opacity: 0; transform: translateY(5px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes settings-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@media (max-width: 650px) {
+  #channels {
+    flex-basis: 165px;
+    padding: 8px;
+  }
+  #messages {
+    padding: 7px;
+  }
+  .msg-avatar {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+  #input-box {
+    padding: 7px;
+  }
+  #send-button {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 430px) {
+  #channels {
+    flex-basis: 135px;
+    padding: 6px;
+  }
+  .channel {
+    padding: 7px 5px;
+    font-size: 12px;
+  }
+  #username {
+    font-size: 12px;
+  }
+  #chat-header {
+    min-height: 42px;
+    padding: 7px 9px;
+  }
+  #messages {
+    padding: 4px;
+  }
+  .msg {
+    gap: 6px;
+    padding: 5px 3px;
+  }
+  .msg-avatar {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.4.7/dist/peerjs.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 </head>
 <body>
 <div id="login">
-<h2>PASS</h2>
-<input type="password" id="password" placeholder="パスワード">
-<button id="enter-button">入る</button>
+  <h2>SharkChat</h2>
+  <input type="password" id="password" placeholder="パスワード" autocomplete="current-password">
+  <button id="enter-button" type="button">入る</button>
+  <div id="login-status" aria-live="polite"></div>
 </div>
-
 <div id="app">
-<div id="main">
-<div id="channels">
-<h3>SharkChat</h3>
-<div id="user-settings">
-<input id="username" placeholder="名前を入力">
-<input type="file" id="avatar" accept="image/*">
-<img id="avatar-preview" src="" alt="avatar">
-<button id="settings-button">⚙</button>
+  <div id="main">
+    <aside id="channels">
+      <h3>SharkChat</h3>
+      <div id="user-settings">
+        <input id="username" maxlength="32" placeholder="名前を入力">
+        <input type="file" id="avatar" accept="image/*">
+        <img id="avatar-preview" src="icon/favicon3.ico" alt="avatar">
+        <button id="settings-button" type="button" aria-label="設定" title="設定">⚙</button>
+      </div>
+      <div id="settings-panel">
+        <label class="font-setting-label">フォント
+          <select id="font-setting">
+            <option value="sans-serif">標準（ゴシック）</option>
+            <option value="serif">明朝体（serif）</option>
+            <option value="monospace">等幅（monospace）</option>
+            <option value="cursive">手書き風（cursive）</option>
+            <option value="fantasy">装飾（fantasy）</option>
+            <option value='"Yu Gothic", "游ゴシック", sans-serif'>游ゴシック / Yu Gothic</option>
+            <option value='"Meiryo", "メイリオ", sans-serif'>メイリオ / Meiryo</option>
+            <option value='"BIZ UDPGothic", "BIZ UDPゴシック", sans-serif'>BIZ UDPゴシック</option>
+            <option value='"MS Gothic", "ＭＳ ゴシック", monospace'>MS ゴシック</option>
+            <option value='"MS PGothic", "ＭＳ Ｐゴシック", sans-serif'>MS Pゴシック</option>
+            <option value='"Yu Mincho", "游明朝", serif'>游明朝 / Yu Mincho</option>
+            <option value='"MS Mincho", "ＭＳ 明朝", serif'>MS 明朝</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="Verdana, sans-serif">Verdana</option>
+            <option value="Tahoma, sans-serif">Tahoma</option>
+            <option value='"Trebuchet MS", sans-serif'>Trebuchet MS</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value='"Times New Roman", serif'>Times New Roman</option>
+            <option value='"Courier New", monospace'>Courier New</option>
+            <option value="Consolas, monospace">Consolas</option>
+            <option value="Impact, fantasy">Impact</option>
+            <option value='"Comic Sans MS", cursive'>Comic Sans MS</option>
+          </select>
+        </label>
+        <label>自分の名前の色 <input id="text-color-setting" type="color" value="#ffffff"></label>
+        <label>背景色1 <input id="color1-setting" type="color" value="#1e1e2f"></label>
+        <label>背景色2 <input id="color2-setting" type="color" value="#3a3a5c"></label>
+        <label>自分の文字色 <input type="color" id="my-text-color" value="#ffffff"></label>
+        <label>輝くメッセージ <input type="checkbox" id="glow-enabled"></label>
+        <label>輝く色 <input type="color" id="glow-color" value="#ffff00"></label>
+      </div>
+      <div class="channel active" data-index="0"># 喋る1</div>
+      <div class="channel" data-index="1"># 速報</div>
+      <div class="channel" data-index="2"># 喋る2</div>
+      <div class="channel" data-index="3"># 喋る3</div>
+</aside>
+    <main id="chat">
+      <div id="chat-header">
+        <span id="channel-title"># 喋る1</span>
+        <button id="resetBtn" type="button" title="このチャンネルをリセット">🗑️</button>
+      </div>
+      <div id="messages" aria-live="polite"></div>
+      <div id="input-box">
+        <input id="msg" placeholder="メッセージを入力" autocomplete="off">
+        <button id="send-button" type="button">送信</button>
+      </div>
+    </main>
+  </div>
 </div>
-<div id="settings-panel">
-<label>フォント: <input id="font-setting" placeholder="例: sans-serif"></label>
-<label>文字の色: <input id="text-color-setting" type="color"></label>
-<label>色1: <input id="color1-setting" type="color"></label>
-<label>色2: <input id="color2-setting" type="color"></label>
-<label>自分の文字色: <input type="color" id="my-text-color" value="#ffffff"></label>
-<label>輝くメッセージ: <input type="checkbox" id="glow-enabled"></label>
-<label>輝く色: <input type="color" id="glow-color" value="#ffff00"></label>
-</div>
-<div class="channel active" data-index="0"># 喋る1</div>
-<div class="channel" data-index="1"># 速報</div>
-<div class="channel" data-index="2"># 喋る2</div>
-<div class="channel" data-index="3"># 喋る3</div>
-<div class="vc-channel" data-index="0">
-VC1
-<button class="vc-join-btn">入る/出る</button>
-<button class="vc-mic-btn">マイクON</button>
-<div class="vc-users"></div>
-</div>
-<div class="vc-channel" data-index="1">
-VC2
-<button class="vc-join-btn">入る/出る</button>
-<button class="vc-mic-btn">マイクON</button>
-<div class="vc-users"></div>
-</div>
-</div>
-
-<div id="chat">
-<div id="chat-header"># 喋る1</div>
-<div id="messages"></div>
-<div id="resetBtn" style="position:fixed;left:10px;bottom:10px;font-size:20px;cursor:pointer">🗑️</div>
-<div id="input-box">
-<input id="msg" placeholder="メッセージを入力">
-<button id="send-button">enterで送信</button>
-</div>
-</div>
-</div>
-</div>
-
 <script>
 const firebaseConfig = {
-  apiKey:"AIzaSyCPF0ieugcs05fLXYahHdaE5JCeXgOIw3A",
-  authDomain:"sharkchat-9a0a5.firebaseapp.com",
-  databaseURL:"https://sharkchat-9a0a5-default-rtdb.firebaseio.com",
-  projectId:"sharkchat-9a0a5",
-  storageBucket:"sharkchat-9a0a5.appspot.com",
-  messagingSenderId:"932358584876",
-  appId:"1:932358584876:web:afa8b9f8515c0ac6826f89"
+  apiKey: "AIzaSyCPF0ieugcs05fLXYahHdaE5JCeXgOIw3A",
+  authDomain: "sharkchat-9a0a5.firebaseapp.com",
+  databaseURL: "https://sharkchat-9a0a5-default-rtdb.firebaseio.com",
+  projectId: "sharkchat-9a0a5",
+  storageBucket: "sharkchat-9a0a5.appspot.com",
+  messagingSenderId: "932358584876",
+  appId: "1:932358584876:web:afa8b9f8515c0ac6826f89"
 };
-const _0x4e3 = [55,48,55,49,48,55];
-function getPass(){ return _0x4e3.map(n=>String.fromCharCode(n)).join(''); }
+
+const LOGIN_PASSWORD = "707107";
+const RESET_PASSWORD = "0727";
+const CHANNEL_NAMES = ["# 喋る1", "# 速報", "# 喋る2", "# 喋る3"];
+const DEFAULT_AVATAR = "icon/favicon3.ico";
+const ADMIN_NAMES = new Set(["SharkTomato", "NekoSharky"]);
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const auth = firebase.auth();
 
-async function loginWithPass(){
-  const inputPass = document.getElementById('password').value;
-  if(inputPass === getPass()){
-    try{
-      await auth.signInAnonymously();
-      document.getElementById('login').remove();
-      document.getElementById('app').style.display="block";
-      document.getElementById('username').value=username;
-      if(avatarURL) document.getElementById('avatar-preview').src=avatarURL;
-      document.getElementById("font-setting").value=localStorage.getItem("font")||"";
-      document.getElementById("text-color-setting").value=localStorage.getItem("textColor")||"#ffffff";
-      document.getElementById("color1-setting").value=localStorage.getItem("color1")||"#1e1e2f";
-      document.getElementById("color2-setting").value=localStorage.getItem("color2")||"#3a3a5c";
-      applySettings();
-      listenMessages();
-    }catch(e){
-      alert("認証エラー（再読み込みしてみて）");
-    }
-  }else{
-    alert("間違ったパスワード");
-  }
-}
-
-function checkPass(){ loginWithPass(); }
-
-document.getElementById("enter-button").addEventListener("click",checkPass);
-document.getElementById("password").addEventListener("keydown",e=>{
-  if(e.key==="Enter") checkPass();
-});
-
-
-let username = localStorage.getItem("username")||"名無し";
-let avatarURL = localStorage.getItem("avatarURL")||"";
-let currentChannel=0;
-let currentRef=null;
-let inVC=false;
-let localStream=null;
-let remoteAudios = {};
-let pageHidden=false;
-
-document.addEventListener("visibilitychange",()=>{pageHidden=document.hidden;});
-
+let username = localStorage.getItem("username") || "名無し";
+let avatarURL = localStorage.getItem("avatarURL") || "";
+let currentChannel = 0;
+let currentRef = null;
+let currentMessages = [];
+let messageNodes = new Map();
+let hiddenUI = false;
+let firstMessageSnapshot = true;
 const userSettings = {
- myTextColor: localStorage.getItem("myTextColor") || "#ffffff",
- glowEnabled: localStorage.getItem("glowEnabled") === "true",
- glowColor: localStorage.getItem("glowColor") || "#ffff00"
- };
+  myTextColor: localStorage.getItem("myTextColor") || "#ffffff",
+  glowEnabled: localStorage.getItem("glowEnabled") === "true",
+  glowColor: localStorage.getItem("glowColor") || "#ffff00"
+};
 
-function applySettings(){
-  const font=localStorage.getItem("font")||"sans-serif";
-  const color1=localStorage.getItem("color1")||"#1e1e2f";
-  const color2=localStorage.getItem("color2")||"#3a3a5c";
-  const textColor=localStorage.getItem("textColor")||"white";
-  document.body.style.fontFamily=font;
-  document.getElementById("chat").style.background=`linear-gradient(to bottom right, ${color1}, ${color2})`;
-  document.body.style.color=textColor;
-}
-document.getElementById("my-text-color").addEventListener("change", e=>{
-  userSettings.myTextColor = e.target.value;
-  localStorage.setItem("myTextColor", e.target.value);
-  renderVirtual();
-});
-
-document.getElementById("glow-color").addEventListener("change", e=>{
-  userSettings.glowColor = e.target.value;
-  localStorage.setItem("glowColor", e.target.value);
-  renderVirtual();
-});
-
-document.getElementById("glow-enabled").addEventListener("change", e=>{
-  userSettings.glowEnabled = e.target.checked;
-  localStorage.setItem("glowEnabled", e.target.checked);
-  renderVirtual();
-});
-
-document.getElementById("resetBtn").onclick=()=>{
-  if(currentChannel !== null && currentChannel !== undefined){
-    const pass=prompt("このチャンネルをリセットします。リセットするにはパスワードを入力してください。")
-    if(pass==="0727"){
-      db.ref("channel"+currentChannel).remove()
-      alert("チャンネルをリセットしました")
-    }else if(pass!==null){
-      alert("パスワードが違います")
-    }
+function safeLocalSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (error) {
+    console.warn("localStorageへの保存に失敗しました", error);
   }
 }
 
-function setUsername(){
-  const input=document.getElementById('username').value;
-  if(input.trim()!==""){ username=input.trim(); localStorage.setItem("username",username); }
+function isAdmin() {
+  return ADMIN_NAMES.has(username);
 }
 
-function setAvatar(){
-  const file=document.getElementById('avatar').files[0];
-  if(!file) return;
-  const reader=new FileReader();
-  reader.onload=e=>{
-    avatarURL=e.target.result;
-    document.getElementById('avatar-preview').src=avatarURL;
-    localStorage.setItem("avatarURL",avatarURL);
-  };
-  reader.readAsDataURL(file);
+function safeImageSource(value) {
+  if (typeof value !== "string" || !value) return DEFAULT_AVATAR;
+  if (/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(value)) return value;
+  try {
+    const url = new URL(value, location.href);
+    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+  } catch (error) {
+    return DEFAULT_AVATAR;
+  }
+  return DEFAULT_AVATAR;
 }
 
-function switchChannel(index){
-  currentChannel=index;
-  document.getElementById("chat-header").textContent=["# 喋る1","# 速報","# 喋る2","# 喋る3"][index]||"# 喋る1";
-  document.querySelectorAll(".channel").forEach((el,i)=>{el.classList.toggle("active",i===index);});
+function applySettings() {
+  const font = localStorage.getItem("font") || "sans-serif";
+  const color1 = localStorage.getItem("color1") || "#1e1e2f";
+  const color2 = localStorage.getItem("color2") || "#3a3a5c";
+  document.body.style.fontFamily = font;
+  document.getElementById("chat").style.background = `linear-gradient(to bottom right, ${color1}, ${color2})`;
+}
+
+function loadSettingsControls() {
+  const fontSelect = document.getElementById("font-setting");
+  const savedFont = localStorage.getItem("font") || "sans-serif";
+  if (![...fontSelect.options].some(option => option.value === savedFont)) {
+    const savedOption = document.createElement("option");
+    savedOption.value = savedFont;
+    savedOption.textContent = `保存済みフォント (${savedFont})`;
+    fontSelect.appendChild(savedOption);
+  }
+  fontSelect.value = savedFont;
+  document.getElementById("text-color-setting").value = localStorage.getItem("nameColor") || "#ffffff";
+  document.getElementById("color1-setting").value = localStorage.getItem("color1") || "#1e1e2f";
+  document.getElementById("color2-setting").value = localStorage.getItem("color2") || "#3a3a5c";
+  document.getElementById("my-text-color").value = userSettings.myTextColor;
+  document.getElementById("glow-enabled").checked = userSettings.glowEnabled;
+  document.getElementById("glow-color").value = userSettings.glowColor;
+  applySettings();
+}
+
+function setUsername() {
+  const input = document.getElementById("username");
+  const nextName = input.value.trim().slice(0, 32);
+  if (!nextName) {
+    input.value = username;
+    return;
+  }
+  username = nextName;
+  input.value = username;
+  safeLocalSet("username", username);
+}
+
+async function setAvatar() {
+  const file = document.getElementById("avatar").files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    alert("画像ファイルを選択してください。");
+    return;
+  }
+  try {
+    const compressed = await compressAvatar(file);
+    avatarURL = compressed;
+    document.getElementById("avatar-preview").src = avatarURL;
+    safeLocalSet("avatarURL", avatarURL);
+  } catch (error) {
+    console.error(error);
+    alert("アイコンを読み込めませんでした。");
+  }
+}
+
+function compressAvatar(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("ファイルを読み込めません"));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error("画像を開けません"));
+      image.onload = () => {
+        const canvas = document.createElement("canvas");
+        const size = 128;
+        canvas.width = size;
+        canvas.height = size;
+        const context = canvas.getContext("2d");
+        const scale = Math.max(size / image.width, size / image.height);
+        const width = image.width * scale;
+        const height = image.height * scale;
+        context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function setLoginStatus(message) {
+  document.getElementById("login-status").textContent = message;
+}
+
+async function loginWithPass() {
+  const button = document.getElementById("enter-button");
+  const inputPass = document.getElementById("password").value;
+  if (inputPass !== LOGIN_PASSWORD) {
+    alert("間違ったパスワード");
+    return;
+  }
+  button.disabled = true;
+  setLoginStatus("ログイン中...");
+  try {
+    await auth.signInAnonymously();
+    document.getElementById("login").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    document.getElementById("username").value = username;
+    document.getElementById("avatar-preview").src = safeImageSource(avatarURL);
+    loadSettingsControls();
+    listenMessages();
+  } catch (error) {
+    console.error("ログインエラー", error);
+    setLoginStatus("ログインに失敗しました。Firebaseの認証設定を確認してください。");
+    alert("認証エラー: " + (error.message || "再読み込みしてみてください。"));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function switchChannel(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= CHANNEL_NAMES.length) return;
+  currentChannel = index;
+  document.getElementById("channel-title").textContent = CHANNEL_NAMES[index];
+  document.querySelectorAll(".channel").forEach(element => {
+    element.classList.toggle("active", Number(element.dataset.index) === index);
+  });
   listenMessages();
-  updateVCDisplay();
 }
 
-function sendMsg(){
-  const input = document.getElementById("msg");
-  if(!input || input.value.trim() === "") return;
-  const val = input.value.trim();
-
-  if(val.startsWith("/")){
-    if(command(val)){ 
-      input.value = "";
-      return;
-    }
-  }
-
-  const msg = {
-    name: username,
-    avatar: avatarURL,
-    text: val,
-    timestamp: Date.now(),
-    textColor: userSettings.myTextColor,
-    glowEnabled: userSettings.glowEnabled ? "true" : "false",
-    glowColor: userSettings.glowColor
-  };
-  db.ref("channel"+currentChannel).push(msg);
-  input.value = "";
-}
-
-let allMessages = []
-
-function listenMessages(){
-  if(currentRef) currentRef.off();
-  currentRef = db.ref("channel"+currentChannel);
-  currentRef.on("value", snap => {
-    const data = snap.val() || {};
-    const oldKeys = allMessages.map(x => x.key);
-    const entries = Object.entries(data).map(([k,v])=>({key:k,m:v})).sort((a,b)=>(a.m.timestamp||0)-(b.m.timestamp||0));
-    allMessages = entries;
-    const newKeys = entries.map(e=>e.key).filter(k=>!oldKeys.includes(k));
-    if(newKeys.length){
-      newKeys.forEach(k=>{
-        const m = entries.find(x=>x.key===k).m;
-        if(m.name!==username && pageHidden){
-          if("Notification" in window && Notification.permission==="granted"){
-            new Notification(m.name,{body:m.text,icon:m.avatar||"icon/favicon3.ico"});
-          }
+function listenMessages() {
+  if (currentRef) currentRef.off();
+  currentRef = db.ref("channel" + currentChannel);
+  currentMessages = [];
+  messageNodes.clear();
+  document.getElementById("messages").replaceChildren();
+  firstMessageSnapshot = true;
+  currentRef.on("value", snapshot => {
+    const data = snapshot.val() || {};
+    const entries = Object.entries(data)
+      .filter(([, message]) => message && typeof message === "object")
+      .map(([key, message]) => ({ key, message }))
+      .sort((a, b) => (Number(a.message.timestamp) || 0) - (Number(b.message.timestamp) || 0));
+    if (entries.length > 40) trimChannelMessages(currentChannel);
+    const wasAtBottom = isMessagesAtBottom();
+    const incomingKeys = new Set(entries.map(entry => entry.key));
+    const previousKeys = new Set(currentMessages.map(entry => entry.key));
+    if (!firstMessageSnapshot) {
+      entries.forEach(entry => {
+        if (!previousKeys.has(entry.key) && entry.message.name !== username && document.hidden) {
+          showMessageNotification(entry.message);
         }
       });
     }
-    renderVirtual();
-  });
-}
-
-let heights = {}
-let totalHeight = 0
-
-function renderVirtual(){
-  const container = document.getElementById("messages")
-  const viewHeight = container.clientHeight || 400
-  const scrollTop = container.scrollTop
-  const measure = document.createElement("div")
-  measure.style.position="absolute"
-  measure.style.visibility="hidden"
-  measure.style.width = container.clientWidth+"px"
-  document.body.appendChild(measure)
-  allMessages.forEach(e=>{
-    if(!heights[e.key]){
-      measure.innerHTML = renderMessageHTML(e)
-      heights[e.key] = measure.offsetHeight
-    }
-  })
-  document.body.removeChild(measure)
-  totalHeight = Object.values(heights).reduce((a,b)=>a+b,0)
-  let start=0, y=0
-  while(start<allMessages.length && y+heights[allMessages[start].key] < scrollTop){
-    y += heights[allMessages[start].key]
-    start++
-  }
-  let end=start, shownHeight=0
-  while(end<allMessages.length && shownHeight<viewHeight*1.5){
-    shownHeight += heights[allMessages[end].key]
-    end++
-  }
-  const topPadding = y
-  const bottomPadding = totalHeight - (y+shownHeight)
-  let html = '<div style="height:'+topPadding+'px"></div>'
-  for(let i=start;i<end;i++){
-    html += renderMessageHTML(allMessages[i])
-  }
-  html += '<div style="height:'+bottomPadding+'px"></div>'
-  container.innerHTML = html
-}
-function renderMessageHTML(e){
-  const m = e.m
-  const date = new Date(m.timestamp || Date.now())
-  const dateStr = date.getFullYear()+'/'+(date.getMonth()+1)+'/'+date.getDate()+' '+date.getHours()+':'+String(date.getMinutes()).padStart(2,'0')
-  const avatar = m.avatar || "icon/favicon3.ico"
-  let style = `color:${m.textColor || "white"};`
-  if(m.glowEnabled==="true" || m.glowEnabled===true){
-    style += `text-shadow:0 0 8px ${m.glowColor||"#ffff00"};`
-  }
-    const del = (m.name===username || username==="NekoSharky")
-    ? `<span class="delete" onclick="deleteMsg('${e.key}','${String(m.name).replace(/'/g,"\\'")}')">[削除]</span>`
-    : ''
-
-  const edit = (m.name===username)
-  ? `<span class="edit" onclick="editMsg('${e.key}')">[編集]</span>`
-  : ''
-
-  let contentHTML = m.text
-  .replace(/\n/g, "<br>")
-  .replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" style="color:#00aaff;text-decoration:underline;">$1</a>')
-let embedHTML = ""
-
-  let url = m.text.split(/[ ?&]/)[0]
-
-  if(/\.(gif|png|jpeg|jpg|webp|avif)$/i.test(url)){
-  embedHTML = `<div class="msg-embed"><img src="${m.text}" class="msg-image"></div>`
-  contentHTML = ""
-}
-  else if(/\.(mp4|webm|ogg|mp3)$/i.test(url)){
-    embedHTML = `<div class="msg-embed"><video src="${m.text}" controls></video></div>`
-    contentHTML = ""
-  }
-  else if(/(youtube\.com\/watch\?v=|youtu\.be\/|youtube-nocookie\.com\/embed\/)/i.test(m.text)){
-  let id = ""
-  let base = "https://www.youtube.com/embed/"
-  if(m.text.includes("watch?v=")) id = m.text.split("watch?v=")[1].split("&")[0]
-  else if(m.text.includes("youtu.be/")) id = m.text.split("youtu.be/")[1].split("?")[0]
-  else if(m.text.includes("youtube-nocookie.com/embed/")){
-    id = m.text.split("youtube-nocookie.com/embed/")[1].split("?")[0]
-    base = "https://www.youtube-nocookie.com/embed/"
-  }
-  embedHTML = `<div class="msg-embed"><iframe src="${base}${id}" allowfullscreen></iframe></div>`
-}
-
-   return `
-    <div class="msg" data-key="${e.key}">
-      <img src="${avatar}" width="36" height="36">
-      <div class="msg-content">
-        <div><b>${m.name}</b> <span style="font-size:0.8em;color:#aaa;">${dateStr}</span> ${del} ${edit}</div>
-        <div style="${style}">${contentHTML}</div>
-        ${embedHTML}
-        ${m.edited ? '<div><span class="msg-edited">(編集済み)</span></div>' : ''}
-      </div>
-    </div>
-  `
-}
-
-function deleteMsg(key, name){
-  if(name === username || username === "NekoSharky"){
-    delete heights[key];
-    for(let i=0; i<4; i++){ 
-      db.ref("channel"+i+"/"+key).remove();
-    }
-    renderVirtual();
-  }
-}
-
-function updateVCDisplay(){
-  document.querySelectorAll(".vc-channel").forEach((vc,idx)=>{
-    const usersDiv=vc.querySelector(".vc-users");
-    db.ref("vc"+idx).once("value",snap=>{
-      const data=snap.val()||{};
-      usersDiv.innerHTML=Object.values(data).map(u=>`<img src="${u.avatar}" title="${u.name}" style="width:36px;height:36px;border-radius:50%">`).join("");
-    });
-  });
-}
-
-document.addEventListener("DOMContentLoaded",()=>{
-  document.getElementById("enter-button").addEventListener("click",checkPass);
-  document.getElementById("username").addEventListener("change",setUsername);
-  document.getElementById("avatar").addEventListener("change",setAvatar);
-  document.querySelectorAll(".channel").forEach(el=>el.addEventListener("click",()=>switchChannel(parseInt(el.dataset.index))));
-  document.getElementById("password").addEventListener("keydown",e=>{if(e.key==="Enter") checkPass();});
-  document.getElementById("msg").addEventListener("keydown",e=>{if(e.key==="Enter") sendMsg();});
-  document.getElementById("settings-button").addEventListener("click",()=>{const panel=document.getElementById("settings-panel");panel.style.display=panel.style.display==="flex"?"none":"flex";});
-  document.getElementById("font-setting").addEventListener("change",e=>{localStorage.setItem("font",e.target.value);applySettings();});
-  document.getElementById("text-color-setting").addEventListener("change",e=>{localStorage.setItem("textColor",e.target.value);applySettings();});
-  document.getElementById("color1-setting").addEventListener("change",e=>{localStorage.setItem("color1",e.target.value);applySettings();});
-  document.getElementById("color2-setting").addEventListener("change",e=>{localStorage.setItem("color2",e.target.value);applySettings();});
-  applySettings();
-　document.getElementById("messages").addEventListener("scroll", renderVirtual)
-
-  const peer = new Peer(username);
-  document.querySelectorAll(".vc-join-btn").forEach((btn, idx)=>{
-    const vcChannel = document.querySelectorAll(".vc-channel")[idx];
-    const usersDiv = vcChannel.querySelector(".vc-users");
-    const micBtn = vcChannel.querySelector(".vc-mic-btn");
-    const channelName = "vc" + idx;
-
-    micBtn.addEventListener("click",()=>{
-      if(!localStream) return;
-      localStream.getAudioTracks().forEach(t=>t.enabled=!t.enabled);
-      micBtn.textContent = localStream.getAudioTracks()[0].enabled?"マイクON":"マイクOFF";
-    });
-
-    btn.addEventListener("click", async ()=>{
-      if(!inVC){
-        localStream = await navigator.mediaDevices.getUserMedia({ audio:true });
-        peer.on("call", call=>{
-          call.answer(localStream);
-          call.on("stream", s=>{
-            if(!remoteAudios[call.peer]){
-              const audio = document.createElement("audio");
-              audio.srcObject = s;
-              audio.autoplay = true;
-              vcChannel.appendChild(audio);
-              remoteAudios[call.peer] = audio;
-            }
-          });
-        });
-
-        await db.ref(channelName+"/"+peer.id).set({name:username,avatar:avatarURL,id:peer.id});
-        db.ref(channelName+"/"+peer.id).onDisconnect().remove();
-
-        db.ref(channelName).on("value",snap=>{
-          const data=snap.val()||{};
-          usersDiv.innerHTML=Object.values(data).map(u=>`<img src="${u.avatar}" title="${u.name}" style="width:36px;height:36px;border-radius:50%">`).join("");
-          Object.values(data).forEach(u=>{
-            if(u.id && u.id!==peer.id && !remoteAudios[u.id]){
-              const call=peer.call(u.id,localStream);
-              call.on("stream",s=>{
-                const audio=document.createElement("audio");
-                audio.srcObject=s;
-                audio.autoplay=true;
-                vcChannel.appendChild(audio);
-                remoteAudios[u.id]=audio;
-              });
-            }
-          });
-        });
-        inVC=true;
-      } else {
-        if(localStream) localStream.getTracks().forEach(t=>t.stop());
-        Object.values(remoteAudios).forEach(a=>a.remove());
-        remoteAudios={};
-        await db.ref(channelName+"/"+peer.id).remove();
-        inVC=false;
+    firstMessageSnapshot = false;
+    for (const [key, node] of messageNodes.entries()) {
+      if (!incomingKeys.has(key)) {
+        node.remove();
+        messageNodes.delete(key);
       }
+    }
+    entries.forEach(entry => updateMessageNode(entry));
+    currentMessages = entries;
+    if (wasAtBottom || currentMessages.length <= 1) scrollMessagesToBottom();
+  }, error => {
+    console.error("メッセージ取得エラー", error);
+    alert("メッセージを読み込めませんでした。Firebaseのデータベース権限を確認してください。");
+  });
+}
+
+function isMessagesAtBottom() {
+  const container = document.getElementById("messages");
+  return container.scrollHeight - container.scrollTop - container.clientHeight < 90;
+}
+
+function scrollMessagesToBottom() {
+  const container = document.getElementById("messages");
+  requestAnimationFrame(() => {
+    container.scrollTop = container.scrollHeight;
+  });
+}
+
+function showMessageNotification(message) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    new Notification(String(message.name || "新しいメッセージ"), {
+      body: String(message.text || "メディアが送信されました").slice(0, 180),
+      icon: safeImageSource(message.avatar)
+    });
+  } catch (error) {
+    console.warn("通知を表示できませんでした", error);
+  }
+}
+
+function updateMessageNode(entry) {
+  const container = document.getElementById("messages");
+  const signature = JSON.stringify(entry.message);
+  let node = messageNodes.get(entry.key);
+  if (node && node.dataset.signature === signature) return;
+  const replacement = createMessageElement(entry);
+  replacement.dataset.signature = signature;
+  if (node) {
+    node.replaceWith(replacement);
+  } else {
+    const timestamp = Number(entry.message.timestamp) || 0;
+    const next = Array.from(container.children).find(child => {
+      const childTimestamp = Number(child.dataset.timestamp) || 0;
+      return childTimestamp > timestamp;
+    });
+    container.insertBefore(replacement, next || null);
+  }
+  messageNodes.set(entry.key, replacement);
+}
+
+function createMessageElement(entry) {
+  const message = entry.message;
+  const node = document.createElement("div");
+  node.className = "msg";
+  node.dataset.key = entry.key;
+  node.dataset.timestamp = String(Number(message.timestamp) || 0);
+
+  const avatar = document.createElement("img");
+  avatar.className = "msg-avatar";
+  avatar.src = safeImageSource(message.avatar);
+  avatar.alt = "";
+  node.appendChild(avatar);
+
+  const content = document.createElement("div");
+  content.className = "msg-content";
+  const meta = document.createElement("div");
+  meta.className = "msg-meta";
+
+  const name = document.createElement("span");
+  name.className = "msg-name";
+  name.textContent = String(message.name || "名無し");
+  if (message.name === username) name.style.color = localStorage.getItem("nameColor") || "#ffffff";
+  meta.appendChild(name);
+
+  const date = document.createElement("span");
+  date.className = "msg-date";
+  date.textContent = formatMessageDate(message.timestamp);
+  meta.appendChild(date);
+
+  const isOwnMessage = message.name === username;
+  if (isOwnMessage || isAdmin()) {
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "msg-action delete";
+    deleteButton.dataset.action = "delete";
+    deleteButton.dataset.key = entry.key;
+    deleteButton.textContent = "[削除]";
+    meta.appendChild(deleteButton);
+  }
+  if (isOwnMessage) {
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "msg-action";
+    editButton.dataset.action = "edit";
+    editButton.dataset.key = entry.key;
+    editButton.textContent = "[編集]";
+    meta.appendChild(editButton);
+  }
+  content.appendChild(meta);
+
+  const text = String(message.text || "");
+  const legacyImage = getLegacyCommandImage(text);
+  const mediaUrl = message.mediaUrl ? safeHttpUrl(message.mediaUrl) : legacyImage;
+  const youtube = getYouTubeEmbed(text.trim());
+  if (mediaUrl) {
+    const embed = document.createElement("div");
+    embed.className = "msg-embed";
+    const image = document.createElement("img");
+    image.src = mediaUrl;
+    image.alt = "送信された画像";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    embed.appendChild(image);
+    content.appendChild(embed);
+  } else if (youtube) {
+    const embed = document.createElement("div");
+    embed.className = "msg-embed";
+    const frame = document.createElement("iframe");
+    frame.src = youtube;
+    frame.title = "YouTube動画";
+    frame.loading = "lazy";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.allowFullscreen = true;
+    embed.appendChild(frame);
+    content.appendChild(embed);
+  } else if (isDirectMediaUrl(text.trim())) {
+    const url = safeHttpUrl(text.trim());
+    const type = getMediaType(url);
+    const embed = document.createElement("div");
+    embed.className = "msg-embed";
+    if (type === "image") {
+      const image = document.createElement("img");
+      image.src = url;
+      image.alt = "送信された画像";
+      image.loading = "lazy";
+      image.referrerPolicy = "no-referrer";
+      embed.appendChild(image);
+    } else if (type === "audio") {
+      const audio = document.createElement("audio");
+      audio.src = url;
+      audio.controls = true;
+      audio.preload = "none";
+      embed.appendChild(audio);
+    } else if (type === "video") {
+      const video = document.createElement("video");
+      video.src = url;
+      video.controls = true;
+      video.preload = "metadata";
+      video.playsInline = true;
+      embed.appendChild(video);
+    }
+    content.appendChild(embed);
+  } else if (text && getWebsitePreviewUrl(text)) {
+    const url = getWebsitePreviewUrl(text);
+    const embed = document.createElement("div");
+    embed.className = "msg-embed website-preview";
+    const frame = document.createElement("iframe");
+    frame.src = url;
+    frame.title = "ウェブサイトプレビュー";
+    frame.loading = "lazy";
+    frame.referrerPolicy = "no-referrer";
+    frame.setAttribute("sandbox", "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-pointer-lock");
+    frame.allow = "fullscreen; autoplay; encrypted-media; picture-in-picture";
+    frame.allowFullscreen = true;
+    embed.appendChild(frame);
+    const openLink = document.createElement("a");
+    openLink.href = url;
+    openLink.target = "_blank";
+    openLink.rel = "noopener noreferrer";
+    openLink.textContent = "プレビューが表示されない場合はサイトを開く";
+    openLink.style.display = "inline-block";
+    openLink.style.marginTop = "5px";
+    openLink.style.fontSize = "12px";
+    embed.appendChild(openLink);
+    content.appendChild(embed);
+  } else if (text) {
+    const messageText = document.createElement("div");
+    messageText.className = "msg-text";
+    appendTextWithLinks(messageText, text);
+    const textColor = safeCssColor(message.textColor);
+    messageText.style.color = textColor || "#ffffff";
+    if (message.glowEnabled === "true" || message.glowEnabled === true) {
+      const glowColor = safeCssColor(message.glowColor) || "#ffff00";
+      messageText.style.textShadow = `0 0 8px ${glowColor}`;
+    }
+    content.appendChild(messageText);
+  }
+
+  if (message.edited) {
+    const edited = document.createElement("div");
+    edited.className = "msg-edited";
+    edited.textContent = "(編集済み)";
+    content.appendChild(edited);
+  }
+  node.appendChild(content);
+  return node;
+}
+
+function formatMessageDate(timestamp) {
+  const date = new Date(Number(timestamp) || Date.now());
+  if (Number.isNaN(date.getTime())) return "";
+  return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
+function safeCssColor(value) {
+  if (typeof value !== "string") return null;
+  const color = value.trim();
+  if (/^#[0-9a-f]{3,8}$/i.test(color)) return color;
+  if (/^(white|black|red|green|blue|yellow|cyan|magenta|orange|pink|purple|gray|grey)$/i.test(color)) return color;
+  return null;
+}
+
+function safeHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+  } catch (error) {
+    return null;
+  }
+  return null;
+}
+
+function appendTextWithLinks(element, text) {
+  const expression = /(https?:\/\/[^\s<>]+)/gi;
+  let lastIndex = 0;
+  let match;
+  while ((match = expression.exec(text)) !== null) {
+    if (match.index > lastIndex) element.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    let rawUrl = match[0];
+    let trailing = "";
+    while (/[),.!?\]。、「」』】]$/.test(rawUrl)) {
+      trailing = rawUrl.slice(-1) + trailing;
+      rawUrl = rawUrl.slice(0, -1);
+    }
+    const validUrl = safeHttpUrl(rawUrl);
+    if (validUrl) {
+      const link = document.createElement("a");
+      link.href = validUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = rawUrl;
+      element.appendChild(link);
+    } else {
+      element.appendChild(document.createTextNode(rawUrl));
+    }
+    if (trailing) element.appendChild(document.createTextNode(trailing));
+    lastIndex = expression.lastIndex;
+  }
+  if (lastIndex < text.length) element.appendChild(document.createTextNode(text.slice(lastIndex)));
+}
+
+function getLegacyCommandImage(text) {
+  const match = text.match(/^<img\s+src=["'](https:\/\/(?:media\.tenor\.com|media1\.tenor\.com)\/[^"']+)["'][^>]*\/?\s*>$/i);
+  return match ? safeHttpUrl(match[1]) : null;
+}
+
+function getYouTubeEmbed(value) {
+  try {
+    const candidate = String(value).match(/https?:\/\/[^\s<>]+/i);
+    if (!candidate) return null;
+    const cleanUrl = candidate[0].replace(/[),.!?\]。、「」』】]+$/g, "");
+    const url = new URL(cleanUrl);
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    let id = "";
+    if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
+    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+      if (url.pathname === "/watch") id = url.searchParams.get("v") || "";
+      else if (url.pathname.startsWith("/embed/")) id = url.pathname.split("/")[2] || "";
+      else if (url.pathname.startsWith("/shorts/")) id = url.pathname.split("/")[2] || "";
+    }
+    if (!/^[a-zA-Z0-9_-]{6,20}$/.test(id)) return null;
+    return `https://www.youtube-nocookie.com/embed/${id}`;
+  } catch (error) {
+    return null;
+  }
+}
+
+function getWebsitePreviewUrl(value) {
+  const matches = String(value || "").match(/https?:\/\/[^\s<>]+/i);
+  if (!matches) return null;
+  const candidate = matches[0].replace(/[),.!?\]。、「」』】]+$/g, "");
+  const url = safeHttpUrl(candidate);
+  if (!url) return null;
+  if (getMediaType(url) || getYouTubeEmbed(url)) return null;
+  return url;
+}
+
+function isDirectMediaUrl(value) {
+  const url = safeHttpUrl(value);
+  return !!url && !!getMediaType(url);
+}
+
+function getMediaType(value) {
+  try {
+    const path = new URL(value).pathname.toLowerCase();
+    if (/\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(path)) return "image";
+    if (/\.(mp3|ogg|wav|m4a|aac|flac)$/i.test(path)) return "audio";
+    if (/\.(mp4|webm|ogv|mov|m4v)$/i.test(path)) return "video";
+  } catch (error) {
+    return null;
+  }
+  return null;
+}
+
+async function sendMsg() {
+  const input = document.getElementById("msg");
+  const value = input.value.trim();
+  if (!value) return;
+  if (value.startsWith("/") && command(value)) {
+    input.value = "";
+    input.focus();
+    return;
+  }
+  const message = {
+    name: username,
+    avatar: avatarURL || "",
+    text: value,
+    timestamp: Date.now(),
+    textColor: userSettings.myTextColor,
+    glowEnabled: userSettings.glowEnabled,
+    glowColor: userSettings.glowColor
+  };
+  const sendChannel = currentChannel;
+  input.value = "";
+  input.focus();
+  try {
+    await db.ref("channel" + sendChannel).push(message);
+    await trimChannelMessages(sendChannel);
+  } catch (error) {
+    console.error("送信エラー", error);
+    if (!input.value) input.value = value;
+    alert("メッセージを送信できませんでした。Firebaseのデータベース権限を確認してください。");
+  }
+}
+
+async function deleteMsg(key) {
+  const ref = db.ref("channel" + currentChannel + "/" + key);
+  try {
+    const snapshot = await ref.once("value");
+    const message = snapshot.val();
+    if (!message) return;
+    if (message.name !== username && !isAdmin()) return;
+    if (!confirm("このメッセージを削除しますか？")) return;
+    await ref.remove();
+  } catch (error) {
+    console.error("削除エラー", error);
+    alert("メッセージを削除できませんでした。");
+  }
+}
+
+async function editMsg(key) {
+  const ref = db.ref("channel" + currentChannel + "/" + key);
+  try {
+    const snapshot = await ref.once("value");
+    const message = snapshot.val();
+    if (!message || message.name !== username) return;
+    const nextText = prompt("メッセージを編集:", String(message.text || ""));
+    if (nextText === null) return;
+    const cleanText = nextText.trim();
+    if (!cleanText) {
+      alert("空のメッセージには編集できません。");
+      return;
+    }
+    await ref.update({ text: cleanText, edited: true });
+  } catch (error) {
+    console.error("編集エラー", error);
+    alert("メッセージを編集できませんでした。");
+  }
+}
+
+async function trimChannelMessages(channel) {
+  const ref = db.ref("channel" + channel);
+  try {
+    await ref.transaction(current => {
+      if (!current || typeof current !== "object") return current;
+      const entries = Object.entries(current).filter(([, value]) => value && typeof value === "object");
+      if (entries.length <= 40) return current;
+      entries.sort((a, b) => (Number(a[1].timestamp) || 0) - (Number(b[1].timestamp) || 0));
+      const keep = entries.slice(-40);
+      const result = {};
+      keep.forEach(([key, value]) => { result[key] = value; });
+      return result;
+    }, undefined, false);
+  } catch (error) {
+    console.error("古いメッセージの整理に失敗しました", error);
+  }
+}
+
+function pushSystemMessage(channel, text, options = {}) {
+  const message = {
+    name: options.name || "システム",
+    avatar: "",
+    text: text || "",
+    timestamp: Date.now(),
+    textColor: options.textColor || "#ffffff",
+    glowEnabled: false,
+    glowColor: "#ffff00"
+  };
+  if (options.mediaUrl) message.mediaUrl = options.mediaUrl;
+  return db.ref("channel" + channel).push(message).then(async result => {
+    await trimChannelMessages(channel);
+    return result;
+  });
+}
+
+function pushSequence(channel, values, delay = 120, options = {}) {
+  values.forEach((value, index) => {
+    setTimeout(() => {
+      pushSystemMessage(channel, value, options).catch(error => console.error("コマンド送信エラー", error));
+    }, index * delay);
+  });
+}
+
+function command(cmd) {
+  const channel = currentChannel;
+  if (cmd === "/help") {
+    pushSystemMessage(channel, "/nizi  /hello  /help  /unko  /naniwo  /sumimasen  /tairyounaniwo  /fuck  /sanes  /pafeiwasi  /saikoro  /nyancat  /tairyounizi");
+    return true;
+  }
+  if (cmd === "/nizi") {
+    pushSequence(channel, ["🟥", "🟧", "🟨", "🟩", "🟦", "🟪"]);
+    return true;
+  }
+  if (cmd === "/tairyounizi") {
+    const rainbow = ["🟥", "🟧", "🟨", "🟩", "🟦", "🟪"];
+    pushSequence(channel, Array.from({ length: 5 }, () => rainbow).flat());
+    return true;
+  }
+  if (cmd === "/hello") {
+    pushSystemMessage(channel, "Hello World!");
+    return true;
+  }
+  if (cmd === "/sumimasen") {
+    pushSequence(channel, ["た", "い", "へ", "ん", "も", "う", "し", "わ", "け", "ご", "ざ", "い", "ま", "せ", "ん", "で", "た"]);
+    return true;
+  }
+  if (cmd === "/unko") {
+    pushSystemMessage(channel, "buriburi💩💩💩");
+    return true;
+  }
+  if (cmd === "/naniwo") {
+    pushSystemMessage(channel, "何を四天王");
+    return true;
+  }
+  if (cmd === "/tairyounaniwo") {
+    pushSequence(channel, ["何を四天王", "何を四天王？", "何を四天王", "何を四天王？", "何を四天王", "何を四天王？", "何を四天王", "何を四天王？", "何を四天王", "何を四天王？"]);
+    return true;
+  }
+  if (cmd === "/pafeiwasi") {
+    pushSequence(channel, ["ハマチ", "中トロ", "甘エビロール", "サーモン", "ハンバーグ", "いなり", "サラダ", "サーモン炙り", "パフェ", "いわし"], 120, { name: "きゅうり寿司" });
+    return true;
+  }
+  if (cmd === "/saikoro") {
+    const number = Math.floor(Math.random() * 6) + 1;
+    pushSystemMessage(channel, "サイコロの目: " + number);
+    return true;
+  }
+  if (cmd === "/sanes") {
+    pushSystemMessage(channel, "", { mediaUrl: "https://media.tenor.com/r0GIKcYiA3kAAAAi/sans-dance.gif" });
+    return true;
+  }
+  if (cmd === "/fuck") {
+    pushSystemMessage(channel, "", { mediaUrl: "https://media1.tenor.com/m/KlOvFD0acnsAAAAC/fuck-you-fuck.gif" });
+    return true;
+  }
+  if (cmd === "/nyancat") {
+    pushSystemMessage(channel, "\n" +
+      "•.,¸,.•*¯`•.,¸¸,.•*¯╭━━━━╮\n" +
+      "•.,¸,.•*¯`•.,¸,.•*¯.|:::::::::: /\\___/\\\n" +
+      "•.,¸,.•*¯`•.,¸,.•* <|:::::::::(｡ ●ω●｡)\n" +
+      "•.,¸,.•*¯`•.,¸,.•* ╰し------し---   Ｊ");
+    return true;
+  }
+  return false;
+}
+
+async function resetCurrentChannel() {
+  if (!confirm("このチャンネルのメッセージをすべて削除します。続行しますか？")) return;
+  const password = prompt("リセットするにはパスワードを入力してください。");
+  if (password === null) return;
+  if (password !== RESET_PASSWORD) {
+    alert("パスワードが違います");
+    return;
+  }
+  try {
+    await db.ref("channel" + currentChannel).remove();
+    alert("チャンネルをリセットしました");
+  } catch (error) {
+    console.error("チャンネルリセットエラー", error);
+    alert("チャンネルをリセットできませんでした。");
+  }
+}
+
+function toggleSettings() {
+  const panel = document.getElementById("settings-panel");
+  panel.style.display = panel.style.display === "flex" ? "none" : "flex";
+}
+
+function setupSettings() {
+  document.getElementById("font-setting").addEventListener("change", event => {
+    safeLocalSet("font", event.target.value || "sans-serif");
+    applySettings();
+  });
+  document.getElementById("text-color-setting").addEventListener("change", event => {
+    safeLocalSet("nameColor", event.target.value);
+    document.querySelectorAll(".msg-name").forEach(element => {
+      if (element.textContent === username) element.style.color = event.target.value;
     });
   });
+  document.getElementById("color1-setting").addEventListener("change", event => {
+    safeLocalSet("color1", event.target.value);
+    applySettings();
+  });
+  document.getElementById("color2-setting").addEventListener("change", event => {
+    safeLocalSet("color2", event.target.value);
+    applySettings();
+  });
+  document.getElementById("my-text-color").addEventListener("change", event => {
+    userSettings.myTextColor = event.target.value;
+    safeLocalSet("myTextColor", event.target.value);
+  });
+  document.getElementById("glow-color").addEventListener("change", event => {
+    userSettings.glowColor = event.target.value;
+    safeLocalSet("glowColor", event.target.value);
+  });
+  document.getElementById("glow-enabled").addEventListener("change", event => {
+    userSettings.glowEnabled = event.target.checked;
+    safeLocalSet("glowEnabled", String(event.target.checked));
+  });
+}
+
+function setupEvents() {
+  document.getElementById("enter-button").addEventListener("click", loginWithPass);
+  document.getElementById("password").addEventListener("keydown", event => {
+    if (event.key === "Enter") loginWithPass();
+  });
+  document.getElementById("username").addEventListener("change", setUsername);
+  document.getElementById("username").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      setUsername();
+      document.getElementById("username").blur();
+    }
+  });
+  document.getElementById("avatar").addEventListener("change", setAvatar);
+  document.getElementById("settings-button").addEventListener("click", toggleSettings);
+  document.querySelectorAll(".channel").forEach(element => {
+    element.addEventListener("click", () => switchChannel(Number(element.dataset.index)));
+  });
+  document.getElementById("send-button").addEventListener("click", sendMsg);
+  document.getElementById("msg").addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendMsg();
+    }
+  });
+  document.getElementById("resetBtn").addEventListener("click", resetCurrentChannel);
+  document.getElementById("messages").addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    const key = button.dataset.key;
+    if (button.dataset.action === "delete") deleteMsg(key);
+    if (button.dataset.action === "edit") editMsg(key);
+  });
+  setupSettings();
+}
+
+document.addEventListener("keydown", event => {
+  if (event.key.toLowerCase() !== "h" || !event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+  const active = document.activeElement;
+  if (active && ["input", "textarea"].includes(active.tagName.toLowerCase())) return;
+  if (active && active.isContentEditable) return;
+  hiddenUI = !hiddenUI;
+  document.getElementById("channels").style.display = hiddenUI ? "none" : "flex";
+  document.getElementById("chat-header").style.display = hiddenUI ? "none" : "flex";
 });
-let hiddenUI = false
 
-document.addEventListener("keydown", e=>{
-  if(e.key.toLowerCase()==="h" && e.shiftKey){
-    const active = document.activeElement
-    if(active && ["input","textarea"].includes(active.tagName.toLowerCase())) return
-    if(active && active.isContentEditable) return
-    hiddenUI = !hiddenUI
-    document.getElementById("channels").style.display = hiddenUI ? "none" : "flex"
-    document.getElementById("chat-header").style.display = hiddenUI ? "none" : "block"
-  }
-})
+window.addEventListener("beforeunload", () => {
+  if (currentRef) currentRef.off();
+});
 
-    function editMsg(key){
-  const ref = db.ref("channel"+currentChannel+"/"+key)
-  ref.once("value").then(snap=>{
-    const m = snap.val()
-    if(!m) return
-    if(m.name!==username) return
-    const clean = String(m.text || "")
-      .replace(/\s*\(編集済み\)\s*$/,"")
-      .replace(/<[^>]*>/g,"")
-      .trim()
-    const newText = prompt("メッセージを編集:", clean)
-    if(newText===null) return
-    const cleanNew = newText
-      .replace(/\s*\(編集済み\)\s*$/,"")
-      .replace(/<[^>]*>/g,"")
-      .trim()
-    m.text = cleanNew
-    m.edited = true
-    m.timestamp = Date.now()
-    ref.set(m)
-  })
-}
-
-function command(cmd){
-  if(cmd==="/help"){
-    db.ref("channel"+currentChannel).push({
-      name:"システム",
-      avatar:"",
-      text:"/nizi  /hello  /help  /unko  /naniwo  /sumimasen  /tairyounaniwo  /fuck  /sanes  /pafeiwasi  /saikoro  /nyancat  /tairyounizi",
-      timestamp:Date.now(),
-      textColor:"#00ff00",
-      glowEnabled:"false",
-      glowColor:"#ffff00"
-    })
-    return true
-  }
-  if(cmd==="/nizi"){
-    const rainbow=["🟥","🟧","🟨","🟩","🟦","🟪"]
-    rainbow.forEach((c,i)=>{
-      setTimeout(()=>{
-        db.ref("channel"+currentChannel).push({
-          name:"システム",
-          avatar:"",
-          text:c,
-          timestamp:Date.now(),
-          textColor:"#ffffff",
-          glowEnabled:"false",
-          glowColor:"#ffff00"
-        })
-      }, i*120)
-    })
-    return true
-  }
-  if(cmd==="/tairyounizi"){
-    const tairyourainbow=["🟥","🟧","🟨","🟩","🟦","🟪","🟥","🟧","🟨","🟩","🟦","🟪","🟥","🟧","🟨","🟩","🟦","🟪","🟥","🟧","🟨","🟩","🟦","🟪","🟥","🟧","🟨","🟩","🟦","🟪"]
-    tairyourainbow.forEach((c,i)=>{
-      setTimeout(()=>{
-        db.ref("channel"+currentChannel).push({
-          name:"システム",
-          avatar:"",
-          text:c,
-          timestamp:Date.now(),
-          textColor:"#ffffff",
-          glowEnabled:"false",
-          glowColor:"#ffff00"
-        })
-      }, i*120)
-    })
-    return true
-  }
-  if(cmd==="/hello"){
-    db.ref("channel"+currentChannel).push({
-      name:"システム",
-      avatar:"",
-      text:"Hello World!",
-      timestamp:Date.now(),
-      textColor:"#00ff00",
-      glowEnabled:"false",
-      glowColor:"#ffff00"
-    })
-    return true
-  }
-  if(cmd==="/sumimasen"){
-    const sumimasen=["た","い","へ","ん","も","う","し","わ","け","ご","ざ","い","ま","せ","ん","で","た"]
-    sumimasen.forEach((c,i)=>{
-      setTimeout(()=>{
-        db.ref("channel"+currentChannel).push({
-          name:"システム",
-          avatar:"",
-          text:c,
-          timestamp:Date.now(),
-          textColor:"#ffffff",
-          glowEnabled:"false",
-          glowColor:"#ffff00"
-        })
-      }, i*120)
-    })
-    return true
-  }
-  if(cmd==="/unko"){
-    db.ref("channel"+currentChannel).push({
-      name:"システム",
-      avatar:"",
-      text:"buriburi💩💩💩",
-      timestamp:Date.now(),
-      textColor:"#ffffff",
-      glowEnabled:"false",
-      glowColor:"#ffff00"
-    })
-    return true
-  }
-  if(cmd==="/naniwo"){
-    db.ref("channel"+currentChannel).push({
-      name:"システム",
-      avatar:"",
-      text:"何を四天王",
-      timestamp:Date.now(),
-      textColor:"#ffffff",
-      glowEnabled:"false",
-      glowColor:"#ffff00"
-    })
-    return true
-  }
-  if(cmd==="/tairyounaniwo"){
-    const tana=["何を四天王","何を四天王？","何を四天王","何を四天王？","何を四天王","何を四天王？","何を四天王","何を四天王？","何を四天王","何を四天王？"]
-    tana.forEach((c,i)=>{
-      setTimeout(()=>{
-        db.ref("channel"+currentChannel).push({
-          name:"システム",
-          avatar:"",
-          text:c,
-          timestamp:Date.now(),
-          textColor:"#ffffff",
-          glowEnabled:"false",
-          glowColor:"#ffff00"
-        })
-      }, i*120)
-    })
-    return true
-  }
-  if(cmd==="/pafeiwasi"){
-    const pa=["ハマチ","中トロ","甘エビロール","サーモン","ハンバーグ","いなり","サラダ","サーモン炙り","パフェ","いわし"]
-    pa.forEach((c,i)=>{
-      setTimeout(()=>{
-        db.ref("channel"+currentChannel).push({
-          name:"きゅうり寿司",
-          avatar:"",
-          text:c,
-          timestamp:Date.now(),
-          textColor:"#ffffff",
-          glowEnabled:"false",
-          glowColor:"#ffff00"
-        })
-      }, i*120)
-    })
-    return true
-  }
-  if(cmd==="/saikoro"){
-  const num = Math.floor(Math.random() * 6) + 1
-  db.ref("channel"+currentChannel).push({
-    name:"システム",
-    avatar:"",
-    text:"サイコロの目: "+num,
-    timestamp:Date.now(),
-    textColor:"#ffffff",
-    glowEnabled:"false",
-    glowColor:"#ffff00"
-  })
-  return true
-}
-if(cmd==="/sanes"){
-  db.ref("channel"+currentChannel).push({
-    name:"システム",
-    avatar:"",
-    text:'<img src="https://media.tenor.com/r0GIKcYiA3kAAAAi/sans-dance.gif"/>',
-    timestamp:Date.now(),
-    textColor:"#ffffff",
-    glowEnabled:"false",
-    glowColor:"#ffff00"
-  })
-  return true
-}
-if(cmd==="/fuck"){
-  db.ref("channel"+currentChannel).push({
-    name:"システム",
-    avatar:"",
-    text:'<img src="https://media1.tenor.com/m/KlOvFD0acnsAAAAC/fuck-you-fuck.gif"/>',
-    timestamp:Date.now(),
-    textColor:"#ffffff",
-    glowEnabled:"false",
-    glowColor:"#ffff00"
-  })
-  return true
-}
- if(cmd==="/nyancat"){
-  db.ref("channel"+currentChannel).push({
-    name:"システム",
-    avatar:"",
-    text:"\n"+"•.,¸,.•*¯`•.,¸¸,.•*¯╭━━━━╮\n"+
-         "•.,¸,.•*¯`•.,¸,.•*¯.|:::::::::: /\\___/\\\n"+
-         "•.,¸,.•*¯`•.,¸,.•* <|:::::::::(｡ ●ω●｡)\n"+
-         "•.,¸,.•*¯`•.,¸,.•* ╰し------し---   Ｊ",
-    timestamp:Date.now(),
-    textColor:"#ffffff",
-    glowEnabled:"false",
-    glowColor:"#ffff00"
-  })
-  return true
-}
-  return false
-}
-
+setupEvents();
 </script>
 </body>
 </html>
