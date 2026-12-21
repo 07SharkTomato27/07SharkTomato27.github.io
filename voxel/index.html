@@ -17,7 +17,7 @@ input,select{color:white}
 .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#08111dd9;backdrop-filter:blur(8px);color:white}
 .hidden{display:none!important}
 .panel{width:min(700px,96vw);max-height:92vh;overflow:auto;background:#152335;border:1px solid #52647a;border-radius:14px;padding:22px;box-shadow:0 20px 80px #0009}
-.panel.small{width:min(440px,94vw)}
+.panel.small{width:min(460px,94vw)}
 .logo{text-align:center;font-size:30px;font-weight:900;letter-spacing:2px;margin:5px 0}
 .subtitle{text-align:center;font-size:12px;color:#a8bfd5;margin-bottom:22px}
 .label{display:block;margin:13px 0 6px;color:#c1d1df;font-size:13px}
@@ -25,9 +25,10 @@ input,select{color:white}
 .input:focus{border-color:#59d5bd}
 input[type=file]{width:100%;font-size:12px;color:#cbd6e1}
 input[type=range]{width:100%;accent-color:#48c8a9}
+select.input{cursor:pointer}
 .primary{background:#48c8a9;color:#09261f;font-weight:bold}
 .wide{width:100%;margin-top:15px}
-.muted{color:#9db0c4;font-size:12px}
+.muted{color:#9db0c4;font-size:12px;line-height:1.6}
 .error{color:#ffaaa5}
 #joinStatus{text-align:center;margin-top:12px;min-height:18px;font-size:12px;color:#a9c1d7}
 #controlsHelp{position:absolute;right:18px;bottom:18px;background:#101b2ddd;border:1px solid #ffffff33;padding:12px 15px;border-radius:9px;font-size:12px;line-height:1.8;color:#e7f1fa;pointer-events:none}
@@ -55,70 +56,54 @@ input[type=range]{width:100%;accent-color:#48c8a9}
 .sectionTitle{font-size:16px;font-weight:bold;margin-bottom:12px}
 .settingRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .settingRow>*{flex:1}
-#skinPreview{width:66px;height:66px;image-rendering:pixelated;background:#26374a;border:1px solid #60748a;border-radius:7px}
+#skinPreview{width:80px;height:80px;image-rendering:pixelated;background:#26374a;border:1px solid #60748a;border-radius:7px}
 #hotbar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:5px;background:#101820cc;border:1px solid #ffffff77;border-radius:9px;pointer-events:auto;z-index:8;max-width:calc(100vw - 8px)}
 .hotbarSlot{position:relative;width:43px;height:47px;padding:3px;background:#394653;border:2px solid #75818d;border-radius:4px;display:flex;align-items:center;justify-content:center;flex:none}
 .hotbarSlot.selected{background:#65778a;border:3px solid white;transform:translateY(-4px)}
 .hotbarSlot canvas{display:block;width:32px;height:32px;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;pointer-events:none;flex:none}
 .hotbarSlot .slotNumber{position:absolute;top:1px;left:3px;font-size:9px;color:#ffffffaa;text-shadow:1px 1px #000}
 #blockListButton{position:absolute;right:15px;bottom:78px;z-index:9;pointer-events:auto;background:#17283bdd;border:1px solid #ffffff66;box-shadow:0 4px 14px #0005}
-#blockPicker{position:fixed;right:14px;bottom:130px;width:min(360px,92vw);max-height:min(58vh,530px);overflow-y:auto;z-index:15;pointer-events:auto;background:#152335f5;border:1px solid #60748a;border-radius:12px;padding:14px;box-shadow:0 12px 40px #0009;text-shadow:none}
+#blockPicker{position:fixed;right:2vw;bottom:2vh;width:min(880px,96vw);max-height:94vh;overflow-y:auto;z-index:15;pointer-events:auto;background:#152335f7;border:1px solid #60748a;border-radius:12px;padding:18px;box-shadow:0 12px 40px #0009;text-shadow:none}
 .inventoryHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.inventoryHead strong{font-size:17px}
+.inventoryHead strong{font-size:19px}
 .inventoryHead button{padding:7px 10px}
-#inventoryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:7px;margin-top:12px}
-.inventoryChoice{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;background:#263b50;border:1px solid #52677e}
-.inventoryChoice canvas{width:34px;height:34px;flex:none;image-rendering:pixelated}
-.inventoryChoice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#clearHotbarSlot{width:100%;margin-top:10px;background:#794b55}
+#inventoryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:14px}
+.inventoryChoice{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;background:#263b50;border:1px solid #52677e;padding:10px}
+.inventoryChoice canvas{width:42px;height:42px;flex:none;image-rendering:pixelated}
+.inventoryChoice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#clearHotbarSlot{width:100%;margin-top:12px;background:#794b55}
 #newCustom{width:100%;margin-top:10px;background:#357e70}
-#editor{margin-top:15px;padding:13px;background:#0e1a29;border:1px solid #465d76;border-radius:9px}
-.editorLayout{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
-#editorFaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px}
-.editorFaceButton{padding:7px 5px;background:#263b53;border:1px solid #53677e;font-size:12px}
+#editor{margin-top:18px;padding:18px;background:#0e1a29;border:1px solid #465d76;border-radius:10px}
+.editorLayout{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:start;margin-top:15px}
+#editorFaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.editorFaceButton{padding:10px 5px;background:#263b53;border:1px solid #53677e;font-size:13px}
 .editorFaceButton.active{background:#48c8a9;color:#09261f;font-weight:bold}
-#pixelCanvas{display:block;width:min(384px,78vw);height:min(384px,78vw);max-width:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair;border:1px solid #8798a9;background-color:#c7c7c7;background-image:linear-gradient(45deg,#a9a9a9 25%,transparent 25%),linear-gradient(-45deg,#a9a9a9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#a9a9a9 75%),linear-gradient(-45deg,transparent 75%,#a9a9a9 75%);background-size:32px 32px;background-position:0 0,0 16px,16px -16px,-16px 0}
-.editorTools{display:flex;flex-direction:column;gap:8px;min-width:145px;flex:1}
+#pixelCanvas{display:block;width:min(520px,55vw);height:auto;aspect-ratio:1;max-width:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair;border:2px solid #8798a9;background-color:#c7c7c7;background-image:linear-gradient(45deg,#a9a9a9 25%,transparent 25%),linear-gradient(-45deg,#a9a9a9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#a9a9a9 75%),linear-gradient(-45deg,transparent 75%,#a9a9a9 75%);background-size:32px 32px;background-position:0 0,0 16px,16px -16px,-16px 0}
+.editorTools{display:flex;flex-direction:column;gap:8px;min-width:0}
 .toolButton.active{background:#48c8a9;color:#09261f}
-.palette{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
-.palette button{width:24px;height:24px;padding:0;border:2px solid #ffffff66;border-radius:4px}
-#toolColor{width:100%;height:35px;padding:2px;border:0;background:transparent}
-.editorFooter{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.editorFooter input{flex:1;min-width:130px}
-#poseEditor{position:fixed;right:12px;top:85px;width:min(355px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow-y:auto;background:#111f30f2;border:1px solid #6b8097;border-radius:12px;padding:13px;z-index:16;pointer-events:auto;text-shadow:none}
+.palette{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.palette button{width:30px;height:30px;padding:0;border:2px solid #ffffff66;border-radius:4px}
+#toolColor{width:100%;height:40px;padding:2px;border:0;background:transparent}
+.editorFooter{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.editorFooter input{flex:1;min-width:160px}
+.editorInstructions{font-size:12px;line-height:1.7;color:#b7cadd;margin-top:8px}
+#poseEditor{position:fixed;right:12px;top:78px;width:min(470px,calc(100vw - 24px));max-height:calc(100vh - 95px);overflow-y:auto;background:#111f30f5;border:1px solid #6b8097;border-radius:12px;padding:18px;z-index:16;pointer-events:auto;text-shadow:none;box-shadow:0 12px 35px #0008}
 #poseListButton{position:absolute;right:12px;top:58px;z-index:10;pointer-events:auto}
-#poseQuickList{position:absolute;right:12px;top:101px;width:min(260px,calc(100vw - 24px));max-height:45vh;overflow:auto;background:#152335f5;border:1px solid #60748a;border-radius:10px;padding:9px;z-index:16;pointer-events:auto;text-shadow:none}
-.poseQuickItem{display:flex;gap:6px;margin:4px 0;width:100%;text-align:left;align-items:center}
+#poseQuickList{position:absolute;right:12px;top:101px;width:min(300px,calc(100vw - 24px));max-height:45vh;overflow:auto;background:#152335f5;border:1px solid #60748a;border-radius:10px;padding:10px;z-index:16;pointer-events:auto;text-shadow:none}
+.poseQuickItem{display:flex;gap:8px;margin:5px 0;width:100%;text-align:left;align-items:center;padding:10px}
 .poseQuickItem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .poseQuickEmpty{font-size:12px;color:#a8bfd5;padding:8px}
-#voicePanel{position:absolute;left:12px;top:190px;width:min(320px,calc(100vw - 24px));padding:9px;background:#101b2ddd;border:1px solid #ffffff44;border-radius:9px;z-index:8;pointer-events:auto;text-shadow:none}
-.voiceHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.voiceHeader strong{font-size:13px}
-.voiceHeader button,.voiceActions button{padding:6px 9px;font-size:11px}
-.voiceStatus{font-size:11px;color:#b8ccdd;margin:6px 0}
-.voiceActions{display:flex;gap:5px;flex-wrap:wrap}
-#voiceParticipants{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;min-height:35px}
-.voiceAvatar{width:38px;height:38px;padding:0;flex:none;border-radius:50%;overflow:hidden;border:2px solid #dbe8f4;background:#41536a;color:#fff;font-weight:bold;font-size:13px;text-shadow:none}
-.voiceAvatar img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-.voiceAvatar.self{border-color:#48c8a9}
-.voiceAvatar.speaking{box-shadow:0 0 0 2px #48c8a9}
-#voiceMemberMenu{position:absolute;left:8px;top:calc(100% + 7px);width:min(260px,calc(100vw - 40px));padding:11px;background:#152335;border:1px solid #71869c;border-radius:9px;box-shadow:0 8px 28px #0009;z-index:20;color:white}
-#voiceMemberMenu strong{display:block;margin-bottom:8px}
-#voiceMemberMenu button{width:100%;margin:4px 0}
-#voiceMemberMenu label{display:block;font-size:11px;margin-top:8px}
-#voiceMemberMenu input{width:100%}
-.voiceEmpty{font-size:11px;color:#a8bfd5}
-.poseHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
-.poseHead strong{font-size:16px}
-.poseGroup{margin:10px 0;padding:9px;background:#1c3045;border:1px solid #40536b;border-radius:8px}
-.poseGroupTitle{font-size:12px;font-weight:bold;margin-bottom:7px;color:#b8e5dc}
-.poseControl{display:grid;grid-template-columns:65px 1fr 42px;gap:5px;align-items:center;margin:5px 0;font-size:11px}
+.poseHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.poseHead strong{font-size:19px}
+.poseGroup{margin:13px 0;padding:13px;background:#1c3045;border:1px solid #40536b;border-radius:8px}
+.poseGroupTitle{font-size:14px;font-weight:bold;margin-bottom:9px;color:#b8e5dc}
+.poseControl{display:grid;grid-template-columns:75px 1fr 48px;gap:8px;align-items:center;margin:9px 0;font-size:12px}
 .poseControl input{min-width:0}
 .poseControl output{text-align:right;color:#d5e4f3;font-variant-numeric:tabular-nums}
-.poseButtons{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.poseButtons button{flex:1;min-width:100px;font-size:11px;padding:8px}
-.poseSelect{width:100%;padding:8px;border:1px solid #52647a;border-radius:6px;background:#0c1725;color:white;margin-top:5px}
-.poseNote{font-size:11px;color:#a8bfd5;line-height:1.5}
+.poseButtons{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.poseButtons button{flex:1;min-width:105px;font-size:12px;padding:9px}
+.poseSelect{width:100%;padding:10px;border:1px solid #52647a;border-radius:6px;background:#0c1725;color:white;margin-top:7px}
+.poseNote{font-size:12px;color:#a8bfd5;line-height:1.6}
 #mobileControls{display:none;position:absolute;inset:0;z-index:5;pointer-events:none;text-shadow:none}
 #moveStick{position:absolute;left:22px;bottom:30px;width:120px;height:120px;border-radius:50%;background:#101b2d77;border:2px solid #ffffff66;pointer-events:auto;touch-action:none}
 #stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#d9f2ff77;border:2px solid #ffffffaa;pointer-events:none}
@@ -132,17 +117,19 @@ input[type=range]{width:100%;accent-color:#48c8a9}
  #controlsHelp{display:none}
  #pausePanel{padding:15px}
  .panel{padding:17px}
- #pixelCanvas{width:min(320px,78vw);height:min(320px,78vw)}
+ #pixelCanvas{width:min(76vw,430px);height:auto}
+ .editorLayout{grid-template-columns:1fr}
+ .editorTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #toolColor{grid-column:1/-1}
  #chatLog{height:82px}
  #chatPanel{width:min(290px,calc(100vw - 24px));top:53px}
- #voicePanel{top:150px;width:min(290px,calc(100vw - 24px))}
  #poseListButton{top:52px;right:8px}
  #poseQuickList{top:92px;right:8px;width:min(250px,calc(100vw - 16px))}
  #hotbar{bottom:7px;gap:2px;padding:3px}
  .hotbarSlot{width:calc((100vw - 48px)/9);max-width:38px;height:42px;padding:2px}
  .hotbarSlot canvas{width:29px;height:29px}
  #blockListButton{bottom:252px;right:12px;padding:8px 10px}
- #blockPicker{bottom:305px;right:10px;max-height:48vh}
+ #blockPicker{bottom:1vh;right:1vw;width:98vw;max-height:96vh;padding:12px}
  #mobileControls{display:block}
  #lookArea{display:block}
  #topbar{top:8px;left:8px;right:8px}
@@ -151,7 +138,7 @@ input[type=range]{width:100%;accent-color:#48c8a9}
  #mobileActions{bottom:78px}
  #moveStick{bottom:30px;width:110px;height:110px}
  #stickKnob{width:48px;height:48px;margin:-24px 0 0 -24px}
- #poseEditor{top:110px;right:8px;max-height:calc(100vh - 125px);width:min(330px,calc(100vw - 16px))}
+ #poseEditor{top:105px;right:8px;max-height:calc(100vh - 115px);width:min(430px,calc(100vw - 16px));padding:13px}
 }
 @media(max-height:540px) and (max-width:900px){
  #moveStick{width:90px;height:90px;bottom:12px}
@@ -161,7 +148,7 @@ input[type=range]{width:100%;accent-color:#48c8a9}
  #hotbar{bottom:5px}
  #chatPanel{top:48px}
  #blockListButton{bottom:190px}
- #blockPicker{bottom:240px}
+ #blockPicker{bottom:1vh;max-height:98vh}
 }
 </style>
 </head>
@@ -176,7 +163,13 @@ input[type=range]{width:100%;accent-color:#48c8a9}
     <input class="input" id="joinName" maxlength="16" value="Guest">
     <label class="label" for="joinSkin">Minecraftスキン PNG</label>
     <input type="file" id="joinSkin" accept="image/png">
-    <div class="muted" id="joinSkinInfo">未設定の場合は白いデフォルトスキンを使用します。</div>
+    <label class="label" for="joinSkinModel">スキンの腕モデル</label>
+    <select class="input" id="joinSkinModel">
+      <option value="auto">自動判定</option>
+      <option value="classic">Classic（太い腕）</option>
+      <option value="slim">Slim（細い腕）</option>
+    </select>
+    <div class="muted" id="joinSkinInfo">64×64 PNGに対応。自動判定のほか、Classic／Slimを手動指定できます。</div>
     <button class="primary wide" id="joinButton" disabled>Firebase接続中...</button>
     <div id="joinStatus">接続しています...</div>
   </div>
@@ -184,7 +177,7 @@ input[type=range]{width:100%;accent-color:#48c8a9}
     <strong>操作方法</strong><br>
     WASD: 移動<br>
     Space: ジャンプ<br>
-    Shift: スニーク<br>
+    Shift: しゃがみ<br>
     左クリック: 破壊<br>
     右クリック: 設置<br>
     V: 視点切替<br>
@@ -233,12 +226,18 @@ input[type=range]{width:100%;accent-color:#48c8a9}
         <canvas id="skinPreview" width="64" height="64"></canvas>
         <div style="flex:2">
           <div><strong id="skinTypeLabel">デフォルトスキン</strong></div>
-          <div class="muted" id="skinFormatLabel">PNGを選択するとモデル形式を自動判定します。</div>
+          <div class="muted" id="skinFormatLabel">PNGを選択するとモデル形式を判定します。</div>
         </div>
       </div>
       <label class="label" for="pauseSkin">新しいスキン PNG</label>
       <input type="file" id="pauseSkin" accept="image/png">
-      <div class="muted" style="margin-top:10px">64×64または64×32のPNGに対応。Alex形式は自動判定します。</div>
+      <label class="label" for="pauseSkinModel">腕のモデル形式</label>
+      <select class="input" id="pauseSkinModel">
+        <option value="auto">自動判定</option>
+        <option value="classic">Classic（太い腕）</option>
+        <option value="slim">Slim（細い腕）</option>
+      </select>
+      <div class="muted" style="margin-top:10px">64×64または64×32のPNGに対応。自動判定が間違っている場合は手動で変更できます。</div>
       <button id="resetSkin" style="margin-top:14px">白いデフォルトスキンに戻す</button>
     </section>
   </div>
@@ -261,21 +260,6 @@ input[type=range]{width:100%;accent-color:#48c8a9}
     </form>
   </div>
 
-  <div id="voicePanel">
-    <div class="voiceHeader">
-      <strong>ボイスチャット</strong>
-      <button id="voiceJoinButton" class="primary">VCに参加</button>
-    </div>
-    <div id="voiceStatus" class="voiceStatus">VC未参加</div>
-    <div id="voiceActions" class="voiceActions hidden">
-      <button id="voiceMicButton">マイク ON</button>
-      <button id="voiceSpeakerButton">スピーカー ON</button>
-      <button id="voiceLeaveButton">退出</button>
-    </div>
-    <div id="voiceParticipants"><span class="voiceEmpty">参加者はいません</span></div>
-    <div id="voiceMemberMenu" class="hidden"></div>
-  </div>
-
   <button id="poseListButton">ポーズ一覧</button>
   <div id="poseQuickList" class="hidden"></div>
 
@@ -284,17 +268,20 @@ input[type=range]{width:100%;accent-color:#48c8a9}
 
   <div id="blockPicker" class="hidden">
     <div class="inventoryHead">
-      <strong>ブロック一覧</strong>
+      <strong>ブロック一覧・カスタムブロック</strong>
       <button id="closeBlockPicker">閉じる</button>
     </div>
-    <div class="muted">選択中のホットバー枠にブロックを設定します。</div>
+    <div class="muted">選択したブロックは現在のホットバー枠に設定されます。</div>
     <div id="inventoryGrid"></div>
     <button id="clearHotbarSlot">この枠を空にする</button>
     <button id="newCustom">＋ カスタムブロックを作成</button>
 
     <div id="editor" class="hidden">
-      <div class="sectionTitle">16×16 ブロックエディター</div>
-      <div class="muted">6面それぞれに模様を描けます。保存すると立方体の各面に反映されます。</div>
+      <div class="sectionTitle">カスタムブロックエディター</div>
+      <div class="editorInstructions">
+        立方体の6面をそれぞれ16×16ピクセルで編集できます。編集したい面を選択し、左のキャンバスに描いてください。保存すると、その模様が実際のブロックに反映されます。
+      </div>
+
       <div id="editorFaces">
         <button class="editorFaceButton active" data-face="right">右面</button>
         <button class="editorFaceButton" data-face="left">左面</button>
@@ -303,20 +290,26 @@ input[type=range]{width:100%;accent-color:#48c8a9}
         <button class="editorFaceButton" data-face="front">前面</button>
         <button class="editorFaceButton" data-face="back">背面</button>
       </div>
+
       <div class="editorLayout">
         <canvas id="pixelCanvas" width="16" height="16"></canvas>
+
         <div class="editorTools">
+          <div class="muted">描画ツール</div>
           <button class="toolButton active" data-tool="brush">ブラシ</button>
           <button class="toolButton" data-tool="eraser">消しゴム</button>
           <button class="toolButton" data-tool="picker">スポイト</button>
           <button class="toolButton" data-tool="bucket">バケツ塗り</button>
+
           <label class="label" for="toolColor">描画色</label>
           <input type="color" id="toolColor" value="#55aa44">
           <div class="palette" id="colorPalette"></div>
-          <button id="clearPixels">全消去</button>
-          <button id="fillPixels">全体を塗る</button>
+
+          <button id="clearPixels">この面を全消去</button>
+          <button id="fillPixels">この面を全体塗り</button>
         </div>
       </div>
+
       <div class="editorFooter">
         <input class="input" id="customName" maxlength="20" placeholder="ブロック名">
         <button id="saveCustom" class="primary">保存して追加</button>
@@ -330,7 +323,9 @@ input[type=range]{width:100%;accent-color:#48c8a9}
       <strong>ポーズエディター</strong>
       <button id="closePoseEditor">終了</button>
     </div>
-    <div class="poseNote">キャラクターの部位をクリックして選択。各項目のスライダーで移動・回転・大きさを変更できます。</div>
+
+    <div class="poseNote">キャラクターの部位を画面上でクリックするか、下の一覧から選択してください。移動・回転・大きさを調整すると、現在のポーズがリアルタイムで変化します。他のプレイヤーにも現在のポーズが同期されます。</div>
+
     <label class="label" for="posePartSelect">編集する部位</label>
     <select id="posePartSelect" class="poseSelect">
       <option value="head">頭</option>
@@ -415,7 +410,7 @@ input[type=range]{width:100%;accent-color:#48c8a9}
     <button class="mobileButton" id="mobileViewButton">一人称</button>
     <div id="mobileActions">
       <button class="mobileButton" id="mobileJump">ジャンプ</button>
-      <button class="mobileButton" id="mobileSneak">スニーク OFF</button>
+      <button class="mobileButton" id="mobileSneak">しゃがむ OFF</button>
       <button class="mobileButton" id="mobileMode">破壊モード</button>
       <button class="mobileButton" id="mobileChat">チャット</button>
     </div>
@@ -460,6 +455,7 @@ const WORLD_PATH="worlds/main";
 const WORLD_SIZE=64;
 const MAX_HEIGHT=128;
 const PLAYER_HEIGHT=1.8;
+const SNEAK_HEIGHT=1.5;
 const PLAYER_RADIUS=.29;
 const CHAT_LIFETIME=45000;
 const CHAT_CLEAN_INTERVAL=15000;
@@ -476,6 +472,7 @@ const PART_NAMES={
 };
 
 const PART_KEYS=Object.keys(PART_NAMES);
+const EDITOR_FACE_KEYS=["right","left","top","bottom","front","back"];
 
 function makeDefaultPose(){
   const result={};
@@ -491,6 +488,30 @@ function makeDefaultPose(){
 
 function cloneData(value){
   return JSON.parse(JSON.stringify(value));
+}
+
+function normalizePose(value){
+  const base=makeDefaultPose();
+
+  if(!value||typeof value!=="object")return base;
+
+  for(const key of PART_KEYS){
+    const source=value[key];
+
+    if(!source||typeof source!=="object")continue;
+
+    for(let i=0;i<3;i++){
+      const p=Number(source.p?.[i]);
+      const r=Number(source.r?.[i]);
+      const s=Number(source.s?.[i]);
+
+      if(Number.isFinite(p))base[key].p[i]=THREE.MathUtils.clamp(p,-1,1);
+      if(Number.isFinite(r))base[key].r[i]=THREE.MathUtils.clamp(r,-Math.PI,Math.PI);
+      if(Number.isFinite(s))base[key].s[i]=THREE.MathUtils.clamp(s,.2,2.5);
+    }
+  }
+
+  return base;
 }
 
 function readStorage(key,fallback){
@@ -520,9 +541,12 @@ const state={
   chatOpen:false,
   inventoryOpen:false,
   poseMode:false,
+  posePreviousView:"first",
   viewMode:"first",
   name:"Guest",
   slim:false,
+  detectedSlim:false,
+  skinModelMode:"auto",
   legacySkin:false,
   skinData:null,
   skinCanvas:null,
@@ -531,7 +555,9 @@ const state={
   hotbarIndex:0,
   movementTime:0,
   networkTime:0,
+  poseNetworkTime:0,
   lastSent:null,
+  lastSentPose:"",
   lastFrame:0,
   toastTimer:0,
   tool:"brush",
@@ -557,12 +583,8 @@ const state={
   animationIndex:0,
   animationElapsed:0,
   currentAnimationName:"",
-  nameLock:null,
   editorFace:"right",
-  editorFaceCanvases:{},
-  voiceJoined:false,
-  voiceMicEnabled:true,
-  voiceSpeakerEnabled:true
+  editorFaceCanvases:{}
 };
 
 if(!Array.isArray(state.hotbar)||state.hotbar.length!==9){
@@ -574,6 +596,7 @@ if(!Array.isArray(state.savedAnimations))state.savedAnimations=[];
 
 state.hotbar=state.hotbar.slice(0,9);
 state.selectedBlock=state.hotbar[0]||null;
+state.currentPose=normalizePose(state.currentPose);
 
 const refs={
   db:null,
@@ -595,24 +618,14 @@ const remotePlayers=new Map();
 const knownPlayers=new Set();
 const customDefinitions=new Map();
 const customMaterials=new Map();
+const blockOperations=new Set();
+
 let playersUpdateStop=null;
-
-const player={
-  x:.5,
-  y:0,
-  z:.5,
-  yaw:0,
-  pitch:0,
-  bodyYaw:0,
-  vy:0,
-  onGround:true,
-  moving:0
-};
-
 let scene;
 let camera;
 let renderer;
 let raycaster;
+let cameraRaycaster;
 let floorMesh;
 let spawnPad;
 let blockGeometry;
@@ -623,16 +636,19 @@ let firstPersonItem=null;
 let editorCanvas;
 let editorContext;
 let chatCleanupTimer=null;
-let voiceStream=null;
-let voiceParticipantsStop=null;
-let voiceParticipantRef=null;
-let voiceMemberMenuUid=null;
-const voicePeers=new Map();
-const voiceMutedPeers=new Set();
-const voiceVolumes=new Map();
-const voiceAudioElements=new Map();
-const voiceMembers=new Map();
-const EDITOR_FACE_KEYS=["right","left","top","bottom","front","back"];
+
+const player={
+  x:.5,
+  y:0,
+  z:.5,
+  yaw:0,
+  pitch:0,
+  bodyYaw:0,
+  vy:0,
+  onGround:true,
+  moving:0,
+  sneaking:false
+};
 
 const blockInfo={
   grass:{name:"草ブロック",color:"#65a746"},
@@ -646,7 +662,7 @@ function toast(message){
   $("toast").textContent=message;
   $("toast").style.opacity="1";
   clearTimeout(state.toastTimer);
-  state.toastTimer=setTimeout(()=>$("toast").style.opacity="0",2200);
+  state.toastTimer=setTimeout(()=>$("toast").style.opacity="0",2600);
 }
 
 function isMobileViewport(){
@@ -654,9 +670,22 @@ function isMobileViewport(){
     (navigator.maxTouchPoints>0&&window.matchMedia("(pointer:coarse)").matches);
 }
 
+function getSneaking(){
+  return state.touchSneak||keys.has("ShiftLeft")||keys.has("ShiftRight");
+}
+
+function getPlayerHeight(){
+  return getSneaking()?SNEAK_HEIGHT:PLAYER_HEIGHT;
+}
+
+function getEyeHeight(){
+  return getSneaking()?1.30:1.62;
+}
+
 function requestGamePointer(){
-  if(isMobileViewport()||!renderer?.domElement)return;
-  if(state.poseMode)return;
+  if(isMobileViewport()||!renderer?.domElement||state.poseMode)return;
+  if(state.paused||state.chatOpen||state.inventoryOpen)return;
+
   try{
     const result=renderer.domElement.requestPointerLock?.();
     if(result?.catch)result.catch(()=>{});
@@ -774,23 +803,15 @@ function initializeThree(){
 
   const sun=new THREE.DirectionalLight(0xffffff,2.2);
   sun.position.set(-35,65,35);
-  sun.castShadow=true;
-  sun.shadow.mapSize.set(1024,1024);
-  sun.shadow.camera.left=-45;
-  sun.shadow.camera.right=45;
-  sun.shadow.camera.top=45;
-  sun.shadow.camera.bottom=-45;
   scene.add(sun);
 
   createBlockMaterials();
 
   blockGeometry=new THREE.BoxGeometry(1,1,1);
 
-  const floorMaterial=new THREE.MeshLambertMaterial({color:0x363a40});
-
   floorMesh=new THREE.Mesh(
     new THREE.BoxGeometry(64,1,64),
-    floorMaterial
+    new THREE.MeshLambertMaterial({color:0x363a40})
   );
 
   floorMesh.position.set(0,-.5,0);
@@ -805,15 +826,13 @@ function initializeThree(){
   worldGrid.material.depthWrite=false;
   scene.add(worldGrid);
 
-  const padMaterial=new THREE.MeshLambertMaterial({
-    color:0x202329,
-    polygonOffset:true,
-    polygonOffsetFactor:-1
-  });
-
   spawnPad=new THREE.Mesh(
     new THREE.PlaneGeometry(3.2,3.2),
-    padMaterial
+    new THREE.MeshLambertMaterial({
+      color:0x202329,
+      polygonOffset:true,
+      polygonOffsetFactor:-1
+    })
   );
 
   spawnPad.rotation.x=-Math.PI/2;
@@ -822,11 +841,10 @@ function initializeThree(){
   scene.add(spawnPad);
 
   raycaster=new THREE.Raycaster();
-
   raycaster.far=6.5;
+  cameraRaycaster=new THREE.Raycaster();
 
   renderer.domElement.addEventListener("contextmenu",event=>event.preventDefault());
-
   renderer.domElement.addEventListener("mousedown",handleMouseDown);
 
   renderer.domElement.addEventListener("pointerdown",event=>{
@@ -893,11 +911,9 @@ function createDefaultSkin(){
   const canvas=document.createElement("canvas");
   canvas.width=64;
   canvas.height=64;
-
   const ctx=canvas.getContext("2d");
   ctx.fillStyle="#ffffff";
   ctx.fillRect(0,0,64,64);
-
   return canvas;
 }
 
@@ -905,129 +921,73 @@ function skinRects(name,slim,legacy){
   const R=(x,y,w,h)=>({x,y,w,h});
 
   const head=[
-    R(0,8,8,8),
-    R(16,8,8,8),
-    R(8,0,8,8),
-    R(16,0,8,8),
-    R(24,8,8,8),
-    R(8,8,8,8)
+    R(0,8,8,8),R(16,8,8,8),R(8,0,8,8),
+    R(16,0,8,8),R(24,8,8,8),R(8,8,8,8)
   ];
 
   const headOuter=[
-    R(32,8,8,8),
-    R(48,8,8,8),
-    R(40,0,8,8),
-    R(48,0,8,8),
-    R(56,8,8,8),
-    R(40,8,8,8)
+    R(32,8,8,8),R(48,8,8,8),R(40,0,8,8),
+    R(48,0,8,8),R(56,8,8,8),R(40,8,8,8)
   ];
 
   const body=[
-    R(16,20,4,12),
-    R(28,20,4,12),
-    R(20,16,8,4),
-    R(28,16,8,4),
-    R(32,20,8,12),
-    R(20,20,8,12)
+    R(16,20,4,12),R(28,20,4,12),R(20,16,8,4),
+    R(28,16,8,4),R(32,20,8,12),R(20,20,8,12)
   ];
 
   const bodyOuter=[
-    R(16,36,4,12),
-    R(28,36,4,12),
-    R(20,32,8,4),
-    R(28,32,8,4),
-    R(32,36,8,12),
-    R(20,36,8,12)
+    R(16,36,4,12),R(28,36,4,12),R(20,32,8,4),
+    R(28,32,8,4),R(32,36,8,12),R(20,36,8,12)
   ];
 
   const rightArmClassic=[
-    R(40,20,4,12),
-    R(48,20,4,12),
-    R(44,16,4,4),
-    R(48,16,4,4),
-    R(52,20,4,12),
-    R(44,20,4,12)
+    R(40,20,4,12),R(48,20,4,12),R(44,16,4,4),
+    R(48,16,4,4),R(52,20,4,12),R(44,20,4,12)
   ];
 
   const leftArmClassic=[
-    R(32,52,4,12),
-    R(40,52,4,12),
-    R(36,48,4,4),
-    R(40,48,4,4),
-    R(44,52,4,12),
-    R(36,52,4,12)
+    R(32,52,4,12),R(40,52,4,12),R(36,48,4,4),
+    R(40,48,4,4),R(44,52,4,12),R(36,52,4,12)
   ];
 
   const rightArmSlim=[
-    R(40,20,4,12),
-    R(47,20,4,12),
-    R(44,16,3,4),
-    R(47,16,3,4),
-    R(51,20,3,12),
-    R(44,20,3,12)
+    R(40,20,4,12),R(47,20,3,12),R(44,16,3,4),
+    R(47,16,3,4),R(50,20,3,12),R(44,20,3,12)
   ];
 
   const leftArmSlim=[
-    R(32,52,4,12),
-    R(39,52,4,12),
-    R(36,48,3,4),
-    R(39,48,3,4),
-    R(43,52,3,12),
-    R(36,52,3,12)
+    R(32,52,4,12),R(39,52,3,12),R(36,48,3,4),
+    R(39,48,3,4),R(42,52,3,12),R(36,52,3,12)
   ];
 
   const rightArmOuter=[
-    R(40,36,4,12),
-    R(48,36,4,12),
-    R(44,32,4,4),
-    R(48,32,4,4),
-    R(52,36,4,12),
-    R(44,36,4,12)
+    R(40,36,4,12),R(48,36,4,12),R(44,32,4,4),
+    R(48,32,4,4),R(52,36,4,12),R(44,36,4,12)
   ];
 
   const leftArmOuter=[
-    R(48,52,4,12),
-    R(56,52,4,12),
-    R(52,48,4,4),
-    R(56,48,4,4),
-    R(60,52,4,12),
-    R(52,52,4,12)
+    R(48,52,4,12),R(56,52,4,12),R(52,48,4,4),
+    R(56,48,4,4),R(60,52,4,12),R(52,52,4,12)
   ];
 
   const rightLeg=[
-    R(0,20,4,12),
-    R(8,20,4,12),
-    R(4,16,4,4),
-    R(8,16,4,4),
-    R(12,20,4,12),
-    R(4,20,4,12)
+    R(0,20,4,12),R(8,20,4,12),R(4,16,4,4),
+    R(8,16,4,4),R(12,20,4,12),R(4,20,4,12)
   ];
 
   const leftLeg=[
-    R(16,52,4,12),
-    R(24,52,4,12),
-    R(20,48,4,4),
-    R(24,48,4,4),
-    R(28,52,4,12),
-    R(20,52,4,12)
+    R(16,52,4,12),R(24,52,4,12),R(20,48,4,4),
+    R(24,48,4,4),R(28,52,4,12),R(20,52,4,12)
   ];
 
   const rightLegOuter=[
-    R(0,36,4,12),
-    R(8,36,4,12),
-    R(4,32,4,4),
-    R(8,32,4,4),
-    R(12,36,4,12),
-    R(4,36,4,12)
+    R(0,36,4,12),R(8,36,4,12),R(4,32,4,4),
+    R(8,32,4,4),R(12,36,4,12),R(4,36,4,12)
   ];
 
   const leftLegOuter=[
-    R(0,52,4,12),
-    R(8,52,4,12),
-    R(4,48,4,4),
-    R(8,48,4,4),
-    R(12,52,4,12),
-    R(4,52,4,12)
+    R(0,52,4,12),R(8,52,4,12),R(4,48,4,4),
+    R(8,48,4,4),R(12,52,4,12),R(4,52,4,12)
   ];
 
   if(name==="head")return head;
@@ -1103,9 +1063,7 @@ function createSkinBox(parent,dimensions,position,rectangles,material,extra=0,fl
   mesh.position.set(position[0],position[1],position[2]);
   mesh.castShadow=true;
   mesh.receiveShadow=true;
-
   mesh.userData.posePart=parent.userData.posePart||null;
-
   parent.add(mesh);
 
   return mesh;
@@ -1135,7 +1093,6 @@ function createNameTag(name){
   sprite.scale.set(1.8,.45,1);
 
   const tag={canvas,ctx,texture,sprite};
-
   drawNameTag(tag,name);
 
   return tag;
@@ -1227,10 +1184,11 @@ function createAvatar(name,skinCanvas,slim,legacy){
   }
 
   const armWidth=slim&&!legacy?3:4;
+  const armOffset=(4+armWidth/2)/16;
 
   const rightArm=new THREE.Group();
   rightArm.userData.posePart="rightArm";
-  rightArm.position.set(5/16,24/16,0);
+  rightArm.position.set(armOffset,24/16,0);
   root.add(rightArm);
   parts.rightArm=rightArm;
 
@@ -1255,7 +1213,7 @@ function createAvatar(name,skinCanvas,slim,legacy){
 
   const leftArm=new THREE.Group();
   leftArm.userData.posePart="leftArm";
-  leftArm.position.set(-5/16,24/16,0);
+  leftArm.position.set(-armOffset,24/16,0);
   root.add(leftArm);
   parts.leftArm=leftArm;
 
@@ -1337,16 +1295,21 @@ function createAvatar(name,skinCanvas,slim,legacy){
     tag,
     texture,
     pose:makeDefaultPose(),
-    moving:0
+    moving:0,
+    sneaking:false,
+    walkTime:0
   };
 
   applyPoseTransforms(avatar);
+  setAvatarLook(avatar,0,0,0);
 
   return avatar;
 }
 
 function applyPoseTransforms(avatar){
   if(!avatar)return;
+
+  const crouch=avatar.sneaking;
 
   for(const key of PART_KEYS){
     const part=avatar.parts[key];
@@ -1357,22 +1320,25 @@ function applyPoseTransforms(avatar){
     const base={
       head:[0,24/16,0],
       body:[0,18/16,0],
-      rightArm:[5/16,24/16,0],
-      leftArm:[-5/16,24/16,0],
+      rightArm:[(4+((avatar.slim&&!avatar.legacy)?1.5:2))/16,24/16,0],
+      leftArm:[-(4+((avatar.slim&&!avatar.legacy)?1.5:2))/16,24/16,0],
       rightLeg:[2/16,12/16,0],
       leftLeg:[-2/16,12/16,0]
     }[key];
 
+    let crouchY=0;
+
+    if(crouch){
+      if(key==="head")crouchY=-.19;
+      if(key==="body")crouchY=-.09;
+      if(key==="rightArm"||key==="leftArm")crouchY=-.08;
+      if(key==="rightLeg"||key==="leftLeg")crouchY=-.04;
+    }
+
     part.position.set(
       base[0]+pose.p[0],
-      base[1]+pose.p[1],
+      base[1]+pose.p[1]+crouchY,
       base[2]+pose.p[2]
-    );
-
-    part.rotation.set(
-      pose.r[0],
-      pose.r[1],
-      pose.r[2]
     );
 
     part.scale.set(
@@ -1389,15 +1355,34 @@ function setAvatarLook(avatar,yaw,bodyYaw,pitch){
   avatar.root.rotation.y=bodyYaw;
 
   const pose=avatar.pose;
-  const headPose=pose.head;
+  const crouch=avatar.sneaking;
 
-  avatar.parts.head.rotation.x=headPose.r[0]+pitch;
-  avatar.parts.head.rotation.y=headPose.r[1]+angleDifference(yaw,bodyYaw);
-  avatar.parts.head.rotation.z=headPose.r[2];
+  avatar.parts.head.rotation.set(
+    pose.head.r[0]+pitch+(crouch?.12:0),
+    pose.head.r[1],
+    pose.head.r[2]
+  );
 
-  for(const key of ["body","rightArm","leftArm","rightLeg","leftLeg"]){
+  avatar.parts.body.rotation.set(
+    pose.body.r[0]-(crouch?.32:0),
+    pose.body.r[1],
+    pose.body.r[2]
+  );
+
+  const armBend=crouch?-.22:0;
+  const legBend=crouch?.12:0;
+
+  for(const key of ["rightArm","leftArm"]){
     avatar.parts[key].rotation.set(
-      pose[key].r[0],
+      pose[key].r[0]+armBend,
+      pose[key].r[1],
+      pose[key].r[2]
+    );
+  }
+
+  for(const key of ["rightLeg","leftLeg"]){
+    avatar.parts[key].rotation.set(
+      pose[key].r[0]+legBend,
       pose[key].r[1],
       pose[key].r[2]
     );
@@ -1408,11 +1393,33 @@ function animateAvatar(avatar,time,moving){
   if(!avatar)return;
 
   const walk=Math.sin(time*10)*Math.min(1,moving)*.65;
+  const crouch=avatar.sneaking;
+  const armBend=crouch?-.22:0;
+  const legBend=crouch?.12:0;
 
-  avatar.parts.rightArm.rotation.x=avatar.pose.rightArm.r[0]+walk;
-  avatar.parts.leftArm.rotation.x=avatar.pose.leftArm.r[0]-walk;
-  avatar.parts.rightLeg.rotation.x=avatar.pose.rightLeg.r[0]-walk;
-  avatar.parts.leftLeg.rotation.x=avatar.pose.leftLeg.r[0]+walk;
+  avatar.parts.rightArm.rotation.set(
+    avatar.pose.rightArm.r[0]+armBend+walk,
+    avatar.pose.rightArm.r[1],
+    avatar.pose.rightArm.r[2]
+  );
+
+  avatar.parts.leftArm.rotation.set(
+    avatar.pose.leftArm.r[0]+armBend-walk,
+    avatar.pose.leftArm.r[1],
+    avatar.pose.leftArm.r[2]
+  );
+
+  avatar.parts.rightLeg.rotation.set(
+    avatar.pose.rightLeg.r[0]+legBend-walk,
+    avatar.pose.rightLeg.r[1],
+    avatar.pose.rightLeg.r[2]
+  );
+
+  avatar.parts.leftLeg.rotation.set(
+    avatar.pose.leftLeg.r[0]+legBend+walk,
+    avatar.pose.leftLeg.r[1],
+    avatar.pose.leftLeg.r[2]
+  );
 }
 
 function rebuildFirstPersonHands(){
@@ -1447,8 +1454,8 @@ function rebuildFirstPersonHands(){
   });
 
   const armWidth=state.slim&&!state.legacySkin?3:4;
-
   const armRoot=new THREE.Group();
+
   armRoot.position.set(.39,-.02,-.48);
   armRoot.rotation.set(-.2,0,-.2);
   armRoot.renderOrder=999;
@@ -1493,7 +1500,6 @@ function rebuildFirstPersonHands(){
   camera.add(firstPersonHands);
 
   firstPersonHands.visible=state.viewMode==="first";
-
   updateHeldItem();
 }
 
@@ -1513,9 +1519,7 @@ function updateHeldItem(){
     material=customMaterials.get(type.slice(7));
   }
 
-  if(!material){
-    material=blockMaterials.stone[0];
-  }
+  if(!material)material=blockMaterials.stone[0];
 
   const materials=Array.isArray(material)
     ?material
@@ -1544,18 +1548,12 @@ function makeLocalAvatar(){
   );
 
   localAvatar.pose=cloneData(state.currentPose);
+  localAvatar.sneaking=getSneaking();
 
   applyPoseTransforms(localAvatar);
+  setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
 
   localAvatar.root.position.set(player.x,player.y,player.z);
-
-  setAvatarLook(
-    localAvatar,
-    player.yaw,
-    player.bodyYaw,
-    player.pitch
-  );
-
   localAvatar.root.visible=state.viewMode!=="first";
 
   scene.add(localAvatar.root);
@@ -1571,6 +1569,76 @@ function setLocalSkinPreview(canvas){
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(canvas,0,0,64,64);
 }
+
+function detectSlimSkin(canvas){
+  const ctx=canvas.getContext("2d");
+  const pixels=ctx.getImageData(0,0,64,64).data;
+  const alphaAt=(x,y)=>pixels[(y*64+x)*4+3];
+
+  return alphaAt(54,20)===0||alphaAt(55,20)===0;
+}
+
+function refreshSkinModelLabel(){
+  const mode=state.slim?"Slim / 細い腕":"Classic / 太い腕";
+
+  $("skinTypeLabel").textContent=state.legacySkin
+    ?"旧形式 / "+mode
+    :mode;
+
+  $("skinFormatLabel").textContent=
+    `64×${state.legacySkin?32:64} PNG・${state.skinModelMode==="auto"?"自動判定":"手動指定"}`;
+
+  $("joinSkinInfo").textContent=
+    `${state.skinModelMode==="auto"?"自動判定":"手動指定"}: ${mode}`;
+}
+
+function applySkinModelMode(mode,updateRemote=true){
+  if(!["auto","classic","slim"].includes(mode))return;
+
+  state.skinModelMode=mode;
+
+  $("joinSkinModel").value=mode;
+  $("pauseSkinModel").value=mode;
+
+  const nextSlim=state.legacySkin
+    ?false
+    :mode==="slim"
+    ?true
+    :mode==="classic"
+    ?false
+    :state.detectedSlim;
+
+  const changed=state.slim!==nextSlim;
+  state.slim=nextSlim;
+
+  refreshSkinModelLabel();
+
+  if(state.skinCanvas){
+    state.skinData={
+      image:state.skinCanvas.toDataURL("image/png"),
+      slim:state.slim,
+      legacy:state.legacySkin
+    };
+  }
+
+  if(updateRemote&&state.started){
+    update(refs.player,{slim:state.slim}).catch(console.warn);
+
+    if(state.skinData){
+      set(refs.skin,state.skinData).catch(console.warn);
+    }
+
+    if(changed)makeLocalAvatar();
+  }
+}
+
+$("joinSkinModel").addEventListener("change",event=>{
+  applySkinModelMode(event.target.value);
+});
+
+$("pauseSkinModel").addEventListener("change",event=>{
+  applySkinModelMode(event.target.value);
+});
 
 async function imageFromData(data){
   return new Promise((resolve,reject)=>{
@@ -1628,36 +1696,27 @@ async function processSkinFile(file){
     ctx.imageSmoothingEnabled=false;
     ctx.drawImage(image,0,0,64,image.height);
 
-    let slim=false;
-
-    if(image.height===64){
-      const pixel=ctx.getImageData(47,52,1,1).data;
-      slim=pixel[3]===0;
-    }
-
-    state.skinCanvas=canvas;
-    state.slim=slim;
+    state.detectedSlim=image.height===64?detectSlimSkin(canvas):false;
     state.legacySkin=image.height===32;
+    state.skinCanvas=canvas;
+
+    const mode=state.skinModelMode;
+    state.slim=state.legacySkin
+      ?false
+      :mode==="slim"
+      ?true
+      :mode==="classic"
+      ?false
+      :state.detectedSlim;
 
     state.skinData={
       image:canvas.toDataURL("image/png"),
-      slim,
+      slim:state.slim,
       legacy:state.legacySkin
     };
 
     setLocalSkinPreview(canvas);
-
-    $("skinTypeLabel").textContent=slim
-      ?"Alex / Slimモデル"
-      :state.legacySkin
-      ?"旧形式 / Classicモデル"
-      :"Steve / Classicモデル";
-
-    $("skinFormatLabel").textContent=`64×${state.legacySkin?32:64} PNG・自動判定`;
-
-    $("joinSkinInfo").textContent=slim
-      ?"Slimモデルを自動判定しました。"
-      :"Classicモデルとして読み込みました。";
+    refreshSkinModelLabel();
 
     if(state.started){
       await set(refs.skin,state.skinData);
@@ -1665,7 +1724,7 @@ async function processSkinFile(file){
       makeLocalAvatar();
       toast("スキンを変更しました");
     }else{
-      toast("スキンを読み込みました");
+      toast(`スキンを読み込みました: ${state.slim?"Slim":"Classic"}`);
     }
   }catch(error){
     console.error(error);
@@ -1696,7 +1755,6 @@ function createBlockMesh(x,z,y,type){
   if(!material)material=blockMaterials.stone;
 
   const mesh=new THREE.Mesh(blockGeometry,material);
-
   mesh.position.set(worldX(x),y-.5,worldZ(z));
   mesh.castShadow=true;
   mesh.receiveShadow=true;
@@ -1800,7 +1858,7 @@ function unwatchX(x){
 function startBlockSync(){
   onChildAdded(refs.blocks,snapshot=>{
     const x=Number(snapshot.key);
-    if(Number.isInteger(x))watchX(x);
+    if(Number.isInteger(x)&&x>=0&&x<WORLD_SIZE)watchX(x);
   });
 
   onChildRemoved(refs.blocks,snapshot=>{
@@ -1935,6 +1993,7 @@ async function loadCustomDefinitions(){
     updateHeldItem();
   });
 }
+
 function updateRemoteData(remote,data){
   if(!data)return;
 
@@ -1946,9 +2005,30 @@ function updateRemoteData(remote,data){
   remote.targetBodyYaw=Number(data.bodyYaw??data.yaw)||0;
   remote.name=String(data.name||"Player").slice(0,16);
 
-  if(remote.slim!==!!data.slim){
-    remote.slim=!!data.slim;
+  const nextSlim=!!data.slim;
+
+  if(remote.slim!==nextSlim){
+    remote.slim=nextSlim;
     rebuildRemoteAvatar(remote);
+  }
+
+  const nextPose=normalizePose(data.pose);
+  const poseText=JSON.stringify(nextPose);
+
+  if(remote.poseText!==poseText){
+    remote.pose=nextPose;
+    remote.poseText=poseText;
+
+    remote.avatar.pose=cloneData(nextPose);
+    applyPoseTransforms(remote.avatar);
+  }
+
+  const nextSneak=!!data.sneak;
+
+  if(remote.sneaking!==nextSneak){
+    remote.sneaking=nextSneak;
+    remote.avatar.sneaking=nextSneak;
+    applyPoseTransforms(remote.avatar);
   }
 
   drawNameTag(remote.avatar.tag,remote.name);
@@ -1965,6 +2045,11 @@ function rebuildRemoteAvatar(remote){
     remote.legacy
   );
 
+  replacement.pose=cloneData(remote.pose||makeDefaultPose());
+  replacement.sneaking=!!remote.sneaking;
+
+  applyPoseTransforms(replacement);
+
   replacement.root.position.set(remote.x,remote.y,remote.z);
 
   setAvatarLook(
@@ -1978,7 +2063,6 @@ function rebuildRemoteAvatar(remote){
 
   scene.add(replacement.root);
   scene.remove(old.root);
-
   old.texture.dispose();
 
   remote.avatar=replacement;
@@ -2006,6 +2090,10 @@ function addRemotePlayer(id,data){
     targetPitch:Number(data.pitch)||0,
     targetBodyYaw:Number(data.bodyYaw??data.yaw)||0,
     moving:0,
+    walkTime:0,
+    sneaking:!!data.sneak,
+    pose:normalizePose(data.pose),
+    poseText:JSON.stringify(normalizePose(data.pose)),
     skinStop:null,
     avatar:null
   };
@@ -2016,6 +2104,11 @@ function addRemotePlayer(id,data){
     remote.slim,
     false
   );
+
+  remote.avatar.pose=cloneData(remote.pose);
+  remote.avatar.sneaking=remote.sneaking;
+
+  applyPoseTransforms(remote.avatar);
 
   remote.avatar.root.position.set(remote.x,remote.y,remote.z);
 
@@ -2043,10 +2136,14 @@ function addRemotePlayer(id,data){
 
         remote.skinCanvas=result.canvas;
         remote.legacy=!!skin.legacy;
-        remote.slim=typeof skin.slim==="boolean"?skin.slim:remote.slim;
+
+        if(typeof skin.slim==="boolean"){
+          remote.slim=skin.slim;
+        }else{
+          remote.slim=result.legacy?false:detectSlimSkin(result.canvas);
+        }
 
         rebuildRemoteAvatar(remote);
-        if(state.voiceJoined)renderVoiceParticipants();
       }catch(error){
         console.warn("Player skin failed",error);
       }
@@ -2204,8 +2301,7 @@ function setupPlayers(){
 }
 
 function safeNameKey(name){
-  return encodeURIComponent(name.toLowerCase())
-    .replace(/[.#$[\]/]/g,char=>"%"+char.charCodeAt(0).toString(16).toUpperCase());
+  return encodeURIComponent(name.toLowerCase());
 }
 
 function makeNameCandidate(base,index){
@@ -2241,7 +2337,7 @@ async function reserveUniqueName(requested){
         return candidate;
       }
     }catch(error){
-      console.warn("Name lock unavailable; using live player check",error);
+      console.warn("Name lock unavailable",error);
       break;
     }
   }
@@ -2274,632 +2370,25 @@ async function changePlayerName(requested){
   const oldName=state.name;
   const newName=await reserveUniqueName(requested);
 
-  if(newName.toLowerCase()===oldName.toLowerCase()){
-    return;
-  }
+  if(newName.toLowerCase()===oldName.toLowerCase())return;
 
   $("pauseName").value=newName;
   $("joinName").value=newName;
 
   localStorage.setItem("voxel-player-name",newName);
 
-  if(localAvatar){
-    drawNameTag(localAvatar.tag,newName);
-  }
+  if(localAvatar)drawNameTag(localAvatar.tag,newName);
 
   await update(refs.player,{name:newName});
 
   if(refs.nameLock){
     const oldKey=safeNameKey(oldName);
     const oldLock=ref(state.db,`${WORLD_PATH}/chat/nameLocks/${oldKey}`);
-
     await remove(oldLock).catch(()=>{});
   }
 
   toast(`名前を ${newName} に変更しました`);
 }
-
-function voiceCallPath(remoteUid){
-  const ids=[state.uid,remoteUid].sort();
-  return `${WORLD_PATH}/voice/calls/${ids[0]}/${ids[1]}`;
-}
-
-function voiceAvatarData(uid,name){
-  const canvas=document.createElement("canvas");
-  canvas.width=64;
-  canvas.height=64;
-
-  const ctx=canvas.getContext("2d");
-  const seed=Array.from(String(uid)).reduce((sum,char)=>sum+char.charCodeAt(0),0);
-  const colors=["#527a91","#7b6795","#527f72","#9a6c57","#63769b"];
-  ctx.fillStyle=colors[seed%colors.length];
-  ctx.fillRect(0,0,64,64);
-
-  const skin=uid===state.uid
-    ?state.skinCanvas
-    :remotePlayers.get(uid)?.skinCanvas;
-
-  if(skin){
-    ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(skin,8,8,8,8,0,0,64,64);
-  }else{
-    ctx.fillStyle="#ffffff";
-    ctx.font="bold 38px Arial";
-    ctx.textAlign="center";
-    ctx.textBaseline="middle";
-    ctx.fillText(String(name||"?").trim().slice(0,1).toUpperCase()||"?",32,34);
-  }
-
-  return canvas.toDataURL("image/png");
-}
-
-function renderVoiceParticipants(){
-  const container=$("voiceParticipants");
-  container.replaceChildren();
-
-  if(!state.voiceJoined){
-    const empty=document.createElement("span");
-    empty.className="voiceEmpty";
-    empty.textContent="参加者はいません";
-    container.appendChild(empty);
-    return;
-  }
-
-  if(!voiceMembers.size){
-    const empty=document.createElement("span");
-    empty.className="voiceEmpty";
-    empty.textContent="参加者を読み込み中...";
-    container.appendChild(empty);
-    return;
-  }
-
-  for(const [uid,member] of voiceMembers){
-    const button=document.createElement("button");
-    button.className="voiceAvatar"+(uid===state.uid?" self":"");
-    button.title=member.name;
-    button.setAttribute("aria-label",member.name);
-
-    const image=document.createElement("img");
-    image.alt="";
-    image.src=voiceAvatarData(uid,member.name);
-    button.appendChild(image);
-
-    if(voicePeers.get(uid)?.pc.connectionState==="connected"){
-      button.classList.add("speaking");
-    }
-
-    button.addEventListener("click",()=>{
-      openVoiceMemberMenu(uid);
-    });
-
-    container.appendChild(button);
-  }
-}
-
-function updateVoiceStatus(){
-  const connected=[...voicePeers.values()]
-    .filter(record=>record.pc.connectionState==="connected").length;
-
-  if(!state.voiceJoined){
-    $("voiceStatus").textContent="VC未参加";
-    return;
-  }
-
-  $("voiceStatus").textContent=`VC参加中 · ${voiceMembers.size}人 · 接続 ${connected}人`;
-}
-
-function applyVoiceOutput(uid){
-  const audio=voiceAudioElements.get(uid);
-  if(!audio)return;
-
-  const muted=voiceMutedPeers.has(uid)||!state.voiceSpeakerEnabled;
-  audio.muted=muted;
-  audio.volume=muted?0:(voiceVolumes.get(uid)??1);
-}
-
-function applyVoiceOutputAll(){
-  for(const uid of voiceAudioElements.keys()){
-    applyVoiceOutput(uid);
-  }
-}
-
-function openVoiceMemberMenu(uid){
-  const member=voiceMembers.get(uid);
-  if(!member)return;
-
-  voiceMemberMenuUid=uid;
-  const menu=$("voiceMemberMenu");
-  menu.replaceChildren();
-  menu.classList.remove("hidden");
-
-  const title=document.createElement("strong");
-  title.textContent=member.name;
-  menu.appendChild(title);
-
-  if(uid===state.uid){
-    const micButton=document.createElement("button");
-    micButton.textContent=state.voiceMicEnabled?"マイクを OFF":"マイクを ON";
-    micButton.addEventListener("click",()=>{
-      setVoiceMicEnabled(!state.voiceMicEnabled);
-      openVoiceMemberMenu(uid);
-    });
-    menu.appendChild(micButton);
-
-    const note=document.createElement("div");
-    note.className="voiceEmpty";
-    note.textContent="自分の音声は自分の端末では再生されません";
-    menu.appendChild(note);
-  }else{
-    const muteButton=document.createElement("button");
-    muteButton.textContent=voiceMutedPeers.has(uid)?"ミュート解除":"ミュート";
-    muteButton.addEventListener("click",()=>{
-      if(voiceMutedPeers.has(uid)){
-        voiceMutedPeers.delete(uid);
-      }else{
-        voiceMutedPeers.add(uid);
-      }
-      applyVoiceOutput(uid);
-      openVoiceMemberMenu(uid);
-    });
-    menu.appendChild(muteButton);
-
-    const volumeLabel=document.createElement("label");
-    volumeLabel.textContent="音量";
-    const volumeInput=document.createElement("input");
-    volumeInput.type="range";
-    volumeInput.min="0";
-    volumeInput.max="1";
-    volumeInput.step=".05";
-    volumeInput.value=String(voiceVolumes.get(uid)??1);
-    volumeInput.addEventListener("input",()=>{
-      voiceVolumes.set(uid,Number(volumeInput.value));
-      applyVoiceOutput(uid);
-    });
-    volumeLabel.appendChild(volumeInput);
-    menu.appendChild(volumeLabel);
-  }
-
-  const closeButton=document.createElement("button");
-  closeButton.textContent="閉じる";
-  closeButton.addEventListener("click",()=>{
-    menu.classList.add("hidden");
-    voiceMemberMenuUid=null;
-  });
-  menu.appendChild(closeButton);
-}
-
-function setVoiceMicEnabled(enabled){
-  state.voiceMicEnabled=!!enabled;
-
-  if(voiceStream){
-    for(const track of voiceStream.getAudioTracks()){
-      track.enabled=state.voiceMicEnabled;
-    }
-  }
-
-  $("voiceMicButton").textContent=state.voiceMicEnabled
-    ?"マイク ON"
-    :"マイク OFF";
-
-  if(voiceMemberMenuUid===state.uid&&state.voiceJoined){
-    $("voiceStatus").textContent=state.voiceMicEnabled
-      ?"VC参加中 · マイク ON"
-      :"VC参加中 · マイク OFF";
-  }
-}
-
-function setVoiceSpeakerEnabled(enabled){
-  state.voiceSpeakerEnabled=!!enabled;
-  $("voiceSpeakerButton").textContent=state.voiceSpeakerEnabled
-    ?"スピーカー ON"
-    :"スピーカー OFF";
-  applyVoiceOutputAll();
-}
-
-function closeVoicePeer(uid){
-  const record=voicePeers.get(uid);
-  if(!record)return;
-
-  for(const stop of record.stops){
-    try{stop();}catch(error){}
-  }
-
-  record.pc.ontrack=null;
-  record.pc.onicecandidate=null;
-  record.pc.close();
-
-  const audio=voiceAudioElements.get(uid);
-  if(audio){
-    audio.pause();
-    audio.srcObject=null;
-    audio.remove();
-    voiceAudioElements.delete(uid);
-  }
-
-  voicePeers.delete(uid);
-
-  if(record.role==="offerer"&&record.callPath){
-    remove(ref(state.db,record.callPath)).catch(()=>{});
-  }
-
-  updateVoiceStatus();
-  renderVoiceParticipants();
-}
-
-function addVoiceCandidate(record,candidate){
-  if(!candidate)return;
-
-  const ice=new RTCIceCandidate(candidate);
-
-  if(record.pc.remoteDescription){
-    record.pc.addIceCandidate(ice).catch(error=>{
-      console.warn("Voice ICE candidate failed",error);
-    });
-  }else{
-    record.pendingCandidates.push(ice);
-  }
-}
-
-async function flushVoiceCandidates(record){
-  while(record.pendingCandidates.length&&record.pc.remoteDescription){
-    const candidate=record.pendingCandidates.shift();
-
-    try{
-      await record.pc.addIceCandidate(candidate);
-    }catch(error){
-      console.warn("Voice ICE candidate failed",error);
-    }
-  }
-}
-
-function listenVoiceCandidates(record,key){
-  const candidateRef=ref(state.db,`${record.callPath}/${key}`);
-  const stop=onChildAdded(candidateRef,snapshot=>{
-    addVoiceCandidate(record,snapshot.val());
-  });
-
-  record.stops.push(stop);
-}
-
-async function createVoicePeer(remoteUid,role){
-  if(!state.voiceJoined||!voiceStream||voicePeers.has(remoteUid))return;
-
-  const callPath=voiceCallPath(remoteUid);
-  const pc=new RTCPeerConnection({
-    iceServers:[
-      {urls:"stun:stun.l.google.com:19302"},
-      {urls:"stun:stun1.l.google.com:19302"}
-    ]
-  });
-
-  const record={
-    remoteUid,
-    role,
-    pc,
-    callPath,
-    stops:[],
-    pendingCandidates:[],
-    localCandidateQueue:[],
-    signalReady:role!=="offerer",
-    offerStarted:false,
-    answerStarted:false
-  };
-
-  voicePeers.set(remoteUid,record);
-
-  for(const track of voiceStream.getAudioTracks()){
-    pc.addTrack(track,voiceStream);
-  }
-
-  pc.onicecandidate=event=>{
-    if(!event.candidate)return;
-
-    const candidate=event.candidate.toJSON();
-
-    if(!record.signalReady){
-      record.localCandidateQueue.push(candidate);
-      return;
-    }
-
-    const key=role==="offerer"?"offerCandidates":"answerCandidates";
-    push(ref(state.db,`${callPath}/${key}`),candidate)
-      .catch(error=>console.warn("Voice candidate send failed",error));
-  };
-
-  pc.ontrack=event=>{
-    let stream=event.streams?.[0];
-
-    if(!stream){
-      stream=new MediaStream();
-      stream.addTrack(event.track);
-    }
-
-    let audio=voiceAudioElements.get(remoteUid);
-
-    if(!audio){
-      audio=document.createElement("audio");
-      audio.autoplay=true;
-      audio.playsInline=true;
-      audio.dataset.voiceUid=remoteUid;
-      document.body.appendChild(audio);
-      voiceAudioElements.set(remoteUid,audio);
-    }
-
-    audio.srcObject=stream;
-    applyVoiceOutput(remoteUid);
-    audio.play().catch(error=>{
-      console.warn("Remote voice playback blocked",error);
-    });
-  };
-
-  pc.onconnectionstatechange=()=>{
-    updateVoiceStatus();
-    renderVoiceParticipants();
-
-    if(pc.connectionState==="failed"){
-      $("voiceStatus").textContent="VC接続失敗。ネットワークまたはTURN設定を確認してください";
-    }
-  };
-
-  if(role==="offerer"){
-    listenVoiceCandidates(record,"answerCandidates");
-
-    const answerStop=onValue(
-      ref(state.db,`${callPath}/answer`),
-      async snapshot=>{
-        const answer=snapshot.val();
-
-        if(!answer||record.pc.remoteDescription||record.answerStarted)return;
-
-        record.answerStarted=true;
-
-        try{
-          await pc.setRemoteDescription(new RTCSessionDescription(answer));
-          await flushVoiceCandidates(record);
-        }catch(error){
-          console.warn("Voice answer receive failed",error);
-        }
-      }
-    );
-
-    record.stops.push(answerStop);
-
-    try{
-      const offer=await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      await set(ref(state.db,callPath),{
-        offer:pc.localDescription.toJSON()
-      });
-      record.signalReady=true;
-
-      for(const candidate of record.localCandidateQueue.splice(0)){
-        push(ref(state.db,`${callPath}/offerCandidates`),candidate)
-          .catch(error=>console.warn("Voice candidate send failed",error));
-      }
-    }catch(error){
-      console.error("Voice offer failed",error);
-      closeVoicePeer(remoteUid);
-    }
-  }else{
-    listenVoiceCandidates(record,"offerCandidates");
-
-    const offerStop=onValue(
-      ref(state.db,`${callPath}/offer`),
-      async snapshot=>{
-        const offer=snapshot.val();
-
-        if(!offer||record.offerStarted)return;
-
-        record.offerStarted=true;
-
-        try{
-          await pc.setRemoteDescription(new RTCSessionDescription(offer));
-          await flushVoiceCandidates(record);
-
-          const answer=await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          await set(ref(state.db,`${callPath}/answer`),pc.localDescription.toJSON());
-        }catch(error){
-          console.error("Voice answer failed",error);
-          closeVoicePeer(remoteUid);
-        }
-      }
-    );
-
-    record.stops.push(offerStop);
-  }
-}
-
-function startVoiceParticipantSync(){
-  const participantsRef=ref(state.db,`${WORLD_PATH}/voice/participants`);
-
-  voiceParticipantsStop=onValue(participantsRef,snapshot=>{
-    const active=new Map();
-
-    snapshot.forEach(child=>{
-      const uid=child.key;
-      const data=child.val()||{};
-      active.set(uid,{
-        name:String(data.name||"Player").slice(0,16)
-      });
-    });
-
-    voiceMembers.clear();
-
-    for(const [uid,member] of active){
-      voiceMembers.set(uid,member);
-    }
-
-    for(const uid of [...voicePeers.keys()]){
-      if(!active.has(uid)){
-        closeVoicePeer(uid);
-      }
-    }
-
-    for(const uid of active.keys()){
-      if(uid===state.uid||voicePeers.has(uid))continue;
-
-      const role=state.uid<uid?"offerer":"answerer";
-      createVoicePeer(uid,role).catch(error=>{
-        console.error("Voice peer setup failed",error);
-      });
-    }
-
-    renderVoiceParticipants();
-    updateVoiceStatus();
-  },error=>{
-    console.error("Voice participant sync failed",error);
-    $("voiceStatus").textContent="VC参加者リストを読み込めません。Firebaseのvoiceルールを確認してください";
-  });
-}
-
-async function joinVoice(){
-  if(state.voiceJoined)return;
-
-  if(!state.started||!state.uid||!state.db){
-    toast("先にワールドへ参加してください");
-    return;
-  }
-
-  if(!navigator.mediaDevices?.getUserMedia||typeof RTCPeerConnection==="undefined"){
-    toast("このブラウザでは音声通話を利用できません");
-    return;
-  }
-
-  try{
-    $("voiceJoinButton").disabled=true;
-    $("voiceStatus").textContent="マイクの使用許可を待っています...";
-
-    voiceStream=await navigator.mediaDevices.getUserMedia({
-      audio:{
-        echoCancellation:true,
-        noiseSuppression:true,
-        autoGainControl:true
-      },
-      video:false
-    });
-
-    for(const track of voiceStream.getAudioTracks()){
-      track.enabled=state.voiceMicEnabled;
-    }
-
-    voiceParticipantRef=ref(state.db,`${WORLD_PATH}/voice/participants/${state.uid}`);
-
-    await onDisconnect(voiceParticipantRef).remove();
-
-    await set(voiceParticipantRef,{
-      name:state.name,
-      joinedAt:Date.now()
-    });
-
-    state.voiceJoined=true;
-    $("voiceJoinButton").classList.add("hidden");
-    $("voiceActions").classList.remove("hidden");
-    $("voiceStatus").textContent="VC参加中";
-    setVoiceMicEnabled(state.voiceMicEnabled);
-    setVoiceSpeakerEnabled(state.voiceSpeakerEnabled);
-    startVoiceParticipantSync();
-    renderVoiceParticipants();
-    updateVoiceStatus();
-  }catch(error){
-    console.error("Voice join failed",error);
-
-    if(voiceStream){
-      for(const track of voiceStream.getTracks())track.stop();
-      voiceStream=null;
-    }
-
-    $("voiceJoinButton").disabled=false;
-    $("voiceStatus").textContent=`VC参加失敗: ${error?.name||error?.code||error?.message||"不明"}`;
-    toast("VCに参加できませんでした");
-  }
-}
-
-async function leaveVoice(){
-  if(voiceParticipantsStop){
-    voiceParticipantsStop();
-    voiceParticipantsStop=null;
-  }
-
-  for(const uid of [...voicePeers.keys()]){
-    const record=voicePeers.get(uid);
-
-    if(record){
-      for(const stop of record.stops){
-        try{stop();}catch(error){}
-      }
-
-      record.pc.close();
-
-      const audio=voiceAudioElements.get(uid);
-      if(audio){
-        audio.pause();
-        audio.srcObject=null;
-        audio.remove();
-        voiceAudioElements.delete(uid);
-      }
-
-      voicePeers.delete(uid);
-
-      if(record.role==="offerer"&&record.callPath){
-        remove(ref(state.db,record.callPath)).catch(()=>{});
-      }
-    }
-  }
-
-  if(voiceStream){
-    for(const track of voiceStream.getTracks())track.stop();
-    voiceStream=null;
-  }
-
-  if(voiceParticipantRef){
-    await remove(voiceParticipantRef).catch(error=>{
-      console.warn("Voice participant leave failed",error);
-    });
-  }
-
-  voiceParticipantRef=null;
-  state.voiceJoined=false;
-  state.voiceMicEnabled=true;
-  state.voiceSpeakerEnabled=true;
-  voiceMembers.clear();
-  voiceMutedPeers.clear();
-  voiceVolumes.clear();
-  voiceMemberMenuUid=null;
-
-  $("voiceJoinButton").classList.remove("hidden");
-  $("voiceJoinButton").disabled=false;
-  $("voiceActions").classList.add("hidden");
-  $("voiceMemberMenu").classList.add("hidden");
-  $("voiceMicButton").textContent="マイク ON";
-  $("voiceSpeakerButton").textContent="スピーカー ON";
-
-  renderVoiceParticipants();
-  updateVoiceStatus();
-}
-
-$("voiceJoinButton").addEventListener("click",joinVoice);
-$("voiceMicButton").addEventListener("click",()=>{
-  setVoiceMicEnabled(!state.voiceMicEnabled);
-});
-$("voiceSpeakerButton").addEventListener("click",()=>{
-  setVoiceSpeakerEnabled(!state.voiceSpeakerEnabled);
-});
-$("voiceLeaveButton").addEventListener("click",leaveVoice);
-
-document.addEventListener("pointerdown",event=>{
-  if(voiceMemberMenuUid&&!event.target.closest("#voicePanel")){
-    $("voiceMemberMenu").classList.add("hidden");
-    voiceMemberMenuUid=null;
-  }
-});
-
-window.addEventListener("beforeunload",()=>{
-  if(voiceParticipantRef)onDisconnect(voiceParticipantRef).remove();
-  if(voiceStream){
-    for(const track of voiceStream.getTracks())track.stop();
-  }
-});
 
 async function connectFirebase(){
   try{
@@ -2924,9 +2413,7 @@ async function connectFirebase(){
 
     loadCustomDefinitions();
     startBlockSync();
-
     setupPlayers();
-
     startChatSync();
 
     $("joinStatus").textContent="Firebase接続済み";
@@ -2940,6 +2427,75 @@ async function connectFirebase(){
 
     $("joinStatus").classList.add("error");
   }
+}
+
+function makePlayerPayload(){
+  return {
+    name:state.name,
+    x:Number(player.x.toFixed(3)),
+    y:Number(player.y.toFixed(3)),
+    z:Number(player.z.toFixed(3)),
+    yaw:Number(player.yaw.toFixed(3)),
+    pitch:Number(player.pitch.toFixed(3)),
+    bodyYaw:Number(player.bodyYaw.toFixed(3)),
+    slim:state.slim,
+    sneak:getSneaking(),
+    pose:cloneData(state.currentPose)
+  };
+}
+
+function syncPlayer(force=false){
+  if(!refs.player)return;
+
+  const now=performance.now();
+  const current=makePlayerPayload();
+  const poseText=JSON.stringify(current.pose);
+
+  let moved=false;
+  let sneakChanged=false;
+  let poseChanged=poseText!==state.lastSentPose;
+
+  if(!state.lastSent){
+    moved=true;
+    sneakChanged=true;
+    poseChanged=true;
+  }else{
+    moved=
+      Math.abs(current.x-state.lastSent.x)>.015||
+      Math.abs(current.y-state.lastSent.y)>.015||
+      Math.abs(current.z-state.lastSent.z)>.015||
+      Math.abs(angleDifference(current.yaw,state.lastSent.yaw))>.018||
+      Math.abs(current.pitch-state.lastSent.pitch)>.018||
+      Math.abs(angleDifference(current.bodyYaw,state.lastSent.bodyYaw))>.018;
+
+    sneakChanged=current.sneak!==state.lastSent.sneak;
+  }
+
+  if(!force&&!moved&&!sneakChanged&&!poseChanged&&now-state.networkTime<1500)return;
+
+  if(
+    !force&&
+    poseChanged&&
+    !moved&&
+    !sneakChanged&&
+    now-state.poseNetworkTime<150
+  ){
+    return;
+  }
+
+  state.lastSent={
+    ...current,
+    pose:cloneData(current.pose)
+  };
+
+  state.lastSentPose=poseText;
+  state.networkTime=now;
+
+  if(poseChanged)state.poseNetworkTime=now;
+
+  update(refs.player,current).catch(error=>{
+    console.warn("Player sync failed",error);
+  });
 }
 
 async function startGame(){
@@ -2972,9 +2528,12 @@ async function startGame(){
           const result=await imageFromData(skin.image);
 
           state.skinCanvas=result.canvas;
-          state.skinData=skin;
-          state.slim=!!skin.slim;
           state.legacySkin=!!skin.legacy;
+          state.detectedSlim=result.legacy?false:detectSlimSkin(result.canvas);
+          state.slim=typeof skin.slim==="boolean"
+            ?skin.slim
+            :state.detectedSlim;
+          state.skinData=skin;
         }
       }
     }catch(error){
@@ -2984,9 +2543,13 @@ async function startGame(){
 
   if(!state.skinCanvas){
     state.skinCanvas=createDefaultSkin();
+    state.slim=false;
+    state.legacySkin=false;
+    state.detectedSlim=false;
   }
 
   setLocalSkinPreview(state.skinCanvas);
+  refreshSkinModelLabel();
 
   state.started=true;
   state.paused=false;
@@ -3002,11 +2565,17 @@ async function startGame(){
   player.pitch=0;
   player.bodyYaw=0;
   player.vy=0;
+  player.onGround=true;
+  player.sneaking=false;
+
+  state.lastSent=null;
+  state.lastSentPose="";
 
   makeLocalAvatar();
 
   renderHotbar();
   updateViewUI();
+  updateCamera();
 
   try{
     await onDisconnect(refs.player).remove();
@@ -3021,16 +2590,7 @@ async function startGame(){
   }
 
   try{
-    await set(refs.player,{
-      name:state.name,
-      x:player.x,
-      y:player.y,
-      z:player.z,
-      yaw:player.yaw,
-      pitch:player.pitch,
-      bodyYaw:player.bodyYaw,
-      slim:state.slim
-    });
+    await set(refs.player,makePlayerPayload());
   }catch(error){
     console.error("Player presence write failed",error);
     toast("プレイヤー情報を保存できません。Firebaseのplayersルールを確認してください");
@@ -3045,6 +2605,8 @@ async function startGame(){
   }catch(error){
     console.warn("Skin data write failed",error);
   }
+
+  syncPlayer(true);
 
   await sendChat(`${state.name} が参加しました`,true);
 
@@ -3085,16 +2647,23 @@ function handleMouseMove(event){
 
   player.yaw-=dx*.004;
   player.pitch-=dy*.004;
-
   player.pitch=Math.max(-1.48,Math.min(1.48,player.pitch));
 }
 
 function handleMouseDown(event){
   if(!state.started||state.paused||state.chatOpen||state.inventoryOpen||state.poseMode)return;
-  if(document.pointerLockElement!==renderer.domElement)return;
 
-  if(event.button===0)breakBlock();
-  if(event.button===2)placeBlock();
+  if(event.button===0){
+    breakBlock();
+  }
+
+  if(event.button===2){
+    placeBlock();
+  }
+
+  if(document.pointerLockElement!==renderer.domElement){
+    requestGamePointer();
+  }
 }
 
 function viewModeName(){
@@ -3137,17 +2706,18 @@ function updateCamera(){
   if(state.viewMode==="first"){
     camera.position.set(
       player.x,
-      player.y+1.62,
+      player.y+getEyeHeight(),
       player.z
     );
 
     camera.rotation.order="YXZ";
     camera.rotation.set(player.pitch,player.yaw,0,"YXZ");
   }else{
-    const distance=4.2;
+    const distance=state.poseMode?3.1:4.2;
+
     const target=new THREE.Vector3(
       player.x,
-      player.y+1.35,
+      player.y+(getSneaking()?1.17:1.35),
       player.z
     );
 
@@ -3167,11 +2737,11 @@ function updateCamera(){
     const desired=target.clone().addScaledVector(direction,distance);
     const rayDirection=desired.clone().sub(target).normalize();
 
-    raycaster.set(target,rayDirection);
-    raycaster.far=distance;
+    cameraRaycaster.set(target,rayDirection);
+    cameraRaycaster.far=distance;
 
     const worldObjects=[...blockMeshes.values()];
-    const hits=raycaster.intersectObjects(worldObjects,false);
+    const hits=cameraRaycaster.intersectObjects(worldObjects,false);
 
     let allowedDistance=distance;
 
@@ -3189,6 +2759,7 @@ function updateCamera(){
 
   if(localAvatar){
     localAvatar.root.position.set(player.x,player.y,player.z);
+    localAvatar.sneaking=getSneaking();
 
     setAvatarLook(
       localAvatar,
@@ -3205,7 +2776,7 @@ function updateCamera(){
   }
 }
 
-function intersectsCell(px,py,pz,cx,cz,cy){
+function intersectsCell(px,py,pz,cx,cz,cy,height=getPlayerHeight()){
   const minX=cx-32;
   const maxX=minX+1;
   const minZ=cz-32;
@@ -3217,17 +2788,18 @@ function intersectsCell(px,py,pz,cx,cz,cy){
     px-PLAYER_RADIUS<maxX&&
     pz+PLAYER_RADIUS>minZ&&
     pz-PLAYER_RADIUS<maxZ&&
-    py+PLAYER_HEIGHT>minY&&
+    py+height>minY&&
     py<maxY;
 }
 
 function collidesAt(px,py,pz){
+  const height=getPlayerHeight();
   const minX=Math.floor(px-PLAYER_RADIUS+32);
   const maxX=Math.floor(px+PLAYER_RADIUS+32);
   const minZ=Math.floor(pz-PLAYER_RADIUS+32);
   const maxZ=Math.floor(pz+PLAYER_RADIUS+32);
   const minY=Math.max(1,Math.floor(py)+1);
-  const maxY=Math.min(MAX_HEIGHT,Math.ceil(py+PLAYER_HEIGHT));
+  const maxY=Math.min(MAX_HEIGHT,Math.ceil(py+height));
 
   for(let x=minX;x<=maxX;x++){
     for(let z=minZ;z<=maxZ;z++){
@@ -3236,7 +2808,7 @@ function collidesAt(px,py,pz){
       for(let y=minY;y<=maxY;y++){
         if(
           blockMeshes.has(cellKey(x,z,y))&&
-          intersectsCell(px,py,pz,x,z,y)
+          intersectsCell(px,py,pz,x,z,y,height)
         ){
           return true;
         }
@@ -3263,13 +2835,8 @@ function movePlayer(dt){
   const input=getMovementInput();
   const forward=input.forward;
   const strafe=input.strafe;
-
-  const sneak=
-    keys.has("ShiftLeft")||
-    keys.has("ShiftRight")||
-    state.touchSneak;
-
-  const speed=sneak?2.2:5.1;
+  const sneak=getSneaking();
+  const speed=sneak?1.6:5.1;
 
   const forwardX=-Math.sin(player.yaw);
   const forwardZ=-Math.cos(player.yaw);
@@ -3287,6 +2854,7 @@ function movePlayer(dt){
   }
 
   player.moving=length>0?Math.min(1,length):0;
+  player.sneaking=sneak;
 
   const nextX=player.x+moveX*speed*dt;
 
@@ -3306,6 +2874,7 @@ function movePlayer(dt){
   }
 
   const oldY=player.y;
+  const height=getPlayerHeight();
 
   player.vy=Math.max(-35,player.vy-22*dt);
 
@@ -3331,7 +2900,7 @@ function movePlayer(dt){
     const lowY=Math.max(1,Math.floor(Math.min(oldY,nextY))-1);
     const highY=Math.min(
       MAX_HEIGHT,
-      Math.ceil(Math.max(oldY,nextY)+PLAYER_HEIGHT)+1
+      Math.ceil(Math.max(oldY,nextY)+height)+1
     );
 
     let landing=null;
@@ -3345,8 +2914,8 @@ function movePlayer(dt){
           if(!blockMeshes.has(cellKey(x,z,y)))continue;
 
           if(
-            !intersectsCell(player.x,Math.min(oldY,nextY),player.z,x,z,y)&&
-            !intersectsCell(player.x,Math.max(oldY,nextY),player.z,x,z,y)
+            !intersectsCell(player.x,Math.min(oldY,nextY),player.z,x,z,y,height)&&
+            !intersectsCell(player.x,Math.max(oldY,nextY),player.z,x,z,y,height)
           ){
             continue;
           }
@@ -3360,8 +2929,8 @@ function movePlayer(dt){
 
           if(
             player.vy>0&&
-            oldY+PLAYER_HEIGHT<=bottom+.001&&
-            nextY+PLAYER_HEIGHT>bottom
+            oldY+height<=bottom+.001&&
+            nextY+height>bottom
           ){
             if(ceiling===null||bottom<ceiling)ceiling=bottom;
           }
@@ -3374,7 +2943,7 @@ function movePlayer(dt){
       player.vy=0;
       player.onGround=true;
     }else if(ceiling!==null){
-      nextY=ceiling-PLAYER_HEIGHT;
+      nextY=ceiling-height;
       player.vy=0;
     }
   }
@@ -3393,27 +2962,8 @@ function movePlayer(dt){
   }
 }
 
-function updateLocalBody(dt){
-  const input=getMovementInput();
-  const fx=-Math.sin(player.yaw);
-  const fz=-Math.cos(player.yaw);
-  const rx=Math.cos(player.yaw);
-  const rz=-Math.sin(player.yaw);
-  const moveX=fx*input.forward+rx*input.strafe;
-  const moveZ=fz*input.forward+rz*input.strafe;
-  const headOffset=angleDifference(player.yaw,player.bodyYaw);
-  let targetYaw=player.bodyYaw;
-  let turnRate=5.2;
-
-  if(Math.hypot(moveX,moveZ)>.001){
-    targetYaw=Math.atan2(-moveX,-moveZ);
-    turnRate=10;
-  }else if(Math.abs(headOffset)>Math.PI/3){
-    targetYaw=player.yaw-Math.sign(headOffset)*Math.PI/3;
-  }
-
-  const factor=1-Math.exp(-turnRate*dt);
-  player.bodyYaw+=angleDifference(targetYaw,player.bodyYaw)*factor;
+function updateLocalBody(){
+  player.bodyYaw=player.yaw;
 }
 
 function updateRemotePlayers(dt){
@@ -3435,7 +2985,10 @@ function updateRemotePlayers(dt){
       Math.hypot(remote.x-oldX,remote.z-oldZ)/Math.max(dt,.001)/4
     );
 
+    remote.walkTime+=dt;
+
     remote.avatar.root.position.set(remote.x,remote.y,remote.z);
+    remote.avatar.sneaking=remote.sneaking;
 
     setAvatarLook(
       remote.avatar,
@@ -3443,45 +2996,14 @@ function updateRemotePlayers(dt){
       remote.bodyYaw,
       remote.pitch
     );
+
+    animateAvatar(remote.avatar,remote.walkTime,remote.moving);
   }
-}
-
-function syncPlayer(force=false){
-  if(!refs.player)return;
-
-  const now=performance.now();
-
-  const current={
-    x:Number(player.x.toFixed(3)),
-    y:Number(player.y.toFixed(3)),
-    z:Number(player.z.toFixed(3)),
-    yaw:Number(player.yaw.toFixed(3)),
-    pitch:Number(player.pitch.toFixed(3)),
-    bodyYaw:Number(player.bodyYaw.toFixed(3))
-  };
-
-  if(!force&&state.lastSent){
-    const moved=
-      Math.abs(current.x-state.lastSent.x)>.015||
-      Math.abs(current.y-state.lastSent.y)>.015||
-      Math.abs(current.z-state.lastSent.z)>.015||
-      Math.abs(angleDifference(current.yaw,state.lastSent.yaw))>.018||
-      Math.abs(current.pitch-state.lastSent.pitch)>.018||
-      Math.abs(angleDifference(current.bodyYaw,state.lastSent.bodyYaw))>.018;
-
-    if(!moved&&now-state.networkTime<1800)return;
-  }
-
-  state.lastSent=current;
-  state.networkTime=now;
-
-  update(refs.player,current).catch(error=>{
-    console.warn("Player sync failed",error);
-  });
 }
 
 function getTargetHit(){
   raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+  raycaster.far=6.5;
 
   const objects=[...blockMeshes.values(),floorMesh];
   const hits=raycaster.intersectObjects(objects,false);
@@ -3502,12 +3024,13 @@ function getPlacementCell(hit){
 
   if(!cell||!hit.face)return null;
 
-  const normal=hit.face.normal.clone();
+  hit.object.updateMatrixWorld(true);
 
   const normalMatrix=new THREE.Matrix3().getNormalMatrix(
     hit.object.matrixWorld
   );
 
+  const normal=hit.face.normal.clone();
   normal.applyMatrix3(normalMatrix).normalize();
 
   return {
@@ -3531,6 +3054,11 @@ async function breakBlock(){
     return;
   }
 
+  const key=cellKey(cell.x,cell.z,cell.y);
+
+  if(blockOperations.has(key))return;
+  blockOperations.add(key);
+
   try{
     await remove(
       ref(
@@ -3538,15 +3066,24 @@ async function breakBlock(){
         `${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`
       )
     );
+
+    removeBlockMesh(cell.x,cell.z,cell.y);
   }catch(error){
-    console.error(error);
-    toast(`破壊失敗: ${error.code||"不明なエラー"}`);
+    console.error("Block removal failed",error);
+    toast(`破壊失敗: ${error.code||error.message||"Firebaseエラー"}`);
+  }finally{
+    blockOperations.delete(key);
   }
 }
 
 async function placeBlock(){
   if(!state.selectedBlock){
     toast("何も持っていません");
+    return;
+  }
+
+  if(!state.uid||!state.db){
+    toast("Firebaseに接続していません");
     return;
   }
 
@@ -3575,7 +3112,7 @@ async function placeBlock(){
   }
 
   if(isProtected(cell.x,cell.z)){
-    toast("スポーン地点周辺は保護されています");
+    toast("スポーン地点周辺は保護されています。少し離れてください");
     return;
   }
 
@@ -3586,7 +3123,8 @@ async function placeBlock(){
 
   if(intersectsCell(
     player.x,player.y,player.z,
-    cell.x,cell.z,cell.y
+    cell.x,cell.z,cell.y,
+    getPlayerHeight()
   )){
     toast("自分の体と重なる場所には置けません");
     return;
@@ -3595,17 +3133,25 @@ async function placeBlock(){
   for(const remote of remotePlayers.values()){
     if(intersectsCell(
       remote.targetX,remote.targetY,remote.targetZ,
-      cell.x,cell.z,cell.y
+      cell.x,cell.z,cell.y,
+      remote.sneaking?SNEAK_HEIGHT:PLAYER_HEIGHT
     )){
       toast("プレイヤーと重なる場所には置けません");
       return;
     }
   }
 
+  const key=cellKey(cell.x,cell.z,cell.y);
+
+  if(blockOperations.has(key))return;
+  blockOperations.add(key);
+
   const blockRef=ref(
     state.db,
     `${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`
   );
+
+  const selectedType=state.selectedBlock;
 
   try{
     const result=await runTransaction(
@@ -3613,7 +3159,7 @@ async function placeBlock(){
       current=>{
         if(current===null){
           return {
-            t:state.selectedBlock,
+            t:selectedType,
             u:state.uid
           };
         }
@@ -3624,18 +3170,29 @@ async function placeBlock(){
     );
 
     if(!result.committed){
-      toast("そこにはすでにブロックがあります");
+      toast("設置できませんでした。別のブロックが既にあります");
+    }else{
+      createBlockMesh(cell.x,cell.z,cell.y,selectedType);
+      toast(`${selectedBlockName()}を設置しました`);
     }
   }catch(error){
     console.error("Block transaction failed",error);
-    toast(`設置失敗: ${error.code||error.message||"Firebaseエラー"}`);
+
+    const code=String(error?.code||"");
+    const message=String(error?.message||"");
+
+    if(code.includes("PERMISSION_DENIED")||message.toLowerCase().includes("permission")){
+      toast("Firebaseに拒否されました。blocksの書き込みルールを確認してください");
+    }else{
+      toast(`設置失敗: ${code||message||"Firebaseエラー"}`);
+    }
+  }finally{
+    blockOperations.delete(key);
   }
 }
 
 function selectedBlockName(){
-  if(!state.selectedBlock){
-    return "何も持っていない";
-  }
+  if(!state.selectedBlock)return "何も持っていない";
 
   if(state.selectedBlock.startsWith("custom_")){
     return customDefinitions.get(state.selectedBlock.slice(7))?.name||"カスタムブロック";
@@ -3664,9 +3221,11 @@ function drawBlockIcon(canvas,type){
   const bottomY=h-5;
   const halfW=w*.39;
   const topH=Math.round(h*.22);
+
   const custom=type?.startsWith("custom_")
     ?customDefinitions.get(type.slice(7))
     :null;
+
   const baseColor=blockInfo[type]?.color||"#898989";
 
   ctx.clearRect(0,0,w,h);
@@ -3685,11 +3244,17 @@ function drawBlockIcon(canvas,type){
     ctx.clip();
 
     if(faceCanvas){
-      ctx.drawImage(faceCanvas,0,0,faceCanvas.width,faceCanvas.height,
+      ctx.drawImage(
+        faceCanvas,
+        0,
+        0,
+        faceCanvas.width,
+        faceCanvas.height,
         Math.min(...points.map(p=>p[0])),
         Math.min(...points.map(p=>p[1])),
         Math.max(...points.map(p=>p[0]))-Math.min(...points.map(p=>p[0])),
-        Math.max(...points.map(p=>p[1]))-Math.min(...points.map(p=>p[1])));
+        Math.max(...points.map(p=>p[1]))-Math.min(...points.map(p=>p[1]))
+      );
     }else{
       ctx.fillStyle=color;
       ctx.fillRect(0,0,w,h);
@@ -3708,12 +3273,14 @@ function drawBlockIcon(canvas,type){
     [cx,sideY],
     [cx-halfW,topY+topH]
   ];
+
   const leftPoints=[
     [cx-halfW,topY+topH],
     [cx,sideY],
     [cx,bottomY],
     [cx-halfW,bottomY-topH]
   ];
+
   const rightPoints=[
     [cx,sideY],
     [cx+halfW,topY+topH],
@@ -3736,6 +3303,7 @@ function drawBlockIcon(canvas,type){
   path(topPoints);
   ctx.stroke();
 }
+
 function renderHotbar(){
   const container=$("hotbar");
   container.replaceChildren();
@@ -3805,7 +3373,6 @@ function renderInventoryBlocks(){
     const canvas=document.createElement("canvas");
     canvas.width=64;
     canvas.height=64;
-
     drawBlockIcon(canvas,type);
 
     const name=document.createElement("span");
@@ -3829,7 +3396,6 @@ function renderInventoryBlocks(){
     const canvas=document.createElement("canvas");
     canvas.width=64;
     canvas.height=64;
-
     drawBlockIcon(canvas,type);
 
     const name=document.createElement("span");
@@ -3968,6 +3534,7 @@ $("resetSkin").addEventListener("click",async()=>{
   state.skinCanvas=createDefaultSkin();
   state.skinData=null;
   state.slim=false;
+  state.detectedSlim=false;
   state.legacySkin=false;
 
   setLocalSkinPreview(state.skinCanvas);
@@ -4000,6 +3567,7 @@ function applyCurrentPose(){
   if(!localAvatar)return;
 
   localAvatar.pose=cloneData(state.currentPose);
+  localAvatar.sneaking=getSneaking();
 
   applyPoseTransforms(localAvatar);
 
@@ -4009,6 +3577,8 @@ function applyCurrentPose(){
     player.bodyYaw,
     player.pitch
   );
+
+  syncPlayer();
 }
 
 function selectedPoseData(){
@@ -4060,7 +3630,6 @@ $("posePartSelect").addEventListener("change",event=>{
 for(const field of poseFields){
   $(field.id).addEventListener("input",()=>{
     const data=selectedPoseData();
-
     let value=Number($(field.id).value);
 
     if(field.group==="r"){
@@ -4068,7 +3637,6 @@ for(const field of poseFields){
     }
 
     data[field.group][field.index]=value;
-
     $(field.output).textContent=Number($(field.id).value).toFixed(2);
 
     applyCurrentPose();
@@ -4102,9 +3670,7 @@ function selectPosePartFromClick(event){
     object=object.parent;
   }
 
-  if(part){
-    setSelectedPosePart(part);
-  }
+  if(part)setSelectedPosePart(part);
 }
 
 function renderPoseQuickList(){
@@ -4130,8 +3696,9 @@ function renderPoseQuickList(){
     apply.textContent="適用";
 
     button.append(name,apply);
+
     button.addEventListener("click",()=>{
-      state.currentPose=cloneData(pose.data);
+      state.currentPose=normalizePose(pose.data);
       applyCurrentPose();
       refreshPoseControls();
       toast(`${pose.name}を適用しました`);
@@ -4205,7 +3772,7 @@ $("loadPose").addEventListener("click",()=>{
 
   if(!pose)return;
 
-  state.currentPose=cloneData(pose.data);
+  state.currentPose=normalizePose(pose.data);
 
   applyCurrentPose();
   refreshPoseControls();
@@ -4250,11 +3817,8 @@ $("addFrame").addEventListener("click",addAnimationFrame);
 
 $("clearFrames").addEventListener("click",()=>{
   stopAnimation();
-
   state.animationFrames=[];
-
   $("frameInfo").textContent="コマ: 0";
-
   toast("コマを全消去しました");
 });
 
@@ -4276,8 +3840,8 @@ function updateAnimation(dt){
   if(!state.animationPlaying||state.animationFrames.length<2)return;
 
   const frames=state.animationFrames;
-  let current=frames[state.animationIndex];
-  let next=frames[(state.animationIndex+1)%frames.length];
+  const current=frames[state.animationIndex];
+  const next=frames[(state.animationIndex+1)%frames.length];
 
   if(!current||!next){
     stopAnimation();
@@ -4295,7 +3859,10 @@ function updateAnimation(dt){
     progress
   );
 
-  applyCurrentPose();
+  if(localAvatar){
+    localAvatar.pose=cloneData(state.currentPose);
+    applyPoseTransforms(localAvatar);
+  }
 
   if(state.animationElapsed>=duration){
     state.animationElapsed=0;
@@ -4351,7 +3918,6 @@ $("saveAnimation").addEventListener("click",()=>{
 
 $("loadAnimation").addEventListener("click",()=>{
   const id=$("savedAnimationSelect").value;
-
   const animation=state.savedAnimations.find(item=>item.id===id);
 
   if(!animation)return;
@@ -4367,7 +3933,7 @@ $("loadAnimation").addEventListener("click",()=>{
   $("frameInfo").textContent=`コマ: ${state.animationFrames.length}`;
 
   if(state.animationFrames[0]){
-    state.currentPose=cloneData(state.animationFrames[0].pose);
+    state.currentPose=normalizePose(state.animationFrames[0].pose);
     applyCurrentPose();
     refreshPoseControls();
   }
@@ -4389,6 +3955,7 @@ $("deleteAnimation").addEventListener("click",()=>{
 function openPoseMode(){
   if(!state.started)return;
 
+  state.posePreviousView=state.viewMode;
   state.paused=false;
   state.inventoryOpen=false;
   state.poseMode=true;
@@ -4411,7 +3978,7 @@ function openPoseMode(){
   renderSavedPoses();
   renderSavedAnimations();
 
-  toast("キャラクターの部位をクリックして選択");
+  toast("キャラクターの部位をクリックして選択できます");
 }
 
 function closePoseMode(){
@@ -4420,9 +3987,16 @@ function closePoseMode(){
 
   stopAnimation();
 
+  state.viewMode=state.posePreviousView||"first";
+
+  updateViewUI();
+  updateCamera();
+
   if(state.started&&!state.paused){
     requestGamePointer();
   }
+
+  syncPlayer(true);
 }
 
 $("openPoseEditor").addEventListener("click",openPoseMode);
@@ -4473,7 +4047,6 @@ function setupMobileControls(){
     if(state.mobileStickPointer!==null)return;
 
     state.mobileStickPointer=event.pointerId;
-
     stick.setPointerCapture(event.pointerId);
     updateStick(event);
 
@@ -4482,15 +4055,12 @@ function setupMobileControls(){
 
   stick.addEventListener("pointermove",event=>{
     if(state.mobileStickPointer!==event.pointerId)return;
-
     updateStick(event);
     event.preventDefault();
   });
 
   stick.addEventListener("pointerup",event=>{
-    if(state.mobileStickPointer===event.pointerId){
-      resetStick();
-    }
+    if(state.mobileStickPointer===event.pointerId)resetStick();
   });
 
   stick.addEventListener("pointercancel",resetStick);
@@ -4515,7 +4085,6 @@ function setupMobileControls(){
     touchMoved=false;
 
     lookArea.setPointerCapture(event.pointerId);
-
     event.preventDefault();
   });
 
@@ -4534,7 +4103,6 @@ function setupMobileControls(){
 
     player.yaw-=dx*.004;
     player.pitch-=dy*.004;
-
     player.pitch=Math.max(-1.48,Math.min(1.48,player.pitch));
 
     event.preventDefault();
@@ -4560,6 +4128,7 @@ function setupMobileControls(){
   }
 
   lookArea.addEventListener("pointerup",finishLook);
+
   lookArea.addEventListener("pointercancel",event=>{
     if(state.mobileLookPointer===event.pointerId){
       state.mobileLookPointer=null;
@@ -4586,10 +4155,17 @@ function setupMobileControls(){
     state.touchSneak=!state.touchSneak;
 
     $("mobileSneak").textContent=state.touchSneak
-      ?"スニーク ON"
-      :"スニーク OFF";
+      ?"しゃがみ ON"
+      :"しゃがむ OFF";
 
     $("mobileSneak").classList.toggle("active",state.touchSneak);
+
+    if(localAvatar){
+      localAvatar.sneaking=getSneaking();
+      applyPoseTransforms(localAvatar);
+    }
+
+    syncPlayer();
   });
 
   $("mobileMode").addEventListener("click",()=>{
@@ -4683,7 +4259,8 @@ document.addEventListener("keyup",event=>{
 
 document.addEventListener("wheel",event=>{
   if(!state.started||state.paused||state.chatOpen||state.inventoryOpen||state.poseMode)return;
-  if(event.target.closest("#chatPanel,#blockPicker,#poseEditor,#poseQuickList,#voiceMemberMenu"))return;
+  if(event.target.closest("#chatPanel,#blockPicker,#poseEditor,#poseQuickList"))return;
+
   event.preventDefault();
 
   const direction=event.deltaY>0?1:-1;
@@ -4698,58 +4275,9 @@ window.addEventListener("blur",()=>{
   state.touchMoveY=0;
   state.mouseDrag=false;
 
-  $("mobileSneak").textContent="スニーク OFF";
+  $("mobileSneak").textContent="しゃがむ OFF";
   $("mobileSneak").classList.remove("active");
 });
-
-function animate(now){
-  requestAnimationFrame(animate);
-
-  const dt=Math.min(
-    .05,
-    Math.max(0,(now-state.lastFrame)/1000)
-  );
-
-  state.lastFrame=now;
-
-  if(state.started&&!state.paused&&!state.inventoryOpen){
-    if(!state.poseMode){
-      movePlayer(dt);
-      updateLocalBody(dt);
-    }
-
-    state.movementTime+=dt;
-
-    updateAnimation(dt);
-
-    if(localAvatar){
-      localAvatar.root.position.set(player.x,player.y,player.z);
-
-      setAvatarLook(
-        localAvatar,
-        player.yaw,
-        player.bodyYaw,
-        player.pitch
-      );
-
-      if(!state.animationPlaying&&!state.poseMode){
-        animateAvatar(localAvatar,state.movementTime,player.moving);
-      }
-    }
-
-    if(firstPersonHands){
-      firstPersonHands.rotation.x=player.moving>0
-        ?Math.sin(state.movementTime*10)*.035
-        :0;
-    }
-
-    updateCamera();
-    updateRemotePlayers(dt);
-    syncPlayer();
-  }
-
-  renderer.render(scene,camera);
-}
 
 function editorCell(event){
   const rect=editorCanvas.getBoundingClientRect();
@@ -4785,6 +4313,7 @@ function selectEditorFace(face){
   state.editorFace=face;
 
   const stored=state.editorFaceCanvases[face];
+
   editorContext.clearRect(0,0,16,16);
   editorContext.drawImage(stored,0,0,16,16);
 
@@ -4834,6 +4363,7 @@ function floodFillPixels(x,y){
   const image=editorContext.getImageData(0,0,16,16);
   const pixels=image.data;
   const start=(y*16+x)*4;
+
   const target=[
     pixels[start],
     pixels[start+1],
@@ -4911,17 +4441,20 @@ function useEditorTool(event){
 editorCanvas=$("pixelCanvas");
 editorContext=editorCanvas.getContext("2d",{willReadFrequently:true});
 editorContext.imageSmoothingEnabled=false;
+
 resetEditorFaces();
 
 editorCanvas.addEventListener("pointerdown",event=>{
   state.drawPointer=true;
   editorCanvas.setPointerCapture(event.pointerId);
   useEditorTool(event);
+  updateEditorFaceStorage();
 });
 
 editorCanvas.addEventListener("pointermove",event=>{
   if(state.drawPointer&&(state.tool==="brush"||state.tool==="eraser")){
     useEditorTool(event);
+    updateEditorFaceStorage();
   }
 });
 
@@ -4992,6 +4525,8 @@ $("newCustom").addEventListener("click",()=>{
   for(const item of document.querySelectorAll(".toolButton")){
     item.classList.toggle("active",item.dataset.tool==="brush");
   }
+
+  $("editor").scrollIntoView({block:"nearest",behavior:"smooth"});
 });
 
 $("cancelCustom").addEventListener("click",()=>{
@@ -5027,21 +4562,76 @@ $("saveCustom").addEventListener("click",async()=>{
     });
 
     chooseBlock(`custom_${id}`);
-
     $("editor").classList.add("hidden");
 
     toast("カスタムブロックを保存しました");
   }catch(error){
     console.error(error);
-    toast(`保存失敗: ${error.code||"Firebaseエラー"}`);
+    toast(`保存失敗: ${error.code||error.message||"Firebaseエラー"}`);
   }
 });
+
+function animate(now){
+  requestAnimationFrame(animate);
+
+  const dt=Math.min(
+    .05,
+    Math.max(0,(now-state.lastFrame)/1000)
+  );
+
+  state.lastFrame=now;
+
+  if(state.started&&!state.paused&&!state.inventoryOpen){
+    if(!state.poseMode){
+      movePlayer(dt);
+      updateLocalBody();
+    }
+
+    state.movementTime+=dt;
+
+    updateAnimation(dt);
+
+    if(localAvatar){
+      localAvatar.root.position.set(player.x,player.y,player.z);
+      localAvatar.sneaking=getSneaking();
+
+      applyPoseTransforms(localAvatar);
+
+      setAvatarLook(
+        localAvatar,
+        player.yaw,
+        player.bodyYaw,
+        player.pitch
+      );
+
+      animateAvatar(
+        localAvatar,
+        state.movementTime,
+        state.poseMode?0:player.moving
+      );
+    }
+
+    if(firstPersonHands){
+      firstPersonHands.rotation.x=player.moving>0
+        ?Math.sin(state.movementTime*10)*.035
+        :0;
+    }
+
+    updateCamera();
+    updateRemotePlayers(dt);
+    syncPlayer();
+  }
+
+  renderer.render(scene,camera);
+}
 
 $("joinName").value=
   localStorage.getItem("voxel-player-name")||
   "Guest"+Math.floor(1000+Math.random()*9000);
 
 $("pauseName").value=$("joinName").value;
+$("joinSkinModel").value="auto";
+$("pauseSkinModel").value="auto";
 
 renderHotbar();
 renderInventoryBlocks();
