@@ -450,6 +450,241 @@ button:active { transform: scale(.96); }
     height: 30px;
   }
 }
+
+#vc-participants-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px 0 8px;
+  padding: 8px 6px 5px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+#vc-participants-title {
+  color: #aeb3bd;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+#vc-sidebar-members {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.vc-sidebar-empty {
+  color: #858b96;
+  font-size: 11px;
+  padding: 3px 2px;
+}
+.vc-member-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.vc-member-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 5px;
+  color: #e4e6eb;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  text-align: left;
+}
+.vc-member-trigger:hover, .vc-member-trigger[aria-expanded="true"] {
+  background: #414650;
+}
+.vc-member-trigger img {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #454955;
+}
+.vc-member-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vc-member-state {
+  margin-left: auto;
+  color: #aeb5c0;
+  font-size: 10px;
+}
+.vc-member-menu {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 2px 4px 37px;
+  padding: 9px;
+  background: #202329;
+  border: 1px solid #454b57;
+  border-radius: 7px;
+}
+.vc-member-menu.open { display: flex; }
+.vc-member-menu strong {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.vc-member-menu button {
+  padding: 6px 8px;
+  color: #fff;
+  background: #414754;
+  border: 0;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.vc-member-menu label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #c9cdd5;
+  font-size: 11px;
+}
+.vc-member-menu input[type="range"] { width: 100%; }
+#voice-view {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(14px, 3vw, 28px);
+  background: rgba(15,17,24,.18);
+}
+.voice-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.voice-heading h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.voice-heading p {
+  margin: 5px 0 0;
+  color: #c0c5cf;
+  font-size: 12px;
+}
+#voice-status {
+  min-height: 18px;
+  color: #b8c2d5;
+  font-size: 12px;
+}
+.voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.voice-controls button {
+  min-height: 38px;
+  padding: 8px 12px;
+  color: #fff;
+  background: #454b5b;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 7px;
+  font-size: 12px;
+}
+.voice-controls button.primary { background: #5865f2; }
+.voice-controls button.danger { background: #a94450; }
+.voice-controls button:disabled { opacity: .42; cursor: not-allowed; }
+.voice-section-title {
+  margin: 3px 0 0;
+  color: #e5e8ef;
+  font-size: 14px;
+}
+#voice-stage {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  align-content: start;
+  gap: 12px;
+}
+.voice-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: rgba(25,28,37,.78);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 11px;
+}
+.voice-card-media {
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #171a22;
+}
+.voice-card-media img {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.voice-card-media video {
+  display: none;
+  width: 100%;
+  height: 100%;
+  max-height: 290px;
+  object-fit: contain;
+  background: #090a0d;
+}
+.voice-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+}
+.voice-card-meta strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.voice-card-meta span {
+  flex: 0 0 auto;
+  color: #b1bac9;
+  font-size: 10px;
+}
+#voice-audio-container { display: none; }
+.asset-setting-label {
+  display: flex !important;
+  flex-direction: column;
+  grid-template-columns: 1fr !important;
+  align-items: stretch !important;
+}
+.asset-setting-label input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  color: #d7dbe3;
+  font-size: 10px;
+}
+#background-clear {
+  padding: 6px 8px;
+  color: #eee;
+  background: #454955;
+  border: 0;
+  border-radius: 5px;
+  font-size: 11px;
+}
+@media (max-width: 650px) {
+  #voice-view { padding: 12px; }
+  .voice-heading h2 { font-size: 18px; }
+  .voice-controls button { flex: 1 1 calc(50% - 8px); }
+  #voice-stage { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
+}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -505,11 +740,18 @@ button:active { transform: scale(.96); }
         <label>自分の文字色 <input type="color" id="my-text-color" value="#ffffff"></label>
         <label>輝くメッセージ <input type="checkbox" id="glow-enabled"></label>
         <label>輝く色 <input type="color" id="glow-color" value="#ffff00"></label>
+        <label class="asset-setting-label">背景画像 / GIF <input id="background-image" type="file" accept="image/*"></label>
+        <button id="background-clear" type="button">背景画像を解除</button>
       </div>
       <div class="channel active" data-index="0"># 喋る1</div>
       <div class="channel" data-index="1"># 速報</div>
       <div class="channel" data-index="2"># 喋る2</div>
       <div class="channel" data-index="3"># 喋る3</div>
+      <div class="channel" data-index="4" id="vc-channel">🔊 VC</div>
+      <div id="vc-participants-wrap">
+        <div id="vc-participants-title">VC参加者</div>
+        <div id="vc-sidebar-members"><div class="vc-sidebar-empty">参加者はいません</div></div>
+      </div>
 </aside>
     <main id="chat">
       <div id="chat-header">
@@ -521,6 +763,26 @@ button:active { transform: scale(.96); }
         <input id="msg" placeholder="メッセージを入力" autocomplete="off">
         <button id="send-button" type="button">送信</button>
       </div>
+      <section id="voice-view" aria-label="ボイスチャット">
+        <div class="voice-heading">
+          <div>
+            <h2>🔊 ボイスチャット</h2>
+            <p>音声・映像は参加者同士のP2P通信で接続します。</p>
+          </div>
+        </div>
+        <div id="voice-status">VCに参加していません。</div>
+        <div class="voice-controls">
+          <button id="join-voice" class="primary" type="button">VCに参加</button>
+          <button id="leave-voice" class="danger" type="button" disabled>退出</button>
+          <button id="toggle-mic" type="button" disabled>🎙️ マイク ON</button>
+          <button id="toggle-speaker" type="button">🔊 スピーカー ON</button>
+          <button id="toggle-camera" type="button" disabled>📷 カメラ OFF</button>
+          <button id="toggle-screen" type="button" disabled>🖥️ 画面共有</button>
+        </div>
+        <h3 class="voice-section-title">参加者 / カメラ / 画面共有</h3>
+        <div id="voice-stage"></div>
+        <div id="voice-audio-container"></div>
+      </section>
     </main>
   </div>
 </div>
@@ -586,7 +848,18 @@ function safeImageSource(value) {
 function applySettings() {
   const color1 = localStorage.getItem("color1") || "#1e1e2f";
   const color2 = localStorage.getItem("color2") || "#3a3a5c";
-  document.getElementById("chat").style.background = `linear-gradient(to bottom right, ${color1}, ${color2})`;
+  const chat = document.getElementById("chat");
+  if (backgroundObjectUrl) {
+    chat.style.backgroundImage = `linear-gradient(135deg, color-mix(in srgb, ${color1} 70%, transparent), color-mix(in srgb, ${color2} 70%, transparent)), url("${backgroundObjectUrl}")`;
+    chat.style.backgroundSize = "cover";
+    chat.style.backgroundPosition = "center";
+    chat.style.backgroundAttachment = "fixed";
+  } else {
+    chat.style.backgroundImage = `linear-gradient(to bottom right, ${color1}, ${color2})`;
+    chat.style.backgroundSize = "auto";
+    chat.style.backgroundPosition = "initial";
+    chat.style.backgroundAttachment = "initial";
+  }
 }
 
 function loadSettingsControls() {
@@ -620,6 +893,7 @@ function setUsername() {
   username = nextName;
   input.value = username;
   safeLocalSet("username", username);
+  updateVoicePresence({ name: username });
 }
 
 async function setAvatar() {
@@ -634,14 +908,28 @@ async function setAvatar() {
     avatarURL = compressed;
     document.getElementById("avatar-preview").src = avatarURL;
     safeLocalSet("avatarURL", avatarURL);
+    updateVoicePresence({ avatar: avatarURL || "" });
+    renderVoiceStage();
+    renderVoiceMembers();
   } catch (error) {
     console.error(error);
-    alert("アイコンを読み込めませんでした。");
+    alert(error.message || "アイコンを読み込めませんでした。");
   }
 }
 
 function compressAvatar(file) {
   return new Promise((resolve, reject) => {
+    if (file.type === "image/gif") {
+      if (file.size > 900000) {
+        reject(new Error("GIFが大きすぎます。900KB以下のGIFを選択してください。"));
+        return;
+      }
+      const gifReader = new FileReader();
+      gifReader.onerror = () => reject(new Error("GIFを読み込めません"));
+      gifReader.onload = () => resolve(String(gifReader.result));
+      gifReader.readAsDataURL(file);
+      return;
+    }
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("ファイルを読み込めません"));
     reader.onload = () => {
@@ -685,7 +973,9 @@ async function loginWithPass() {
     document.getElementById("username").value = username;
     document.getElementById("avatar-preview").src = safeImageSource(avatarURL);
     loadSettingsControls();
+    loadBackgroundAsset();
     listenMessages();
+    listenVoiceMembers();
   } catch (error) {
     console.error("ログインエラー", error);
     setLoginStatus("ログインに失敗しました。Firebaseの認証設定を確認してください。");
@@ -696,13 +986,37 @@ async function loginWithPass() {
 }
 
 function switchChannel(index) {
-  if (!Number.isInteger(index) || index < 0 || index >= CHANNEL_NAMES.length) return;
+  if (!Number.isInteger(index) || index < 0 || index > CHANNEL_NAMES.length) return;
+  if (index === CHANNEL_NAMES.length) {
+    openVoiceView();
+    return;
+  }
+  currentView = "chat";
   currentChannel = index;
   document.getElementById("channel-title").textContent = CHANNEL_NAMES[index];
+  document.getElementById("voice-view").style.display = "none";
+  document.getElementById("messages").style.display = "block";
+  document.getElementById("input-box").style.display = "flex";
+  document.getElementById("resetBtn").style.display = "inline-block";
   document.querySelectorAll(".channel").forEach(element => {
     element.classList.toggle("active", Number(element.dataset.index) === index);
   });
   listenMessages();
+}
+
+function openVoiceView() {
+  currentView = "voice";
+  document.getElementById("channel-title").textContent = "🔊 ボイスチャット";
+  document.getElementById("resetBtn").style.display = "none";
+  document.getElementById("messages").style.display = "none";
+  document.getElementById("input-box").style.display = "none";
+  document.getElementById("voice-view").style.display = "flex";
+  document.querySelectorAll(".channel").forEach(element => {
+    element.classList.toggle("active", Number(element.dataset.index) === CHANNEL_NAMES.length);
+  });
+  renderVoiceMembers();
+  renderVoiceStage();
+  updateVoiceControls();
 }
 
 function listenMessages() {
@@ -1277,6 +1591,777 @@ function setupSettings() {
   });
 }
 
+
+
+const VOICE_ROOM_PATH = "voiceRooms/main";
+const VOICE_RTC_CONFIG = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" }
+  ]
+};
+
+let currentView = "chat";
+let voiceJoined = false;
+let voiceSessionId = "";
+let voiceMemberRef = null;
+let voiceMembersRef = null;
+let voiceSignalsRef = null;
+let voiceMembers = new Map();
+let peerConnections = new Map();
+let remoteAudioSettings = new Map();
+let participantCards = new Map();
+let localAudioStream = null;
+let outgoingStream = null;
+let cameraStream = null;
+let cameraTrack = null;
+let screenStream = null;
+let screenTrack = null;
+let activeVideoTrack = null;
+let speakerMuted = false;
+let signalQueue = Promise.resolve();
+let backgroundObjectUrl = "";
+let settingsDatabasePromise = null;
+
+function getVoiceUid() {
+  return auth.currentUser ? auth.currentUser.uid : "";
+}
+
+function makeVoiceSessionId() {
+  return `${getVoiceUid()}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function listenVoiceMembers() {
+  if (voiceMembersRef) voiceMembersRef.off();
+  voiceMembersRef = db.ref(`${VOICE_ROOM_PATH}/members`);
+  voiceMembersRef.on("value", snapshot => {
+    const data = snapshot.val() || {};
+    const nextMembers = new Map();
+    Object.entries(data).forEach(([uid, member]) => {
+      if (member && typeof member === "object" && member.sessionId) nextMembers.set(uid, member);
+    });
+    voiceMembers = nextMembers;
+    renderVoiceMembers();
+    renderVoiceStage();
+
+    if (voiceJoined) {
+      const localUid = getVoiceUid();
+      for (const [uid, peer] of peerConnections.entries()) {
+        const member = voiceMembers.get(uid);
+        if (!member || member.sessionId !== peer.sessionId) closeVoicePeer(uid);
+      }
+      for (const [uid, member] of voiceMembers.entries()) {
+        if (uid !== localUid) getOrCreateVoicePeer(uid, member);
+      }
+    }
+  }, error => {
+    console.error("VC参加者の取得に失敗しました", error);
+    setVoiceStatus("VC参加者を取得できません。Firebase Databaseの読み書き権限を確認してください。");
+  });
+}
+
+function setVoiceStatus(message) {
+  const element = document.getElementById("voice-status");
+  if (element) element.textContent = message;
+}
+
+function updateVoiceControls() {
+  const joined = voiceJoined;
+  const micOn = !!(localAudioStream && localAudioStream.getAudioTracks().some(track => track.enabled));
+  document.getElementById("join-voice").disabled = joined;
+  document.getElementById("leave-voice").disabled = !joined;
+  document.getElementById("toggle-mic").disabled = !joined;
+  document.getElementById("toggle-camera").disabled = !joined;
+  document.getElementById("toggle-screen").disabled = !joined || !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia;
+  document.getElementById("toggle-mic").textContent = micOn ? "🎙️ マイク ON" : "🔇 マイク OFF";
+  document.getElementById("toggle-speaker").textContent = speakerMuted ? "🔇 スピーカー ミュート" : "🔊 スピーカー ON";
+  document.getElementById("toggle-camera").textContent = cameraTrack && cameraTrack.readyState === "live" ? "📷 カメラ ON" : "📷 カメラ OFF";
+  document.getElementById("toggle-screen").textContent = screenTrack && screenTrack.readyState === "live" ? "🖥️ 画面共有を停止" : "🖥️ 画面共有";
+}
+
+async function joinVoice() {
+  if (voiceJoined) return;
+  if (!auth.currentUser) {
+    setVoiceStatus("先にログインしてください。");
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setVoiceStatus("この環境ではマイクを使用できません。HTTPSまたはlocalhostで開いてください。");
+    return;
+  }
+  const joinButton = document.getElementById("join-voice");
+  joinButton.disabled = true;
+  setVoiceStatus("マイクへのアクセスを確認しています...");
+  try {
+    localAudioStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false
+    });
+    outgoingStream = new MediaStream(localAudioStream.getAudioTracks());
+    voiceSessionId = makeVoiceSessionId();
+    voiceJoined = true;
+    const uid = getVoiceUid();
+    voiceMemberRef = db.ref(`${VOICE_ROOM_PATH}/members/${uid}`);
+    await voiceMemberRef.onDisconnect().remove();
+    await voiceMemberRef.set({
+      uid,
+      sessionId: voiceSessionId,
+      name: username || "名無し",
+      avatar: avatarURL || "",
+      micOn: true,
+      cameraOn: false,
+      screenOn: false,
+      joinedAt: firebase.database.ServerValue.TIMESTAMP
+    });
+    voiceSignalsRef = db.ref(`${VOICE_ROOM_PATH}/signals/${uid}`);
+    voiceSignalsRef.on("child_added", snapshot => {
+      signalQueue = signalQueue.then(() => handleVoiceSignal(snapshot)).catch(error => {
+        console.warn("VCシグナリングを処理できませんでした", error);
+      });
+    });
+    updateVoiceControls();
+    setVoiceStatus("VCに接続しました。参加者とP2P接続を確立しています...");
+    renderVoiceStage();
+    const members = Array.from(voiceMembers.entries());
+    for (const [remoteUid, member] of members) {
+      if (remoteUid !== uid) getOrCreateVoicePeer(remoteUid, member);
+    }
+  } catch (error) {
+    console.error("VC参加エラー", error);
+    voiceJoined = false;
+    if (localAudioStream) localAudioStream.getTracks().forEach(track => track.stop());
+    localAudioStream = null;
+    outgoingStream = null;
+    joinButton.disabled = false;
+    updateVoiceControls();
+    setVoiceStatus(`VCに参加できませんでした: ${error.message || error}`);
+  }
+}
+
+async function leaveVoice() {
+  if (!voiceJoined) return;
+  const uid = getVoiceUid();
+  voiceJoined = false;
+  if (voiceSignalsRef) {
+    voiceSignalsRef.off();
+    voiceSignalsRef = null;
+  }
+  for (const uidToClose of Array.from(peerConnections.keys())) closeVoicePeer(uidToClose);
+  if (screenTrack && screenTrack.readyState === "live") screenTrack.stop();
+  if (cameraTrack && cameraTrack.readyState === "live") cameraTrack.stop();
+  if (localAudioStream) localAudioStream.getTracks().forEach(track => track.stop());
+  if (screenStream) screenStream.getTracks().forEach(track => track.stop());
+  if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+  if (voiceMemberRef) {
+    try {
+      await voiceMemberRef.remove();
+      await voiceMemberRef.onDisconnect().cancel();
+    } catch (error) {
+      console.warn("VC退出処理でエラーが発生しました", error);
+    }
+  }
+  if (uid) {
+    db.ref(`${VOICE_ROOM_PATH}/signals/${uid}`).remove().catch(() => {});
+  }
+  voiceMemberRef = null;
+  voiceSessionId = "";
+  localAudioStream = null;
+  outgoingStream = null;
+  cameraStream = null;
+  cameraTrack = null;
+  screenStream = null;
+  screenTrack = null;
+  activeVideoTrack = null;
+  participantCards.clear();
+  document.getElementById("voice-stage").replaceChildren();
+  updateVoiceControls();
+  setVoiceStatus("VCから退出しました。");
+  renderVoiceMembers();
+}
+
+function updateVoicePresence(values) {
+  if (!voiceJoined || !voiceMemberRef) return;
+  voiceMemberRef.update({ ...values, updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(error => {
+    console.warn("VCプロフィールの更新に失敗しました", error);
+  });
+}
+
+function getOrCreateVoicePeer(uid, member) {
+  if (!voiceJoined || !member || !member.sessionId || uid === getVoiceUid()) return null;
+  const existing = peerConnections.get(uid);
+  if (existing && existing.sessionId === member.sessionId) return existing;
+  if (existing) closeVoicePeer(uid);
+
+  const pc = new RTCPeerConnection(VOICE_RTC_CONFIG);
+  const peer = {
+    pc,
+    sessionId: member.sessionId,
+    polite: getVoiceUid().localeCompare(uid) > 0,
+    makingOffer: false,
+    ignoreOffer: false,
+    isSettingRemoteAnswerPending: false,
+    pendingCandidates: [],
+    remoteStream: new MediaStream(),
+    audioElement: null
+  };
+  peerConnections.set(uid, peer);
+
+  if (outgoingStream) {
+    outgoingStream.getTracks().forEach(track => {
+      if (track.readyState === "live") pc.addTrack(track, outgoingStream);
+    });
+  }
+
+  pc.onicecandidate = event => {
+    if (event.candidate) sendVoiceSignal(uid, peer, { candidate: event.candidate.toJSON() });
+  };
+
+  pc.onnegotiationneeded = async () => {
+    try {
+      if (!voiceJoined || peer.makingOffer || pc.signalingState !== "stable") return;
+      peer.makingOffer = true;
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await sendVoiceSignal(uid, peer, { description: pc.localDescription.toJSON() });
+    } catch (error) {
+      console.warn("VCの接続交渉に失敗しました", error);
+    } finally {
+      peer.makingOffer = false;
+    }
+  };
+
+  pc.ontrack = event => {
+    const stream = event.streams && event.streams[0] ? event.streams[0] : null;
+    if (stream) {
+      peer.remoteStream = stream;
+    } else if (!peer.remoteStream.getTracks().some(track => track.id === event.track.id)) {
+      peer.remoteStream.addTrack(event.track);
+    }
+    if (event.track.kind === "audio") {
+      if (!peer.audioElement) {
+        peer.audioElement = document.createElement("audio");
+        peer.audioElement.autoplay = true;
+        peer.audioElement.playsInline = true;
+        peer.audioElement.dataset.uid = uid;
+        document.getElementById("voice-audio-container").appendChild(peer.audioElement);
+      }
+      peer.audioElement.srcObject = peer.remoteStream;
+      applyRemoteAudioSettings(uid);
+      peer.audioElement.play().catch(() => {});
+    }
+    renderVoiceStage();
+  };
+
+  pc.onconnectionstatechange = () => {
+    renderVoiceStage();
+    const state = pc.connectionState;
+    if (state === "failed") setVoiceStatus("一部のP2P接続に失敗しました。ネットワークによってはTURNサーバーが必要です。");
+    if (state === "connected") setVoiceStatus("P2P接続中です。");
+  };
+
+  pc.oniceconnectionstatechange = () => {
+    if (pc.iceConnectionState === "failed") {
+      setVoiceStatus("P2P接続に失敗しました。別ネットワークではTURNサーバーが必要な場合があります。");
+    }
+  };
+
+  return peer;
+}
+
+async function sendVoiceSignal(toUid, peer, payload) {
+  if (!voiceJoined || !peer || !peer.sessionId) return;
+  const message = {
+    fromUid: getVoiceUid(),
+    fromSession: voiceSessionId,
+    toSession: peer.sessionId,
+    createdAt: firebase.database.ServerValue.TIMESTAMP,
+    ...payload
+  };
+  await db.ref(`${VOICE_ROOM_PATH}/signals/${toUid}`).push(message);
+}
+
+async function handleVoiceSignal(snapshot) {
+  const signalRef = snapshot.ref;
+  const signal = snapshot.val();
+  if (!signal || !voiceJoined) {
+    await signalRef.remove().catch(() => {});
+    return;
+  }
+  try {
+    if (signal.toSession !== voiceSessionId || !signal.fromUid || !signal.fromSession) return;
+    let member = voiceMembers.get(signal.fromUid);
+    if (!member) {
+      const memberSnapshot = await db.ref(`${VOICE_ROOM_PATH}/members/${signal.fromUid}`).once("value");
+      member = memberSnapshot.val();
+    }
+    if (!member || member.sessionId !== signal.fromSession) return;
+    const peer = getOrCreateVoicePeer(signal.fromUid, member);
+    if (!peer) return;
+    const pc = peer.pc;
+
+    if (signal.description) {
+      const description = new RTCSessionDescription(signal.description);
+      const readyForOffer = !peer.makingOffer && (pc.signalingState === "stable" || peer.isSettingRemoteAnswerPending);
+      const offerCollision = description.type === "offer" && !readyForOffer;
+      peer.ignoreOffer = !peer.polite && offerCollision;
+      if (peer.ignoreOffer) return;
+      if (offerCollision && peer.polite) await pc.setLocalDescription({ type: "rollback" });
+      peer.isSettingRemoteAnswerPending = description.type === "answer";
+      await pc.setRemoteDescription(description);
+      peer.isSettingRemoteAnswerPending = false;
+      await flushVoiceCandidates(peer);
+      if (description.type === "offer") {
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await sendVoiceSignal(signal.fromUid, peer, { description: pc.localDescription.toJSON() });
+      }
+    }
+
+    if (signal.candidate) {
+      const candidate = new RTCIceCandidate(signal.candidate);
+      if (pc.remoteDescription && pc.remoteDescription.type) {
+        try {
+          await pc.addIceCandidate(candidate);
+        } catch (error) {
+          if (!peer.ignoreOffer) throw error;
+        }
+      } else {
+        peer.pendingCandidates.push(candidate);
+      }
+    }
+  } finally {
+    await signalRef.remove().catch(() => {});
+  }
+}
+
+async function flushVoiceCandidates(peer) {
+  if (!peer.pc.remoteDescription) return;
+  const pending = peer.pendingCandidates.splice(0);
+  for (const candidate of pending) {
+    try {
+      await peer.pc.addIceCandidate(candidate);
+    } catch (error) {
+      if (!peer.ignoreOffer) console.warn("ICE候補を追加できませんでした", error);
+    }
+  }
+}
+
+function closeVoicePeer(uid) {
+  const peer = peerConnections.get(uid);
+  if (!peer) return;
+  peerConnections.delete(uid);
+  if (peer.audioElement) {
+    peer.audioElement.pause();
+    peer.audioElement.srcObject = null;
+    peer.audioElement.remove();
+  }
+  try { peer.pc.ontrack = null; peer.pc.onicecandidate = null; peer.pc.close(); } catch (error) {}
+  removeParticipantCard(uid);
+}
+
+function getRemoteAudioSetting(uid) {
+  if (!remoteAudioSettings.has(uid)) remoteAudioSettings.set(uid, { muted: false, volume: 1 });
+  return remoteAudioSettings.get(uid);
+}
+
+function applyRemoteAudioSettings(uid) {
+  const peer = peerConnections.get(uid);
+  if (!peer || !peer.audioElement) return;
+  const setting = getRemoteAudioSetting(uid);
+  peer.audioElement.volume = Math.max(0, Math.min(1, Number(setting.volume)));
+  peer.audioElement.muted = speakerMuted || setting.muted;
+}
+
+function renderVoiceMembers() {
+  const container = document.getElementById("vc-sidebar-members");
+  if (!container) return;
+  container.replaceChildren();
+  if (!voiceMembers.size) {
+    const empty = document.createElement("div");
+    empty.className = "vc-sidebar-empty";
+    empty.textContent = "参加者はいません";
+    container.appendChild(empty);
+    return;
+  }
+
+  const localUid = getVoiceUid();
+  for (const [uid, member] of voiceMembers.entries()) {
+    const row = document.createElement("div");
+    row.className = "vc-member-row";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "vc-member-trigger";
+    trigger.setAttribute("aria-expanded", "false");
+    const avatar = document.createElement("img");
+    avatar.src = safeImageSource(member.avatar || "");
+    avatar.alt = "";
+    const name = document.createElement("span");
+    name.className = "vc-member-name";
+    name.textContent = String(member.name || "名無し") + (uid === localUid ? " (自分)" : "");
+    const state = document.createElement("span");
+    state.className = "vc-member-state";
+    state.textContent = member.micOn === false ? "🔇" : "🎙️";
+    trigger.append(avatar, name, state);
+
+    const menu = document.createElement("div");
+    menu.className = "vc-member-menu";
+    const menuTitle = document.createElement("strong");
+    menuTitle.textContent = String(member.name || "名無し");
+    menu.appendChild(menuTitle);
+    if (uid === localUid) {
+      const ownMic = document.createElement("button");
+      ownMic.type = "button";
+      ownMic.textContent = "マイクのON / OFF";
+      ownMic.addEventListener("click", toggleMicrophone);
+      menu.appendChild(ownMic);
+      const ownHint = document.createElement("span");
+      ownHint.style.color = "#aeb5c0";
+      ownHint.style.fontSize = "10px";
+      ownHint.textContent = "自分の音声設定は画面中央の操作ボタンから変更できます。";
+      menu.appendChild(ownHint);
+    } else {
+      const setting = getRemoteAudioSetting(uid);
+      const muteButton = document.createElement("button");
+      muteButton.type = "button";
+      muteButton.textContent = setting.muted ? "ミュート解除" : "ミュート";
+      muteButton.addEventListener("click", () => {
+        setting.muted = !setting.muted;
+        applyRemoteAudioSettings(uid);
+        muteButton.textContent = setting.muted ? "ミュート解除" : "ミュート";
+      });
+      const volumeLabel = document.createElement("label");
+      volumeLabel.textContent = "音量調節";
+      const volume = document.createElement("input");
+      volume.type = "range";
+      volume.min = "0";
+      volume.max = "100";
+      volume.value = String(Math.round(setting.volume * 100));
+      volume.addEventListener("input", () => {
+        setting.volume = Number(volume.value) / 100;
+        applyRemoteAudioSettings(uid);
+      });
+      volumeLabel.appendChild(volume);
+      menu.append(muteButton, volumeLabel);
+    }
+
+    trigger.addEventListener("click", () => {
+      const shouldOpen = !menu.classList.contains("open");
+      container.querySelectorAll(".vc-member-menu.open").forEach(item => item.classList.remove("open"));
+      container.querySelectorAll(".vc-member-trigger[aria-expanded='true']").forEach(item => item.setAttribute("aria-expanded", "false"));
+      menu.classList.toggle("open", shouldOpen);
+      trigger.setAttribute("aria-expanded", String(shouldOpen));
+    });
+    row.append(trigger, menu);
+    container.appendChild(row);
+  }
+}
+
+function ensureParticipantCard(uid, member, isLocal = false) {
+  const stage = document.getElementById("voice-stage");
+  let card = participantCards.get(uid);
+  if (!card) {
+    card = document.createElement("div");
+    card.className = "voice-card";
+    const media = document.createElement("div");
+    media.className = "voice-card-media";
+    const avatar = document.createElement("img");
+    avatar.alt = "";
+    const video = document.createElement("video");
+    video.autoplay = true;
+    video.playsInline = true;
+    video.muted = isLocal;
+    media.append(avatar, video);
+    const meta = document.createElement("div");
+    meta.className = "voice-card-meta";
+    const name = document.createElement("strong");
+    const status = document.createElement("span");
+    meta.append(name, status);
+    card.append(media, meta);
+    card._avatar = avatar;
+    card._video = video;
+    card._name = name;
+    card._status = status;
+    stage.appendChild(card);
+    participantCards.set(uid, card);
+  }
+  card._avatar.src = safeImageSource(member && member.avatar || (isLocal ? avatarURL : ""));
+  card._name.textContent = String(member && member.name || (isLocal ? username : "名無し"));
+  if (isLocal) {
+    const activeTrack = activeVideoTrack && activeVideoTrack.readyState === "live" ? activeVideoTrack : null;
+    if (activeTrack) {
+      card._video.srcObject = new MediaStream([activeTrack]);
+      card._video.style.display = "block";
+      card._avatar.style.display = "none";
+    } else {
+      card._video.srcObject = null;
+      card._video.style.display = "none";
+      card._avatar.style.display = "block";
+    }
+    const micOn = localAudioStream && localAudioStream.getAudioTracks().some(track => track.enabled);
+    card._status.textContent = micOn ? "🎙️ マイク ON" : "🔇 マイク OFF";
+  } else {
+    const peer = peerConnections.get(uid);
+    const stream = peer && peer.remoteStream;
+    const hasVideo = !!(stream && stream.getVideoTracks().some(track => track.readyState === "live"));
+    if (hasVideo) {
+      if (card._video.srcObject !== stream) card._video.srcObject = stream;
+      card._video.style.display = "block";
+      card._avatar.style.display = "none";
+    } else {
+      card._video.srcObject = null;
+      card._video.style.display = "none";
+      card._avatar.style.display = "block";
+    }
+    const stateText = member && member.micOn === false ? "🔇 マイク OFF" : "🎙️ マイク ON";
+    const connection = peer ? peer.pc.connectionState : "接続待ち";
+    card._status.textContent = hasVideo ? `📹 映像 / ${stateText}` : stateText;
+    card.dataset.connection = connection;
+  }
+  return card;
+}
+
+function removeParticipantCard(uid) {
+  const card = participantCards.get(uid);
+  if (card) card.remove();
+  participantCards.delete(uid);
+}
+
+function renderVoiceStage() {
+  const stage = document.getElementById("voice-stage");
+  if (!stage) return;
+  const localUid = getVoiceUid();
+  const visible = new Set();
+  if (voiceJoined && localUid) {
+    visible.add(localUid);
+    ensureParticipantCard(localUid, { name: username, avatar: avatarURL }, true);
+  }
+  for (const [uid, member] of voiceMembers.entries()) {
+    if (uid === localUid) continue;
+    visible.add(uid);
+    ensureParticipantCard(uid, member, false);
+  }
+  for (const uid of Array.from(participantCards.keys())) {
+    if (!visible.has(uid)) removeParticipantCard(uid);
+  }
+  if (!visible.size) {
+    if (!stage.querySelector(".voice-stage-empty")) {
+      const empty = document.createElement("div");
+      empty.className = "voice-stage-empty";
+      empty.style.color = "#aeb5c0";
+      empty.style.fontSize = "12px";
+      empty.textContent = "VCに参加すると、ここに参加者が表示されます。";
+      stage.appendChild(empty);
+    }
+  } else {
+    const empty = stage.querySelector(".voice-stage-empty");
+    if (empty) empty.remove();
+  }
+}
+
+async function toggleMicrophone() {
+  if (!voiceJoined || !localAudioStream) return;
+  const tracks = localAudioStream.getAudioTracks();
+  if (!tracks.length) return;
+  const nextEnabled = !tracks.some(track => track.enabled);
+  tracks.forEach(track => { track.enabled = nextEnabled; });
+  updateVoicePresence({ micOn: nextEnabled });
+  updateVoiceControls();
+  renderVoiceStage();
+}
+
+function toggleSpeakerMute() {
+  speakerMuted = !speakerMuted;
+  for (const uid of peerConnections.keys()) applyRemoteAudioSettings(uid);
+  updateVoiceControls();
+}
+
+async function setActiveVideoTrack(track) {
+  if (!voiceJoined || !outgoingStream) return;
+  if (activeVideoTrack && activeVideoTrack !== track) outgoingStream.removeTrack(activeVideoTrack);
+  activeVideoTrack = track || null;
+  if (track && !outgoingStream.getTracks().some(existing => existing.id === track.id)) outgoingStream.addTrack(track);
+
+  for (const [uid, peer] of peerConnections.entries()) {
+    const sender = peer.pc.getSenders().find(item => item.track && item.track.kind === "video");
+    const existingSender = sender || peer.pc.getSenders().find(item => item._sharkVideoSender === true);
+    if (existingSender) {
+      existingSender._sharkVideoSender = true;
+      await existingSender.replaceTrack(track || null).catch(error => console.warn("映像トラックを切り替えられませんでした", error));
+    } else if (track) {
+      const addedSender = peer.pc.addTrack(track, outgoingStream);
+      addedSender._sharkVideoSender = true;
+    }
+  }
+  renderVoiceStage();
+}
+
+async function toggleCamera() {
+  if (!voiceJoined) return;
+  if (cameraTrack && cameraTrack.readyState === "live") {
+    cameraTrack.stop();
+    cameraTrack = null;
+    cameraStream = null;
+    if (screenTrack && screenTrack.readyState === "live") {
+      await setActiveVideoTrack(screenTrack);
+    } else {
+      await setActiveVideoTrack(null);
+    }
+    updateVoicePresence({ cameraOn: false });
+  } else {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setVoiceStatus("この環境ではカメラを使用できません。HTTPSまたはlocalhostで開いてください。");
+      return;
+    }
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } }, audio: false });
+      cameraTrack = cameraStream.getVideoTracks()[0];
+      if (!cameraTrack) throw new Error("カメラ映像を取得できませんでした");
+      if (!screenTrack || screenTrack.readyState !== "live") await setActiveVideoTrack(cameraTrack);
+      updateVoicePresence({ cameraOn: true });
+    } catch (error) {
+      console.error("カメラ開始エラー", error);
+      setVoiceStatus(`カメラを開始できませんでした: ${error.message || error}`);
+    }
+  }
+  updateVoiceControls();
+  renderVoiceStage();
+}
+
+async function toggleScreenShare() {
+  if (!voiceJoined) return;
+  if (screenTrack && screenTrack.readyState === "live") {
+    await stopScreenShare();
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    setVoiceStatus("画面共有にはHTTPSまたはlocalhost対応のブラウザーが必要です。");
+    return;
+  }
+  try {
+    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 30 } }, audio: false });
+    screenTrack = screenStream.getVideoTracks()[0];
+    if (!screenTrack) throw new Error("共有する画面を取得できませんでした");
+    await setActiveVideoTrack(screenTrack);
+    updateVoicePresence({ screenOn: true });
+    screenTrack.addEventListener("ended", stopScreenShare, { once: true });
+    setVoiceStatus("画面を共有しています。");
+  } catch (error) {
+    console.error("画面共有エラー", error);
+    setVoiceStatus(`画面共有を開始できませんでした: ${error.message || error}`);
+  }
+  updateVoiceControls();
+  renderVoiceStage();
+}
+
+async function stopScreenShare() {
+  const oldTrack = screenTrack;
+  screenTrack = null;
+  if (oldTrack && oldTrack.readyState === "live") oldTrack.stop();
+  if (screenStream) screenStream.getTracks().forEach(track => { if (track.readyState === "live") track.stop(); });
+  screenStream = null;
+  const fallbackTrack = cameraTrack && cameraTrack.readyState === "live" ? cameraTrack : null;
+  await setActiveVideoTrack(fallbackTrack);
+  updateVoicePresence({ screenOn: false, cameraOn: !!fallbackTrack });
+  updateVoiceControls();
+  renderVoiceStage();
+  if (voiceJoined) setVoiceStatus("画面共有を停止しました。");
+}
+
+async function openSettingsDatabase() {
+  if (!window.indexedDB) throw new Error("このブラウザーではIndexedDBを使用できません");
+  if (!settingsDatabasePromise) {
+    settingsDatabasePromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open("SharkChatLocalAssets", 1);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains("assets")) database.createObjectStore("assets");
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("IndexedDBを開けません"));
+    });
+  }
+  return settingsDatabasePromise;
+}
+
+async function saveLocalAsset(key, blob) {
+  const database = await openSettingsDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction("assets", "readwrite");
+    transaction.objectStore("assets").put(blob, key);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error("画像を保存できません"));
+  });
+}
+
+async function readLocalAsset(key) {
+  const database = await openSettingsDatabase();
+  return new Promise((resolve, reject) => {
+    const request = database.transaction("assets", "readonly").objectStore("assets").get(key);
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error || new Error("画像を読み込めません"));
+  });
+}
+
+async function deleteLocalAsset(key) {
+  const database = await openSettingsDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction("assets", "readwrite");
+    transaction.objectStore("assets").delete(key);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error("画像を削除できません"));
+  });
+}
+
+async function setBackgroundImage() {
+  const file = document.getElementById("background-image").files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    alert("画像またはGIFを選択してください。");
+    return;
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    alert("背景画像は8MB以下にしてください。");
+    return;
+  }
+  try {
+    await saveLocalAsset("background", file);
+    if (backgroundObjectUrl) URL.revokeObjectURL(backgroundObjectUrl);
+    backgroundObjectUrl = URL.createObjectURL(file);
+    safeLocalSet("backgroundEnabled", "true");
+    applySettings();
+  } catch (error) {
+    console.error("背景画像の保存エラー", error);
+    alert("背景画像を保存できませんでした。このブラウザーのIndexedDB利用状況を確認してください。");
+  }
+}
+
+async function loadBackgroundAsset() {
+  try {
+    const blob = await readLocalAsset("background");
+    if (!blob) return;
+    if (backgroundObjectUrl) URL.revokeObjectURL(backgroundObjectUrl);
+    backgroundObjectUrl = URL.createObjectURL(blob);
+    applySettings();
+  } catch (error) {
+    console.warn("保存済み背景画像を読み込めませんでした", error);
+  }
+}
+
+async function clearBackgroundImage() {
+  try {
+    await deleteLocalAsset("background");
+  } catch (error) {
+    console.warn("背景画像の削除に失敗しました", error);
+  }
+  if (backgroundObjectUrl) URL.revokeObjectURL(backgroundObjectUrl);
+  backgroundObjectUrl = "";
+  safeLocalSet("backgroundEnabled", "false");
+  document.getElementById("background-image").value = "";
+  applySettings();
+}
+
+
 function setupEvents() {
   document.getElementById("enter-button").addEventListener("click", loginWithPass);
   document.getElementById("password").addEventListener("keydown", event => {
@@ -1290,7 +2375,15 @@ function setupEvents() {
     }
   });
   document.getElementById("avatar").addEventListener("change", setAvatar);
+  document.getElementById("background-image").addEventListener("change", setBackgroundImage);
+  document.getElementById("background-clear").addEventListener("click", clearBackgroundImage);
   document.getElementById("settings-button").addEventListener("click", toggleSettings);
+  document.getElementById("join-voice").addEventListener("click", joinVoice);
+  document.getElementById("leave-voice").addEventListener("click", leaveVoice);
+  document.getElementById("toggle-mic").addEventListener("click", toggleMicrophone);
+  document.getElementById("toggle-speaker").addEventListener("click", toggleSpeakerMute);
+  document.getElementById("toggle-camera").addEventListener("click", toggleCamera);
+  document.getElementById("toggle-screen").addEventListener("click", toggleScreenShare);
   document.querySelectorAll(".channel").forEach(element => {
     element.addEventListener("click", () => switchChannel(Number(element.dataset.index)));
   });
@@ -1324,6 +2417,14 @@ document.addEventListener("keydown", event => {
 
 window.addEventListener("beforeunload", () => {
   if (currentRef) currentRef.off();
+  if (voiceMembersRef) voiceMembersRef.off();
+  if (voiceSignalsRef) voiceSignalsRef.off();
+  for (const peer of peerConnections.values()) {
+    try { peer.pc.close(); } catch (error) {}
+  }
+  if (localAudioStream) localAudioStream.getTracks().forEach(track => track.stop());
+  if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+  if (screenStream) screenStream.getTracks().forEach(track => track.stop());
 });
 
 setupEvents();
