@@ -188,6 +188,18 @@ button {
   background: #5865f2;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
 #chat {
   display: flex;
   flex: 1;
@@ -302,6 +314,27 @@ button {
   margin-top: 2px;
   color: #999;
   font-size: 11px;
+}
+.msg.pending {
+  opacity: .42;
+}
+.msg.pending:hover {
+  opacity: .58;
+}
+.msg.failed {
+  opacity: .72;
+}
+.msg-delivery-status {
+  color: #aeb5c0;
+  font-size: 11px;
+  margin-left: 3px;
+}
+.msg.failed .msg-delivery-status {
+  color: #ff8585;
+}
+.msg-action.retry {
+  display: inline-block;
+  color: #ffcc80;
 }
 .msg-embed {
   display: block;
@@ -673,6 +706,8 @@ button:active { transform: scale(.96); }
   #voice-stage { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
 }
 
+
+
 #voice-stage {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -863,11 +898,12 @@ button:active { transform: scale(.96); }
   #voice-zoom-panel { width: 100%; height: 90vh; }
 }
 
+
 #chat {
   flex-direction: row;
   overflow: hidden;
 }
-#chat-content {
+#chat-main {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -888,9 +924,7 @@ button:active { transform: scale(.96); }
   background: rgba(28,30,38,.94);
   border-left: 1px solid rgba(255,255,255,.1);
 }
-#online-panel[hidden] {
-  display: none !important;
-}
+#online-panel[hidden] { display: none !important; }
 #online-panel-header {
   display: flex;
   align-items: center;
@@ -902,106 +936,23 @@ button:active { transform: scale(.96); }
   font-size: 12px;
   font-weight: 700;
 }
-#online-count {
-  color: #9da5b4;
-  font-size: 11px;
-}
-#online-members {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-.online-member {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 5px 4px;
-  border-radius: 6px;
-}
-.online-member:hover {
-  background: rgba(255,255,255,.06);
-}
-.online-avatar-wrap {
-  position: relative;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
-}
-.online-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #454955;
-}
-.online-dot {
-  position: absolute;
-  right: -1px;
-  bottom: -1px;
-  width: 10px;
-  height: 10px;
-  background: #43b581;
-  border: 2px solid #1c1e26;
-  border-radius: 50%;
-}
-.online-name {
-  min-width: 0;
-  overflow: hidden;
-  color: #e5e8ef;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.online-empty {
-  padding: 5px 4px;
-  color: #858b96;
-  font-size: 11px;
-}
-#online-toggle {
-  flex: 0 0 auto;
-  margin-left: auto;
-  padding: 5px 8px;
-  color: #dfe3eb;
-  background: #393c43;
-  border: 0;
-  border-radius: 5px;
-  font-size: 12px;
-}
-#typing-indicator {
-  display: none;
-  flex: 0 0 auto;
-  min-height: 0;
-  padding: 0 14px 7px;
-  color: #aeb6c4;
-  font-size: 11px;
-  line-height: 1.4;
-}
-#settings-panel #typing-format-setting {
-  width: 100%;
-  min-width: 0;
-  padding: 7px;
-  color: #fff;
-  background: #202225;
-  border: 1px solid #50535d;
-  border-radius: 5px;
-  font: inherit;
-  font-size: 11px;
-}
+#online-count { color: #9da5b4; font-size: 11px; }
+#online-members { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.online-member { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 4px; border-radius: 6px; }
+.online-member:hover { background: rgba(255,255,255,.06); }
+.online-avatar-wrap { position: relative; flex: 0 0 30px; width: 30px; height: 30px; }
+.online-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #454955; }
+.online-dot { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; background: #43b581; border: 2px solid #1c1e26; border-radius: 50%; }
+.online-name { min-width: 0; overflow: hidden; color: #e5e8ef; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.online-empty { padding: 5px 4px; color: #858b96; font-size: 11px; }
+#online-toggle { flex: 0 0 auto; margin-left: auto; padding: 5px 8px; color: #dfe3eb; background: #393c43; border: 0; border-radius: 5px; font-size: 12px; }
+#typing-indicator { display: none; flex: 0 0 auto; min-height: 0; padding: 0 14px 7px; color: #aeb6c4; font-size: 11px; line-height: 1.4; }
+#settings-panel #typing-format-setting { width: 100%; min-width: 0; padding: 7px; color: #fff; background: #202225; border: 1px solid #50535d; border-radius: 5px; font: inherit; font-size: 11px; }
 @media (max-width: 650px) {
-  #online-panel {
-    flex-basis: 165px;
-    width: 165px;
-    padding: 10px 6px;
-  }
+  #online-panel { flex-basis: 165px; width: 165px; padding: 10px 6px; }
 }
 @media (max-width: 430px) {
-  #online-panel {
-    flex-basis: 125px;
-    width: 125px;
-    padding: 8px 4px;
-  }
+  #online-panel { flex-basis: 125px; width: 125px; padding: 8px 4px; }
   .online-member { gap: 5px; padding: 4px 2px; }
   .online-avatar-wrap, .online-avatar { width: 25px; height: 25px; }
   .online-avatar-wrap { flex-basis: 25px; }
@@ -1073,7 +1024,7 @@ button:active { transform: scale(.96); }
           </select>
         </label>
         <button id="background-clear" type="button">背景画像を解除</button>
-        <label class="font-setting-label">入力中の表示テンプレート（{name} を名前に置換）
+        <label class="font-setting-label">入力中の表示
           <input id="typing-format-setting" type="text" maxlength="100" placeholder="{name} さんが入力中">
         </label>
       </div>
@@ -1086,67 +1037,59 @@ button:active { transform: scale(.96); }
         <div id="vc-participants-title">VC参加者</div>
         <div id="vc-sidebar-members"><div class="vc-sidebar-empty">参加者はいません</div></div>
       </div>
-    </aside>
+</aside>
     <main id="chat">
-      <div id="chat-content">
-        <div id="chat-header">
-          <span id="channel-title"># 喋る1</span>
-          <button id="online-toggle" type="button" aria-label="オンライン一覧を表示" aria-expanded="true" title="オンライン一覧を非表示">👥</button>
-          <button id="resetBtn" type="button" title="このチャンネルをリセット">🗑️</button>
-        </div>
-        <div id="messages" aria-live="polite"></div>
-        <div id="typing-indicator" aria-live="polite"></div>
-        <div id="input-box">
-          <input id="msg" placeholder="メッセージを入力" autocomplete="off">
-          <button id="send-button" type="button">送信</button>
-        </div>
-        <section id="voice-view" aria-label="ボイスチャット">
-          <div class="voice-heading">
-            <div>
-              <h2>🔊 ボイスチャット</h2>
-              <p>音声・映像は参加者同士のP2P通信で接続します。</p>
-            </div>
-          </div>
-          <div id="voice-status">VCに参加していません。</div>
-          <div class="voice-controls">
-            <button id="join-voice" class="primary" type="button">VCに参加</button>
-            <button id="leave-voice" class="danger" type="button" disabled>退出</button>
-            <button id="toggle-mic" type="button" disabled>🎙️ マイク ON</button>
-            <button id="toggle-speaker" type="button">🔊 スピーカー ON</button>
-            <button id="toggle-camera" type="button" disabled>📷 カメラ OFF</button>
-            <button id="toggle-screen" type="button" disabled>🖥️ 画面共有</button>
-          </div>
-          <details id="voice-device-settings">
-            <summary>🎛️ マイク・カメラ・画面共有の設定</summary>
-            <div class="voice-device-grid">
-              <label>使用するマイク
-                <select id="voice-mic-device"><option value="">システム既定</option></select>
-              </label>
-              <label>使用するカメラ
-                <select id="voice-camera-device"><option value="">自動選択</option></select>
-              </label>
-              <label>カメラの向き
-                <select id="voice-camera-facing">
-                  <option value="user">前面カメラ</option>
-                  <option value="environment">背面カメラ</option>
-                </select>
-              </label>
-              <button id="refresh-voice-devices" type="button">デバイス一覧を更新</button>
-            </div>
-            <p class="voice-device-note">カメラ一覧やマイク名は、ブラウザーのアクセス許可後に表示されます。前面・背面の指定は対応カメラでのみ有効です。</p>
-          </details>
-          <h3 class="voice-section-title">参加者 / カメラ / 画面共有</h3>
-          <div id="voice-stage"></div>
-          <div id="voice-audio-container"></div>
-        </section>
+      <div id="chat-main">
+      <div id="chat-header">
+        <span id="channel-title"># 喋る1</span>
+        <button id="online-toggle" type="button" title="オンライン一覧を非表示" aria-label="オンライン一覧を表示/非表示" aria-expanded="true">👥</button>
+        <button id="resetBtn" type="button" title="このチャンネルをリセット">🗑️</button>
       </div>
-      <aside id="online-panel" aria-label="オンラインユーザー">
-        <div id="online-panel-header">
-          <span>オンライン</span>
-          <span id="online-count">0</span>
+      <div id="messages" aria-live="polite"></div>
+      <div id="typing-indicator" aria-live="polite"></div>
+      <div id="input-box">
+        <input id="msg" placeholder="メッセージを入力" autocomplete="off">
+        <button id="send-button" type="button">送信</button>
+      </div>
+      <section id="voice-view" aria-label="ボイスチャット">
+        <div class="voice-heading">
+          <div>
+            <h2>🔊 ボイスチャット</h2>
+            <p>音声・映像は参加者同士のP2P通信で接続します。</p>
+          </div>
         </div>
-        <div id="online-members"><div class="online-empty">オンラインの人はいません</div></div>
-      </aside>
+        <div id="voice-status">VCに参加していません。</div>
+        <div class="voice-controls">
+          <button id="join-voice" class="primary" type="button">VCに参加</button>
+          <button id="leave-voice" class="danger" type="button" disabled>退出</button>
+          <button id="toggle-mic" type="button" disabled>🎙️ マイク ON</button>
+          <button id="toggle-speaker" type="button">🔊 スピーカー ON</button>
+          <button id="toggle-camera" type="button" disabled>📷 カメラ OFF</button>
+          <button id="toggle-screen" type="button" disabled>🖥️ 画面共有</button>
+        </div>
+        <details id="voice-device-settings">
+          <summary>🎛️ マイク・カメラ・画面共有の設定</summary>
+          <div class="voice-device-grid">
+            <label>使用するマイク
+              <select id="voice-mic-device"><option value="">システム既定</option></select>
+            </label>
+            <label>使用するカメラ
+              <select id="voice-camera-device"><option value="">自動選択</option></select>
+            </label>
+            <label>カメラの向き
+              <select id="voice-camera-facing">
+                <option value="user">前面カメラ</option>
+                <option value="environment">背面カメラ</option>
+              </select>
+            </label>
+            <button id="refresh-voice-devices" type="button">デバイス一覧を更新</button>
+          </div>
+          <p class="voice-device-note">カメラ一覧やマイク名は、ブラウザーのアクセス許可後に表示されます。前面・背面の指定は対応カメラでのみ有効です。</p>
+        </details>
+        <h3 class="voice-section-title">参加者 / カメラ / 画面共有</h3>
+        <div id="voice-stage"></div>
+        <div id="voice-audio-container"></div>
+      </section>
       <div id="voice-zoom-modal" role="dialog" aria-modal="true" aria-label="映像拡大" hidden>
         <div id="voice-zoom-panel">
           <button id="voice-zoom-close" type="button" aria-label="閉じる">✕</button>
@@ -1154,6 +1097,11 @@ button:active { transform: scale(.96); }
           <div id="voice-zoom-name"></div>
         </div>
       </div>
+      </div>
+      <aside id="online-panel" aria-label="オンラインユーザー">
+        <div id="online-panel-header"><span>オンライン</span><span id="online-count">0</span></div>
+        <div id="online-members"><div class="online-empty">オンラインの人はいません</div></div>
+      </aside>
     </main>
   </div>
 </div>
@@ -1173,8 +1121,6 @@ const RESET_PASSWORD = "0727";
 const CHANNEL_NAMES = ["# 喋る1", "# 速報", "# 喋る2", "# 喋る3"];
 const DEFAULT_AVATAR = "icon/favicon3.ico";
 const ADMIN_NAMES = new Set(["SharkTomato", "NekoSharky"]);
-const ONLINE_PRESENCE_PATH = "presence/main/members";
-const TYPING_PATH = "typing";
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
@@ -1199,17 +1145,21 @@ let typingChannelRef = null;
 let ownTypingRef = null;
 let ownTypingChannel = -1;
 let typingSetupPromise = Promise.resolve();
+let ownTypingReadyPromise = Promise.resolve();
 let typingWriteQueue = Promise.resolve();
 let typingCleanupTimer = null;
 let typingUsers = {};
-const chatSounds = {
-  message: new Audio("media/chat/tuuti.mp3"),
-  voiceJoin: new Audio("media/chat/hairu.mp3"),
-  voiceLeave: new Audio("media/chat/deru.mp3")
+const MESSAGE_LIMIT = 20;
+const CHAT_SOUND_FILES = {
+  message: "media/chat/tuuti.mp3",
+  voiceJoin: "media/chat/hairu.mp3",
+  voiceLeave: "media/chat/deru.mp3"
 };
-Object.values(chatSounds).forEach(sound => {
-  sound.preload = "auto";
-});
+const chatSounds = Object.fromEntries(Object.entries(CHAT_SOUND_FILES).map(([key, path]) => {
+  const audio = new Audio(path);
+  audio.preload = "auto";
+  return [key, audio];
+}));
 const userSettings = {
   myTextColor: localStorage.getItem("myTextColor") || "#ffffff",
   glowEnabled: localStorage.getItem("glowEnabled") === "true",
@@ -1283,7 +1233,6 @@ function loadSettingsControls() {
   document.getElementById("background-mode").value = localStorage.getItem("backgroundMode") || "overlay";
   document.getElementById("typing-format-setting").value = localStorage.getItem("typingFormat") || "{name} さんが入力中";
   applySettings();
-  applyOnlinePanelVisibility();
 }
 
 function setUsername() {
@@ -1373,7 +1322,7 @@ async function loginWithPass() {
   button.disabled = true;
   setLoginStatus("ログイン中...");
   primeChatSounds();
-  requestChatNotificationPermission();
+  requestNotificationPermission();
   try {
     await auth.signInAnonymously();
     document.getElementById("login").style.display = "none";
@@ -1387,7 +1336,7 @@ async function loginWithPass() {
     listenVoiceMembers();
     listenOnlineMembers();
     startOnlinePresence();
-    listenNotificationChannels();
+    listenNotifications();
     listenTyping();
     applyOnlinePanelVisibility();
   } catch (error) {
@@ -1447,34 +1396,97 @@ function listenMessages() {
   document.getElementById("messages").replaceChildren();
   firstMessageSnapshot = true;
   currentRef.on("value", snapshot => {
-    const data = snapshot.val() || {};
-    const entries = Object.entries(data)
-      .filter(([, message]) => message && typeof message === "object")
-      .map(([key, message]) => ({ key, message }))
-      .sort(compareMessageEntries);
-    if (entries.length > 20) trimChannelMessages(currentChannel);
+    const entries = getMessageEntries(snapshot.val() || {}).sort(compareMessageEntries);
+    if (entries.length > MESSAGE_LIMIT) trimChannelMessages(currentChannel);
     const wasAtBottom = isMessagesAtBottom();
     const incomingKeys = new Set(entries.map(entry => entry.key));
-    const previousKeys = new Set(currentMessages.map(entry => entry.key));
     for (const [key, node] of messageNodes.entries()) {
       if (!incomingKeys.has(key)) {
         node.remove();
         messageNodes.delete(key);
       }
     }
-    if (firstMessageSnapshot) {
-      entries.forEach(entry => updateMessageNode(entry));
-      firstMessageSnapshot = false;
-    } else {
-      entries.filter(entry => previousKeys.has(entry.key)).forEach(entry => updateMessageNode(entry));
-      entries.filter(entry => !previousKeys.has(entry.key)).forEach(entry => updateMessageNode(entry, true));
-    }
+    entries.forEach(entry => updateMessageNode(entry));
     currentMessages = entries;
+    firstMessageSnapshot = false;
     if (wasAtBottom || currentMessages.length <= 1) scrollMessagesToBottom();
   }, error => {
     console.error("メッセージ取得エラー", error);
     alert("メッセージを読み込めませんでした。Firebaseのデータベース権限を確認してください。");
   });
+}
+
+function isChatMessageRecord(message) {
+  return !!message && typeof message === "object" && !Array.isArray(message) && (Object.prototype.hasOwnProperty.call(message, "name") || Object.prototype.hasOwnProperty.call(message, "text") || Object.prototype.hasOwnProperty.call(message, "timestamp") || Object.prototype.hasOwnProperty.call(message, "mediaUrl"));
+}
+
+function getMessageEntries(data) {
+  return Object.entries(data || {})
+    .filter(([key, message]) => key !== "_lastOrder" && isChatMessageRecord(message))
+    .map(([key, message]) => ({ key, message }));
+}
+
+function getMessageOrder(message) {
+  const order = Number(message && message.order);
+  return Number.isFinite(order) && order > 0 ? order : 0;
+}
+
+function compareMessageEntries(a, b) {
+  const aOrder = getMessageOrder(a.message);
+  const bOrder = getMessageOrder(b.message);
+  if (aOrder && bOrder && aOrder !== bOrder) return aOrder - bOrder;
+  if (aOrder && !bOrder) return 1;
+  if (!aOrder && bOrder) return -1;
+  const aTime = Number(a.message.timestamp) || 0;
+  const bTime = Number(b.message.timestamp) || 0;
+  if (aTime !== bTime) return aTime - bTime;
+  return String(a.key).localeCompare(String(b.key));
+}
+
+async function writeOrderedMessage(channel, message) {
+  const ref = db.ref("channel" + channel);
+  const messageKey = ref.push().key;
+  if (!messageKey) throw new Error("メッセージIDを作成できませんでした。");
+  const result = await ref.transaction(current => {
+    const next = current && typeof current === "object" && !Array.isArray(current) ? { ...current } : {};
+    let rows = getMessageEntries(next);
+    let lastOrder = Math.max(0, Number(next._lastOrder) || 0);
+    rows.forEach(entry => { lastOrder = Math.max(lastOrder, getMessageOrder(entry.message)); });
+    const missingOrder = rows.filter(entry => !getMessageOrder(entry.message));
+    if (missingOrder.length) {
+      if (!Number(next._lastOrder) && rows.every(entry => !getMessageOrder(entry.message))) {
+        rows.sort((a, b) => {
+          const timeDifference = (Number(a.message.timestamp) || 0) - (Number(b.message.timestamp) || 0);
+          return timeDifference || String(a.key).localeCompare(String(b.key));
+        });
+        lastOrder = 0;
+      } else {
+        missingOrder.sort((a, b) => {
+          const timeDifference = (Number(a.message.timestamp) || 0) - (Number(b.message.timestamp) || 0);
+          return timeDifference || String(a.key).localeCompare(String(b.key));
+        });
+      }
+      const migrationRows = rows.every(entry => !getMessageOrder(entry.message)) ? rows : missingOrder;
+      migrationRows.forEach(entry => {
+        lastOrder += 1;
+        next[entry.key] = { ...entry.message, order: lastOrder };
+      });
+    }
+    const assignedOrder = lastOrder + 1;
+    next[messageKey] = { ...message, order: assignedOrder };
+    next._lastOrder = assignedOrder;
+    const allRows = getMessageEntries(next).sort(compareMessageEntries);
+    if (allRows.length > MESSAGE_LIMIT) {
+      allRows.slice(0, allRows.length - MESSAGE_LIMIT).forEach(entry => { delete next[entry.key]; });
+    }
+    return next;
+  }, undefined, false);
+  if (!result.committed) throw new Error("メッセージの送信順を確定できませんでした。");
+  return {
+    key: messageKey,
+    snapshot: result.snapshot,
+    message: result.snapshot.child(messageKey).val()
+  };
 }
 
 function isMessagesAtBottom() {
@@ -1489,53 +1501,23 @@ function scrollMessagesToBottom() {
   });
 }
 
-function getMessageSortTime(message) {
-  const timestamp = Number(message && message.timestamp) || 0;
-  const serverNow = Date.now() + serverTimeOffset;
-  if (timestamp > serverNow + 300000) return serverNow - 1;
-  return timestamp;
-}
-
-function compareMessageEntries(a, b) {
-  const aTime = getMessageSortTime(a.message);
-  const bTime = getMessageSortTime(b.message);
-  if (aTime !== bTime) return aTime - bTime;
-  return String(a.key).localeCompare(String(b.key));
-}
-
-function listenServerTimeOffset() {
-  if (serverTimeOffsetRef) serverTimeOffsetRef.off();
-  serverTimeOffsetRef = db.ref(".info/serverTimeOffset");
-  serverTimeOffsetRef.on("value", snapshot => {
-    serverTimeOffset = Number(snapshot.val()) || 0;
-  }, error => console.warn("サーバー時刻を取得できませんでした", error));
-}
-
-function isWindowAway() {
-  return document.hidden || !document.hasFocus();
-}
-
 function primeChatSounds() {
   Object.values(chatSounds).forEach(sound => {
-    const previousMuted = sound.muted;
-    const previousVolume = sound.volume;
+    const wasMuted = sound.muted;
     sound.muted = true;
     const result = sound.play();
     if (result && typeof result.then === "function") {
       result.then(() => {
         sound.pause();
         sound.currentTime = 0;
-        sound.muted = previousMuted;
-        sound.volume = previousVolume;
+        sound.muted = wasMuted;
       }).catch(() => {
-        sound.muted = previousMuted;
-        sound.volume = previousVolume;
+        sound.muted = wasMuted;
       });
     } else {
       sound.pause();
       sound.currentTime = 0;
-      sound.muted = previousMuted;
-      sound.volume = previousVolume;
+      sound.muted = wasMuted;
     }
   });
 }
@@ -1548,31 +1530,29 @@ function playChatSound(type) {
     sound.currentTime = 0;
     sound.muted = false;
     sound.volume = 1;
-    const result = sound.play();
-    if (result && typeof result.catch === "function") {
-      result.catch(error => console.warn("通知音を再生できませんでした", error));
+    const playback = sound.play();
+    if (playback && typeof playback.catch === "function") {
+      playback.catch(error => console.warn("通知音を再生できませんでした", error));
     }
   } catch (error) {
     console.warn("通知音を再生できませんでした", error);
   }
 }
 
-function requestChatNotificationPermission() {
+function requestNotificationPermission() {
   if (!("Notification" in window) || Notification.permission !== "default") return;
   try {
-    const result = Notification.requestPermission();
-    if (result && typeof result.catch === "function") {
-      result.catch(error => console.warn("通知の許可を取得できませんでした", error));
-    }
+    const permission = Notification.requestPermission();
+    if (permission && typeof permission.catch === "function") permission.catch(error => console.warn("通知許可を取得できませんでした", error));
   } catch (error) {
-    console.warn("通知の許可を取得できませんでした", error);
+    console.warn("通知許可を取得できませんでした", error);
   }
 }
 
 function showMessageNotification(message, channel) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   try {
-    const notification = new Notification(`${String(message.name || "新しいメッセージ")} · ${CHANNEL_NAMES[channel] || "SharkChat"}`, {
+    const notification = new Notification(`${String(message.name || "新しいメッセージ")} · ${CHANNEL_NAMES[channel]}`, {
       body: String(message.text || "メディアが送信されました").slice(0, 180),
       icon: safeImageSource(message.avatar),
       tag: `sharkchat-channel-${channel}`
@@ -1587,42 +1567,33 @@ function showMessageNotification(message, channel) {
   }
 }
 
-function listenNotificationChannels() {
-  stopNotificationChannelListeners();
+function listenNotifications() {
+  stopNotificationListeners();
   CHANNEL_NAMES.forEach((channelName, channel) => {
     const ref = db.ref("channel" + channel);
-    let initialized = false;
-    let knownKeys = new Set();
-    ref.on("value", snapshot => {
-      const data = snapshot.val() || {};
-      const entries = Object.entries(data).filter(([, message]) => message && typeof message === "object");
-      const nextKeys = new Set(entries.map(([key]) => key));
-      if (!initialized) {
-        knownKeys = nextKeys;
-        initialized = true;
-        return;
-      }
-      const added = entries.filter(([key]) => !knownKeys.has(key));
-      knownKeys = nextKeys;
-      if (!isWindowAway()) return;
-      added.forEach(([, message]) => {
+    ref.once("value").then(snapshot => {
+      const knownKeys = new Set(getMessageEntries(snapshot.val() || {}).map(entry => entry.key));
+      const handler = ref.on("child_added", childSnapshot => {
+        const key = childSnapshot.key;
+        const message = childSnapshot.val();
+        if (!key || key === "_lastOrder" || !isChatMessageRecord(message) || knownKeys.has(key)) return;
+        knownKeys.add(key);
         if (message.name === username) return;
+        if (!document.hidden && document.hasFocus()) return;
         playChatSound("message");
         showMessageNotification(message, channel);
-      });
-    }, error => {
-      console.warn(`${channelName} の通知監視に失敗しました`, error);
-    });
-    notificationChannelRefs.push(ref);
+      }, error => console.warn(`${channelName} の通知監視エラー`, error));
+      notificationChannelRefs.push({ ref, handler });
+    }).catch(error => console.warn(`${channelName} の通知初期化エラー`, error));
   });
 }
 
-function stopNotificationChannelListeners() {
-  notificationChannelRefs.forEach(ref => ref.off());
+function stopNotificationListeners() {
+  notificationChannelRefs.forEach(item => item.ref.off("child_added", item.handler));
   notificationChannelRefs = [];
 }
 
-function updateMessageNode(entry, appendToEnd = false) {
+function updateMessageNode(entry) {
   const container = document.getElementById("messages");
   const signature = JSON.stringify(entry.message);
   let node = messageNodes.get(entry.key);
@@ -1631,27 +1602,226 @@ function updateMessageNode(entry, appendToEnd = false) {
   replacement.dataset.signature = signature;
   if (node) {
     node.replaceWith(replacement);
-  } else if (appendToEnd) {
-    container.appendChild(replacement);
   } else {
-    const timestamp = getMessageSortTime(entry.message);
+    const order = getMessageOrder(entry.message);
+    const timestamp = Number(entry.message.timestamp) || 0;
     const next = Array.from(container.children).find(child => {
-      const childTimestamp = Number(child.dataset.sortTimestamp) || 0;
-      if (childTimestamp !== timestamp) return childTimestamp > timestamp;
-      return String(child.dataset.key || "").localeCompare(String(entry.key)) > 0;
+      const childOrder = Number(child.dataset.order) || 0;
+      if (order && childOrder) return childOrder > order;
+      if (order && !childOrder) return false;
+      if (!order && childOrder) return true;
+      return (Number(child.dataset.timestamp) || 0) > timestamp;
     });
     container.insertBefore(replacement, next || null);
   }
   messageNodes.set(entry.key, replacement);
 }
 
+function listenServerTimeOffset() {
+  if (serverTimeOffsetRef) serverTimeOffsetRef.off();
+  serverTimeOffsetRef = db.ref(".info/serverTimeOffset");
+  serverTimeOffsetRef.on("value", snapshot => { serverTimeOffset = Number(snapshot.val()) || 0; });
+}
+
+function listenOnlineMembers() {
+  if (onlineMembersRef) onlineMembersRef.off();
+  onlineMembersRef = db.ref("presence/main/members");
+  onlineMembersRef.on("value", snapshot => {
+    onlineMembers = new Map(Object.entries(snapshot.val() || {}).filter(([, member]) => member && typeof member === "object" && member.uid));
+    renderOnlineMembers();
+  }, error => {
+    console.error("オンライン一覧を取得できませんでした", error);
+    const container = document.getElementById("online-members");
+    if (container) container.textContent = "オンライン情報を取得できません";
+  });
+}
+
+function startOnlinePresence() {
+  const uid = getVoiceUid();
+  if (!uid) return;
+  if (onlineConnectionRef) onlineConnectionRef.off();
+  onlineConnectionRef = db.ref(".info/connected");
+  onlineConnectionRef.on("value", snapshot => {
+    if (snapshot.val() !== true) {
+      onlinePresenceRef = null;
+      return;
+    }
+    if (onlinePresenceRef) return;
+    const presenceRef = db.ref("presence/main/members").push();
+    onlinePresenceRef = presenceRef;
+    presenceRef.onDisconnect().remove().then(() => presenceRef.set({
+      uid,
+      name: username || "名無し",
+      avatar: avatarURL || "",
+      connectedAt: firebase.database.ServerValue.TIMESTAMP,
+      updatedAt: firebase.database.ServerValue.TIMESTAMP
+    })).catch(error => {
+      console.error("オンライン状態を登録できませんでした", error);
+      if (onlinePresenceRef === presenceRef) onlinePresenceRef = null;
+    });
+  });
+}
+
+function updateOnlinePresence(values) {
+  if (!onlinePresenceRef) return;
+  onlinePresenceRef.update({ ...values, updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(error => console.warn("オンラインプロフィールの更新に失敗しました", error));
+}
+
+function renderOnlineMembers() {
+  const container = document.getElementById("online-members");
+  const count = document.getElementById("online-count");
+  if (!container) return;
+  const unique = new Map();
+  for (const [, member] of onlineMembers.entries()) {
+    const uid = String(member.uid || "");
+    if (!uid) continue;
+    const existing = unique.get(uid);
+    const updated = Number(member.updatedAt || member.connectedAt) || 0;
+    const oldUpdated = existing ? Number(existing.updatedAt || existing.connectedAt) || 0 : -1;
+    if (!existing || updated >= oldUpdated) unique.set(uid, member);
+  }
+  const rows = Array.from(unique.entries()).sort((a, b) => String(a[1].name || "名無し").localeCompare(String(b[1].name || "名無し"), "ja"));
+  if (count) count.textContent = String(rows.length);
+  container.replaceChildren();
+  if (!rows.length) {
+    const empty = document.createElement("div");
+    empty.className = "online-empty";
+    empty.textContent = "オンラインの人はいません";
+    container.appendChild(empty);
+    return;
+  }
+  rows.forEach(([uid, member]) => {
+    const row = document.createElement("div");
+    row.className = "online-member";
+    const avatarWrap = document.createElement("div");
+    avatarWrap.className = "online-avatar-wrap";
+    const avatar = document.createElement("img");
+    avatar.className = "online-avatar";
+    avatar.src = safeImageSource(member.avatar || "");
+    avatar.alt = "";
+    const dot = document.createElement("span");
+    dot.className = "online-dot";
+    avatarWrap.append(avatar, dot);
+    const name = document.createElement("span");
+    name.className = "online-name";
+    name.textContent = String(member.name || "名無し") + (uid === getVoiceUid() ? " (自分)" : "");
+    name.title = String(member.name || "名無し");
+    row.append(avatarWrap, name);
+    container.appendChild(row);
+  });
+}
+
+function applyOnlinePanelVisibility() {
+  const panel = document.getElementById("online-panel");
+  const toggle = document.getElementById("online-toggle");
+  if (!panel || !toggle) return;
+  const preference = localStorage.getItem("onlinePanelVisible") !== "false";
+  const visible = currentView === "chat" && preference;
+  panel.hidden = !visible;
+  toggle.style.display = currentView === "chat" ? "inline-block" : "none";
+  toggle.title = preference ? "オンライン一覧を非表示" : "オンライン一覧を表示";
+  toggle.setAttribute("aria-expanded", String(visible));
+}
+
+function toggleOnlinePanel() {
+  const visible = localStorage.getItem("onlinePanelVisible") !== "false";
+  safeLocalSet("onlinePanelVisible", String(!visible));
+  applyOnlinePanelVisibility();
+}
+
+function listenTyping() {
+  if (typingChannelRef) typingChannelRef.off();
+  typingUsers = {};
+  renderTypingIndicator();
+  typingChannelRef = db.ref(`typing/channel${currentChannel}`);
+  typingChannelRef.on("value", snapshot => {
+    typingUsers = snapshot.val() || {};
+    renderTypingIndicator();
+  }, error => console.warn("入力中状態を取得できませんでした", error));
+}
+
+function renderTypingIndicator() {
+  const indicator = document.getElementById("typing-indicator");
+  if (!indicator) return;
+  const serverNow = Date.now() + serverTimeOffset;
+  const ownUid = getVoiceUid();
+  const names = Object.values(typingUsers || {}).filter(member => {
+    if (!member || !member.uid || member.uid === ownUid || !member.name) return false;
+    const updatedAt = Number(member.updatedAt) || 0;
+    return !updatedAt || serverNow - updatedAt < 10000;
+  }).map(member => String(member.name));
+  const uniqueNames = Array.from(new Set(names));
+  if (!uniqueNames.length || currentView !== "chat") {
+    indicator.textContent = "";
+    indicator.style.display = "none";
+    return;
+  }
+  const format = localStorage.getItem("typingFormat") || "{name} さんが入力中";
+  indicator.textContent = uniqueNames.slice(0, 4).map(name => format.replace(/\{name\}/g, name)).join("、") + (uniqueNames.length > 4 ? ` ほか${uniqueNames.length - 4}人` : "");
+  indicator.style.display = "block";
+}
+
+function startTyping() {
+  const input = document.getElementById("msg");
+  if (!auth.currentUser || currentView !== "chat" || !input || !input.value.trim()) {
+    stopTyping();
+    return;
+  }
+  const uid = getVoiceUid();
+  if (!uid) return;
+  if (!ownTypingRef || ownTypingChannel !== currentChannel) {
+    const oldRef = ownTypingRef;
+    const oldReady = ownTypingReadyPromise;
+    if (oldRef) {
+      typingWriteQueue = typingWriteQueue.then(() => oldReady).then(() => oldRef.remove()).catch(error => console.warn("前のチャンネルの入力中状態を解除できませんでした", error));
+    }
+    ownTypingChannel = currentChannel;
+    ownTypingRef = db.ref(`typing/channel${currentChannel}/${uid}`);
+    const ref = ownTypingRef;
+    ownTypingReadyPromise = ref.onDisconnect().remove();
+    typingSetupPromise = ownTypingReadyPromise;
+    const ready = ownTypingReadyPromise;
+    typingWriteQueue = typingWriteQueue.then(() => ready).then(() => {
+      if (ownTypingRef === ref && input.value.trim()) {
+        return ref.set({ uid, name: username, updatedAt: firebase.database.ServerValue.TIMESTAMP });
+      }
+    }).catch(error => console.warn("入力中状態を登録できませんでした", error));
+  } else {
+    const ref = ownTypingRef;
+    const ready = ownTypingReadyPromise;
+    typingWriteQueue = typingWriteQueue.then(() => ready).then(() => {
+      if (ownTypingRef === ref && input.value.trim()) {
+        return ref.set({ uid, name: username, updatedAt: firebase.database.ServerValue.TIMESTAMP });
+      }
+    }).catch(error => console.warn("入力中状態を更新できませんでした", error));
+  }
+  if (typingCleanupTimer) clearTimeout(typingCleanupTimer);
+  typingCleanupTimer = setTimeout(stopTyping, 2500);
+}
+
+function stopTyping() {
+  if (typingCleanupTimer) {
+    clearTimeout(typingCleanupTimer);
+    typingCleanupTimer = null;
+  }
+  const ref = ownTypingRef;
+  const ready = ownTypingReadyPromise;
+  ownTypingRef = null;
+  ownTypingReadyPromise = Promise.resolve();
+  ownTypingChannel = -1;
+  if (ref) {
+    typingWriteQueue = typingWriteQueue.then(() => ready).then(() => ref.remove()).catch(error => console.warn("入力中状態を解除できませんでした", error));
+  }
+}
+
 function createMessageElement(entry) {
   const message = entry.message;
+  const isPending = entry.pending === true;
   const node = document.createElement("div");
-  node.className = "msg";
+  node.className = isPending ? "msg pending" : "msg";
   node.dataset.key = entry.key;
   node.dataset.timestamp = String(Number(message.timestamp) || 0);
-  node.dataset.sortTimestamp = String(getMessageSortTime(message));
+  node.dataset.order = String(getMessageOrder(message));
 
   const avatar = document.createElement("img");
   avatar.className = "msg-avatar";
@@ -1677,8 +1847,15 @@ function createMessageElement(entry) {
   date.textContent = formatMessageDate(message.timestamp);
   meta.appendChild(date);
 
+  if (isPending) {
+    const status = document.createElement("span");
+    status.className = "msg-delivery-status";
+    status.textContent = "送信中…";
+    meta.appendChild(status);
+  }
+
   const isOwnMessage = message.name === username;
-  if (isOwnMessage || isAdmin()) {
+  if (!isPending && (isOwnMessage || isAdmin())) {
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "msg-action delete";
@@ -1687,7 +1864,7 @@ function createMessageElement(entry) {
     deleteButton.textContent = "[削除]";
     meta.appendChild(deleteButton);
   }
-  if (isOwnMessage) {
+  if (!isPending && isOwnMessage) {
     const editButton = document.createElement("button");
     editButton.type = "button";
     editButton.className = "msg-action";
@@ -1904,11 +2081,76 @@ function getMediaType(value) {
   return null;
 }
 
+function createPendingMessage(message, channel) {
+  if (currentView !== "chat" || currentChannel !== channel) return null;
+  const pendingKey = `pending_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  const optimisticMessage = { ...message, timestamp: Date.now(), order: Number.MAX_SAFE_INTEGER };
+  const node = createMessageElement({ key: pendingKey, message: optimisticMessage, pending: true });
+  node.dataset.pendingKey = pendingKey;
+  document.getElementById("messages").appendChild(node);
+  scrollMessagesToBottom();
+  return node;
+}
+
+function finishPendingMessage(node, channel, result, fallbackMessage) {
+  if (!node) return;
+  if (!node.parentNode) return;
+  const message = result.message || fallbackMessage;
+  const realKey = result.key;
+  if (currentView !== "chat" || currentChannel !== channel) {
+    node.remove();
+    return;
+  }
+  const existing = messageNodes.get(realKey);
+  if (existing && existing !== node) {
+    node.remove();
+    return;
+  }
+  const confirmedNode = createMessageElement({ key: realKey, message });
+  confirmedNode.dataset.signature = JSON.stringify(message);
+  node.replaceWith(confirmedNode);
+  messageNodes.set(realKey, confirmedNode);
+}
+
+function markPendingMessageFailed(node, message, channel) {
+  if (!node || !node.parentNode) return;
+  node.classList.remove("pending");
+  node.classList.add("failed");
+  const status = node.querySelector(".msg-delivery-status");
+  if (status) status.textContent = "送信失敗";
+  const meta = node.querySelector(".msg-meta");
+  if (!meta || meta.querySelector(".retry-pending-message")) return;
+  const retryButton = document.createElement("button");
+  retryButton.type = "button";
+  retryButton.className = "msg-action retry retry-pending-message";
+  retryButton.textContent = "[再送]";
+  retryButton.addEventListener("click", () => {
+    node.classList.remove("failed");
+    node.classList.add("pending");
+    const currentStatus = node.querySelector(".msg-delivery-status");
+    if (currentStatus) currentStatus.textContent = "送信中…";
+    retryButton.remove();
+    sendMessageWithPending(message, channel, node);
+  });
+  meta.appendChild(retryButton);
+}
+
+async function sendMessageWithPending(message, channel, pendingNode) {
+  try {
+    const result = await writeOrderedMessage(channel, message);
+    finishPendingMessage(pendingNode, channel, result, message);
+  } catch (error) {
+    console.error("送信エラー", error);
+    markPendingMessageFailed(pendingNode, message, channel);
+  }
+}
+
 async function sendMsg() {
   const input = document.getElementById("msg");
   const value = input.value.trim();
   if (!value) return;
   if (value.startsWith("/") && command(value)) {
+    stopTyping();
     input.value = "";
     input.focus();
     return;
@@ -1928,14 +2170,8 @@ async function sendMsg() {
   stopTyping();
   input.value = "";
   input.focus();
-  try {
-    await db.ref("channel" + sendChannel).push(message);
-    await trimChannelMessages(sendChannel);
-  } catch (error) {
-    console.error("送信エラー", error);
-    if (!input.value) input.value = value;
-    alert("メッセージを送信できませんでした。Firebaseのデータベース権限を確認してください。");
-  }
+  const pendingNode = createPendingMessage(message, sendChannel);
+  sendMessageWithPending(message, sendChannel, pendingNode);
 }
 
 async function deleteMsg(key) {
@@ -1978,17 +2214,12 @@ async function trimChannelMessages(channel) {
   try {
     await ref.transaction(current => {
       if (!current || typeof current !== "object") return current;
-      const entries = Object.entries(current).filter(([, value]) => value && typeof value === "object");
-      if (entries.length <= 20) return current;
-      entries.sort((a, b) => {
-        const aTime = getMessageSortTime(a[1]);
-        const bTime = getMessageSortTime(b[1]);
-        if (aTime !== bTime) return aTime - bTime;
-        return String(a[0]).localeCompare(String(b[0]));
-      });
-      const keep = entries.slice(-20);
+      const entries = getMessageEntries(current).sort(compareMessageEntries);
+      if (entries.length <= MESSAGE_LIMIT) return current;
       const result = {};
-      keep.forEach(([key, value]) => { result[key] = value; });
+      const lastOrder = Math.max(Number(current._lastOrder) || 0, ...entries.map(entry => getMessageOrder(entry.message)));
+      result._lastOrder = lastOrder;
+      entries.slice(-MESSAGE_LIMIT).forEach(entry => { result[entry.key] = entry.message; });
       return result;
     }, undefined, false);
   } catch (error) {
@@ -2007,10 +2238,7 @@ function pushSystemMessage(channel, text, options = {}) {
     glowColor: "#ffff00"
   };
   if (options.mediaUrl) message.mediaUrl = options.mediaUrl;
-  return db.ref("channel" + channel).push(message).then(async result => {
-    await trimChannelMessages(channel);
-    return result;
-  });
+  return writeOrderedMessage(channel, message);
 }
 
 function pushSequence(channel, values, delay = 120, options = {}) {
@@ -2076,7 +2304,7 @@ function command(cmd) {
   if (cmd === "/nyancat") {
     pushSystemMessage(channel, "\n" +
       "•.,¸,.•*¯`•.,¸¸,.•*¯╭━━━━╮\n" +
-      "•.,¸,.•*¯`•.,¸,.•*¯.|:::::::::: /\\___/\\\n" +
+      "•.,¸,.•*¯`•.,¸,.•¯.|:::::::::: /\\___/\\\n" +
       "•.,¸,.•*¯`•.,¸,.•* <|:::::::::(｡ ●ω●｡)\n" +
       "•.,¸,.•*¯`•.,¸,.•* ╰し------し---   Ｊ");
     return true;
@@ -2142,12 +2370,9 @@ function setupSettings() {
     safeLocalSet("backgroundMode", event.target.value);
     applySettings();
   });
-  document.getElementById("typing-format-setting").addEventListener("input", event => {
-    const value = event.target.value.slice(0, 100);
-    safeLocalSet("typingFormat", value || "{name} さんが入力中");
-    renderTypingIndicator();
-  });
 }
+
+
 
 const VOICE_ROOM_PATH = "voiceRooms/main";
 const VOICE_RTC_CONFIG = {
@@ -2186,190 +2411,6 @@ let zoomedVoiceUid = "";
 
 function getVoiceUid() {
   return auth.currentUser ? auth.currentUser.uid : "";
-}
-
-function listenOnlineMembers() {
-  if (onlineMembersRef) onlineMembersRef.off();
-  onlineMembersRef = db.ref(ONLINE_PRESENCE_PATH);
-  onlineMembersRef.on("value", snapshot => {
-    const data = snapshot.val() || {};
-    onlineMembers = new Map(Object.entries(data).filter(([, member]) => member && typeof member === "object" && member.uid));
-    renderOnlineMembers();
-  }, error => {
-    console.error("オンラインユーザーの取得に失敗しました", error);
-    const container = document.getElementById("online-members");
-    if (container) container.textContent = "オンライン情報を取得できません";
-  });
-}
-
-function startOnlinePresence() {
-  const uid = getVoiceUid();
-  if (!uid) return;
-  if (onlineConnectionRef) onlineConnectionRef.off();
-  onlineConnectionRef = db.ref(".info/connected");
-  onlineConnectionRef.on("value", async snapshot => {
-    if (snapshot.val() !== true) return;
-    const presenceRef = db.ref(ONLINE_PRESENCE_PATH).push();
-    onlinePresenceRef = presenceRef;
-    try {
-      await presenceRef.onDisconnect().remove();
-      await presenceRef.set({
-        uid,
-        name: username || "名無し",
-        avatar: avatarURL || "",
-        connectedAt: firebase.database.ServerValue.TIMESTAMP,
-        updatedAt: firebase.database.ServerValue.TIMESTAMP
-      });
-    } catch (error) {
-      console.warn("オンライン状態を登録できませんでした", error);
-    }
-  });
-}
-
-function updateOnlinePresence(values) {
-  if (!onlinePresenceRef) return;
-  onlinePresenceRef.update({ ...values, updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(error => {
-    console.warn("オンラインプロフィールの更新に失敗しました", error);
-  });
-}
-
-function renderOnlineMembers() {
-  const container = document.getElementById("online-members");
-  const countElement = document.getElementById("online-count");
-  if (!container) return;
-  const uniqueMembers = new Map();
-  for (const [, member] of onlineMembers.entries()) {
-    const uid = String(member.uid || "");
-    if (!uid) continue;
-    const existing = uniqueMembers.get(uid);
-    const updatedAt = Number(member.updatedAt || member.connectedAt) || 0;
-    const existingUpdatedAt = existing ? Number(existing.updatedAt || existing.connectedAt) || 0 : -1;
-    if (!existing || updatedAt >= existingUpdatedAt) uniqueMembers.set(uid, member);
-  }
-  const members = Array.from(uniqueMembers.entries()).sort((a, b) => String(a[1].name || "名無し").localeCompare(String(b[1].name || "名無し"), "ja"));
-  if (countElement) countElement.textContent = String(members.length);
-  container.replaceChildren();
-  if (!members.length) {
-    const empty = document.createElement("div");
-    empty.className = "online-empty";
-    empty.textContent = "オンラインの人はいません";
-    container.appendChild(empty);
-    return;
-  }
-  members.forEach(([uid, member]) => {
-    const row = document.createElement("div");
-    row.className = "online-member";
-    const avatarWrap = document.createElement("div");
-    avatarWrap.className = "online-avatar-wrap";
-    const avatar = document.createElement("img");
-    avatar.className = "online-avatar";
-    avatar.src = safeImageSource(member.avatar || "");
-    avatar.alt = "";
-    const dot = document.createElement("span");
-    dot.className = "online-dot";
-    avatarWrap.append(avatar, dot);
-    const name = document.createElement("span");
-    name.className = "online-name";
-    name.textContent = String(member.name || "名無し") + (uid === getVoiceUid() ? " (自分)" : "");
-    name.title = String(member.name || "名無し");
-    row.append(avatarWrap, name);
-    container.appendChild(row);
-  });
-}
-
-function applyOnlinePanelVisibility() {
-  const panel = document.getElementById("online-panel");
-  const toggle = document.getElementById("online-toggle");
-  if (!panel || !toggle) return;
-  const preference = localStorage.getItem("onlinePanelVisible") !== "false";
-  const visible = preference && currentView === "chat";
-  panel.hidden = !visible;
-  toggle.style.display = currentView === "chat" ? "inline-block" : "none";
-  toggle.title = preference ? "オンライン一覧を非表示" : "オンライン一覧を表示";
-  toggle.setAttribute("aria-label", preference ? "オンライン一覧を非表示" : "オンライン一覧を表示");
-  toggle.setAttribute("aria-expanded", String(visible));
-}
-
-function toggleOnlinePanel() {
-  const currentlyVisible = localStorage.getItem("onlinePanelVisible") !== "false";
-  safeLocalSet("onlinePanelVisible", String(!currentlyVisible));
-  applyOnlinePanelVisibility();
-}
-
-function listenTyping() {
-  if (typingChannelRef) typingChannelRef.off();
-  typingUsers = {};
-  renderTypingIndicator();
-  typingChannelRef = db.ref(`${TYPING_PATH}/channel${currentChannel}`);
-  typingChannelRef.on("value", snapshot => {
-    typingUsers = snapshot.val() || {};
-    renderTypingIndicator();
-  }, error => {
-    console.warn("入力中ユーザーの取得に失敗しました", error);
-  });
-}
-
-function renderTypingIndicator() {
-  const indicator = document.getElementById("typing-indicator");
-  if (!indicator) return;
-  const now = Date.now() + serverTimeOffset;
-  const ownUid = getVoiceUid();
-  const activeNames = Object.values(typingUsers || {})
-    .filter(member => member && member.uid !== ownUid && member.name && (!member.updatedAt || now - Number(member.updatedAt) < 12000))
-    .map(member => String(member.name));
-  const uniqueNames = Array.from(new Set(activeNames));
-  if (!uniqueNames.length || currentView !== "chat") {
-    indicator.textContent = "";
-    indicator.style.display = "none";
-    return;
-  }
-  const template = localStorage.getItem("typingFormat") || "{name} さんが入力中";
-  indicator.textContent = uniqueNames.slice(0, 4).map(name => template.replace(/\{name\}/g, name)).join("、") + (uniqueNames.length > 4 ? ` ほか${uniqueNames.length - 4}人` : "");
-  indicator.style.display = "block";
-}
-
-function startTyping() {
-  if (!auth.currentUser || currentView !== "chat") return;
-  const input = document.getElementById("msg");
-  if (!input || !input.value.trim()) {
-    stopTyping();
-    return;
-  }
-  const uid = getVoiceUid();
-  if (!uid) return;
-  if (!ownTypingRef || ownTypingChannel !== currentChannel) {
-    if (ownTypingRef) ownTypingRef.remove().catch(() => {});
-    ownTypingRef = db.ref(`${TYPING_PATH}/channel${currentChannel}/${uid}`);
-    ownTypingChannel = currentChannel;
-    typingSetupPromise = ownTypingRef.onDisconnect().remove();
-  }
-  const targetRef = ownTypingRef;
-  typingWriteQueue = typingWriteQueue.then(() => typingSetupPromise).then(() => {
-    if (ownTypingRef === targetRef) {
-      return targetRef.set({
-        uid,
-        name: username,
-        updatedAt: firebase.database.ServerValue.TIMESTAMP
-      });
-    }
-  }).catch(error => console.warn("入力中状態を送信できませんでした", error));
-  if (typingCleanupTimer) clearTimeout(typingCleanupTimer);
-  typingCleanupTimer = setTimeout(stopTyping, 2200);
-}
-
-function stopTyping() {
-  if (typingCleanupTimer) {
-    clearTimeout(typingCleanupTimer);
-    typingCleanupTimer = null;
-  }
-  const ref = ownTypingRef;
-  ownTypingRef = null;
-  ownTypingChannel = -1;
-  if (ref) {
-    typingWriteQueue = typingWriteQueue.then(() => ref.remove()).catch(error => {
-      console.warn("入力中状態を解除できませんでした", error);
-    });
-  }
 }
 
 function makeVoiceSessionId() {
@@ -2613,8 +2654,8 @@ async function leaveVoice() {
   participantCards.clear();
   document.getElementById("voice-stage").replaceChildren();
   updateVoiceControls();
-  playChatSound("voiceLeave");
   setVoiceStatus("VCから退出しました。");
+  playChatSound("voiceLeave");
   renderVoiceMembers();
 }
 
@@ -3411,6 +3452,7 @@ async function clearBackgroundImage() {
   applySettings();
 }
 
+
 function setupEvents() {
   document.getElementById("enter-button").addEventListener("click", loginWithPass);
   document.getElementById("password").addEventListener("keydown", event => {
@@ -3428,6 +3470,12 @@ function setupEvents() {
   document.getElementById("background-clear").addEventListener("click", clearBackgroundImage);
   document.getElementById("settings-button").addEventListener("click", toggleSettings);
   document.getElementById("online-toggle").addEventListener("click", toggleOnlinePanel);
+  document.getElementById("msg").addEventListener("input", startTyping);
+  document.getElementById("msg").addEventListener("blur", stopTyping);
+  document.getElementById("typing-format-setting").addEventListener("input", event => {
+    safeLocalSet("typingFormat", event.target.value || "{name} さんが入力中");
+    renderTypingIndicator();
+  });
   document.getElementById("join-voice").addEventListener("click", joinVoice);
   document.getElementById("leave-voice").addEventListener("click", leaveVoice);
   document.getElementById("toggle-mic").addEventListener("click", toggleMicrophone);
@@ -3459,8 +3507,6 @@ function setupEvents() {
     element.addEventListener("click", () => switchChannel(Number(element.dataset.index)));
   });
   document.getElementById("send-button").addEventListener("click", sendMsg);
-  document.getElementById("msg").addEventListener("input", startTyping);
-  document.getElementById("msg").addEventListener("blur", stopTyping);
   document.getElementById("msg").addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
@@ -3494,7 +3540,7 @@ document.addEventListener("keydown", event => {
 window.addEventListener("beforeunload", () => {
   closeVoiceZoom();
   stopTyping();
-  stopNotificationChannelListeners();
+  stopNotificationListeners();
   if (currentRef) currentRef.off();
   if (typingChannelRef) typingChannelRef.off();
   if (serverTimeOffsetRef) serverTimeOffsetRef.off();
