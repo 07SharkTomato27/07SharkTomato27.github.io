@@ -1,0 +1,4108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ANARCHY VOXEL</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#86b9e8;font-family:Arial,"Meiryo",sans-serif;touch-action:none}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:7px;padding:9px 13px;background:#34485f;color:white;user-select:none;-webkit-user-select:none}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.5;cursor:default}
+input,select{color:white}
+#game{position:fixed;inset:0}
+#game canvas{display:block;width:100%;height:100%;outline:none}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#08111dd9;backdrop-filter:blur(8px);color:white}
+.hidden{display:none!important}
+.panel{width:min(700px,96vw);max-height:92vh;overflow:auto;background:#152335;border:1px solid #52647a;border-radius:14px;padding:22px;box-shadow:0 20px 80px #0009}
+.panel.small{width:min(440px,94vw)}
+.logo{text-align:center;font-size:30px;font-weight:900;letter-spacing:2px;margin:5px 0}
+.subtitle{text-align:center;font-size:12px;color:#a8bfd5;margin-bottom:22px}
+.label{display:block;margin:13px 0 6px;color:#c1d1df;font-size:13px}
+.input{width:100%;padding:11px 12px;border:1px solid #52647a;border-radius:7px;background:#0c1725;color:white;outline:none}
+.input:focus{border-color:#59d5bd}
+input[type=file]{width:100%;font-size:12px;color:#cbd6e1}
+input[type=range]{width:100%;accent-color:#48c8a9}
+.primary{background:#48c8a9;color:#09261f;font-weight:bold}
+.wide{width:100%;margin-top:15px}
+.muted{color:#9db0c4;font-size:12px}
+.error{color:#ffaaa5}
+#joinStatus{text-align:center;margin-top:12px;min-height:18px;font-size:12px;color:#a9c1d7}
+#controlsHelp{position:absolute;right:18px;bottom:18px;background:#101b2ddd;border:1px solid #ffffff33;padding:12px 15px;border-radius:9px;font-size:12px;line-height:1.8;color:#e7f1fa;pointer-events:none}
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:1px 2px 3px #000}
+#topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.hudbox{background:#101b2dcc;border:1px solid #ffffff33;border-radius:7px;padding:8px 11px}
+#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;font-weight:300;pointer-events:none}
+#toast{position:absolute;top:65px;left:50%;transform:translateX(-50%);background:#102034ed;border:1px solid #ffffff44;border-radius:8px;padding:10px 15px;font-size:13px;opacity:0;transition:opacity .15s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;z-index:12}
+#chatPanel{position:absolute;left:12px;top:58px;width:min(360px,calc(100vw - 24px));pointer-events:auto;text-shadow:none;z-index:7}
+#chatLog{height:115px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:7px 8px;background:linear-gradient(transparent,#07111bbd);font-size:12px;mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 100%);touch-action:pan-y}
+.chatline{overflow-wrap:anywhere;line-height:1.4;color:white}
+.chatname{color:#83e2ca;font-weight:bold;margin-right:7px}
+.chatline.system .chatname{color:#ffdb83}
+#chatForm{display:none;gap:5px;margin-top:5px}
+#chatForm.open{display:flex}
+#chatInput{flex:1;min-width:0;border:1px solid #ffffff55;border-radius:6px;background:#101d2c;color:white;padding:10px;outline:none;touch-action:auto}
+#chatSend{background:#48c8a9;color:#09261f;font-weight:bold}
+#pausePanel{width:min(760px,96vw)}
+.pauseHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.pauseHead strong{font-size:21px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #40536b;padding-bottom:10px;margin-bottom:15px}
+.tabButton{background:#263b53}
+.tabButton.active{background:#48c8a9;color:#09261f;font-weight:bold}
+.tabContent{min-height:250px}
+.sectionTitle{font-size:16px;font-weight:bold;margin-bottom:12px}
+.settingRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.settingRow>*{flex:1}
+#skinPreview{width:66px;height:66px;image-rendering:pixelated;background:#26374a;border:1px solid #60748a;border-radius:7px}
+#hotbar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:5px;background:#101820cc;border:1px solid #ffffff77;border-radius:9px;pointer-events:auto;z-index:8;max-width:calc(100vw - 8px)}
+.hotbarSlot{position:relative;width:43px;height:47px;padding:3px;background:#394653;border:2px solid #75818d;border-radius:4px;display:flex;align-items:center;justify-content:center;flex:none}
+.hotbarSlot.selected{background:#65778a;border:3px solid white;transform:translateY(-4px)}
+.hotbarSlot canvas{width:32px;height:32px;image-rendering:pixelated;pointer-events:none}
+.hotbarSlot .slotNumber{position:absolute;top:1px;left:3px;font-size:9px;color:#ffffffaa;text-shadow:1px 1px #000}
+#blockListButton{position:absolute;right:15px;bottom:78px;z-index:9;pointer-events:auto;background:#17283bdd;border:1px solid #ffffff66;box-shadow:0 4px 14px #0005}
+#blockPicker{position:fixed;right:14px;bottom:130px;width:min(360px,92vw);max-height:min(58vh,530px);overflow-y:auto;z-index:15;pointer-events:auto;background:#152335f5;border:1px solid #60748a;border-radius:12px;padding:14px;box-shadow:0 12px 40px #0009;text-shadow:none}
+.inventoryHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.inventoryHead strong{font-size:17px}
+.inventoryHead button{padding:7px 10px}
+#inventoryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:7px;margin-top:12px}
+.inventoryChoice{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;background:#263b50;border:1px solid #52677e}
+.inventoryChoice canvas{width:34px;height:34px;flex:none;image-rendering:pixelated}
+.inventoryChoice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#clearHotbarSlot{width:100%;margin-top:10px;background:#794b55}
+#newCustom{width:100%;margin-top:10px;background:#357e70}
+#editor{margin-top:15px;padding:13px;background:#0e1a29;border:1px solid #465d76;border-radius:9px}
+.editorLayout{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+#pixelCanvas{width:256px;height:256px;max-width:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair;border:1px solid #8798a9;background-color:#c7c7c7;background-image:linear-gradient(45deg,#a9a9a9 25%,transparent 25%),linear-gradient(-45deg,#a9a9a9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#a9a9a9 75%),linear-gradient(-45deg,transparent 75%,#a9a9a9 75%);background-size:32px 32px;background-position:0 0,0 16px,16px -16px,-16px 0}
+.editorTools{display:flex;flex-direction:column;gap:8px;min-width:145px;flex:1}
+.toolButton.active{background:#48c8a9;color:#09261f}
+.palette{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.palette button{width:24px;height:24px;padding:0;border:2px solid #ffffff66;border-radius:4px}
+#toolColor{width:100%;height:35px;padding:2px;border:0;background:transparent}
+.editorFooter{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.editorFooter input{flex:1;min-width:130px}
+#poseEditor{position:fixed;right:12px;top:85px;width:min(355px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow-y:auto;background:#111f30f2;border:1px solid #6b8097;border-radius:12px;padding:13px;z-index:16;pointer-events:auto;text-shadow:none}
+.poseHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.poseHead strong{font-size:16px}
+.poseGroup{margin:10px 0;padding:9px;background:#1c3045;border:1px solid #40536b;border-radius:8px}
+.poseGroupTitle{font-size:12px;font-weight:bold;margin-bottom:7px;color:#b8e5dc}
+.poseControl{display:grid;grid-template-columns:65px 1fr 42px;gap:5px;align-items:center;margin:5px 0;font-size:11px}
+.poseControl input{min-width:0}
+.poseControl output{text-align:right;color:#d5e4f3;font-variant-numeric:tabular-nums}
+.poseButtons{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.poseButtons button{flex:1;min-width:100px;font-size:11px;padding:8px}
+.poseSelect{width:100%;padding:8px;border:1px solid #52647a;border-radius:6px;background:#0c1725;color:white;margin-top:5px}
+.poseNote{font-size:11px;color:#a8bfd5;line-height:1.5}
+#mobileControls{display:none;position:absolute;inset:0;z-index:5;pointer-events:none;text-shadow:none}
+#moveStick{position:absolute;left:22px;bottom:30px;width:120px;height:120px;border-radius:50%;background:#101b2d77;border:2px solid #ffffff66;pointer-events:auto;touch-action:none}
+#stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#d9f2ff77;border:2px solid #ffffffaa;pointer-events:none}
+#mobileActions{position:absolute;right:13px;bottom:78px;display:grid;grid-template-columns:repeat(2,57px);gap:7px;pointer-events:auto}
+.mobileButton{width:57px;height:49px;padding:4px;background:#101b2ddd;border:1px solid #ffffff66;border-radius:10px;font-size:11px;touch-action:none}
+.mobileButton:active,.mobileButton.active{background:#48c8a9;color:#09261f}
+#lookArea{display:none;position:absolute;right:0;top:0;width:58%;height:70%;z-index:3;pointer-events:auto;touch-action:none}
+#mobileMenuButton{position:absolute;right:12px;top:58px;pointer-events:auto}
+#mobileViewButton{position:absolute;left:12px;top:58px;pointer-events:auto}
+@media(max-width:760px){
+ #controlsHelp{display:none}
+ #pausePanel{padding:15px}
+ .panel{padding:17px}
+ #pixelCanvas{width:224px;height:224px}
+ #chatLog{height:82px}
+ #chatPanel{width:min(290px,calc(100vw - 24px));top:53px}
+ #hotbar{bottom:7px;gap:2px;padding:3px}
+ .hotbarSlot{width:calc((100vw - 48px)/9);max-width:38px;height:42px;padding:2px}
+ .hotbarSlot canvas{width:29px;height:29px}
+ #blockListButton{bottom:252px;right:12px;padding:8px 10px}
+ #blockPicker{bottom:305px;right:10px;max-height:48vh}
+ #mobileControls{display:block}
+ #lookArea{display:block}
+ #topbar{top:8px;left:8px;right:8px}
+ #topbar .hudbox{padding:7px 9px;font-size:11px}
+ #toast{top:48px;font-size:12px}
+ #mobileActions{bottom:78px}
+ #moveStick{bottom:30px;width:110px;height:110px}
+ #stickKnob{width:48px;height:48px;margin:-24px 0 0 -24px}
+ #poseEditor{top:110px;right:8px;max-height:calc(100vh - 125px);width:min(330px,calc(100vw - 16px))}
+}
+@media(max-height:540px) and (max-width:900px){
+ #moveStick{width:90px;height:90px;bottom:12px}
+ #stickKnob{width:42px;height:42px;margin:-21px 0 0 -21px}
+ #mobileActions{bottom:12px;grid-template-columns:repeat(2,48px);gap:4px}
+ .mobileButton{width:48px;height:38px}
+ #hotbar{bottom:5px}
+ #chatPanel{top:48px}
+ #blockListButton{bottom:190px}
+ #blockPicker{bottom:240px}
+}
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div class="overlay" id="joinScreen">
+  <div class="panel small">
+    <div class="logo">ANARCHY VOXEL</div>
+    <div class="subtitle">A BLOCK WORLD WITHOUT RULES</div>
+    <label class="label" for="joinName">プレイヤー名</label>
+    <input class="input" id="joinName" maxlength="16" value="Guest">
+    <label class="label" for="joinSkin">Minecraftスキン PNG</label>
+    <input type="file" id="joinSkin" accept="image/png">
+    <div class="muted" id="joinSkinInfo">未設定の場合は白いデフォルトスキンを使用します。</div>
+    <button class="primary wide" id="joinButton" disabled>Firebase接続中...</button>
+    <div id="joinStatus">接続しています...</div>
+  </div>
+  <div id="controlsHelp">
+    <strong>操作方法</strong><br>
+    WASD: 移動<br>
+    Space: ジャンプ<br>
+    Shift: スニーク<br>
+    左クリック: 破壊<br>
+    右クリック: 設置<br>
+    V: 視点切替<br>
+    Enter: チャット<br>
+    ESC: メニュー<br>
+    1～9: ホットバー
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseScreen">
+  <div class="panel" id="pausePanel">
+    <div class="pauseHead">
+      <strong>ゲームメニュー</strong>
+      <button id="resumeButton" class="primary">ゲームに戻る</button>
+    </div>
+    <div class="tabs">
+      <button class="tabButton active" data-tab="settings">設定</button>
+      <button class="tabButton" data-tab="skin">スキン</button>
+    </div>
+    <section class="tabContent" id="tab-settings">
+      <div class="sectionTitle">プレイヤー設定</div>
+      <label class="label" for="pauseName">プレイヤー名</label>
+      <div class="settingRow">
+        <input class="input" id="pauseName" maxlength="16">
+        <button id="applyName" class="primary">名前を変更</button>
+      </div>
+      <div class="settingRow">
+        <div>
+          <div class="label">カメラ</div>
+          <div class="muted">一人称・三人称後方・三人称前方</div>
+        </div>
+        <button id="cameraButton">視点を切り替える</button>
+      </div>
+      <div class="settingRow">
+        <div>
+          <div class="label">現在の視点</div>
+          <strong id="cameraLabel">一人称</strong>
+        </div>
+      </div>
+      <button id="openPoseEditor" class="primary wide">ポーズ・アニメーション編集</button>
+      <div class="muted" style="margin-top:15px">ワールドは64×64、建築上限128ブロックです。</div>
+    </section>
+    <section class="tabContent hidden" id="tab-skin">
+      <div class="sectionTitle">Minecraftスキン</div>
+      <div class="settingRow">
+        <canvas id="skinPreview" width="64" height="64"></canvas>
+        <div style="flex:2">
+          <div><strong id="skinTypeLabel">デフォルトスキン</strong></div>
+          <div class="muted" id="skinFormatLabel">PNGを選択するとモデル形式を自動判定します。</div>
+        </div>
+      </div>
+      <label class="label" for="pauseSkin">新しいスキン PNG</label>
+      <input type="file" id="pauseSkin" accept="image/png">
+      <div class="muted" style="margin-top:10px">64×64または64×32のPNGに対応。Alex形式は自動判定します。</div>
+      <button id="resetSkin" style="margin-top:14px">白いデフォルトスキンに戻す</button>
+    </section>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div class="hudbox">ANARCHY VOXEL</div>
+    <div class="hudbox" id="onlineCount">オンライン: 0</div>
+  </div>
+
+  <div id="crosshair">+</div>
+  <div id="toast"></div>
+
+  <div id="chatPanel">
+    <div id="chatLog"></div>
+    <form id="chatForm">
+      <input id="chatInput" maxlength="160" autocomplete="off" placeholder="メッセージを入力してEnter">
+      <button id="chatSend" type="submit">送信</button>
+    </form>
+  </div>
+
+  <div id="hotbar"></div>
+  <button id="blockListButton">ブロック一覧</button>
+
+  <div id="blockPicker" class="hidden">
+    <div class="inventoryHead">
+      <strong>ブロック一覧</strong>
+      <button id="closeBlockPicker">閉じる</button>
+    </div>
+    <div class="muted">選択中のホットバー枠にブロックを設定します。</div>
+    <div id="inventoryGrid"></div>
+    <button id="clearHotbarSlot">この枠を空にする</button>
+    <button id="newCustom">＋ カスタムブロックを作成</button>
+
+    <div id="editor" class="hidden">
+      <div class="sectionTitle">16×16 ブロックエディター</div>
+      <div class="editorLayout">
+        <canvas id="pixelCanvas" width="16" height="16"></canvas>
+        <div class="editorTools">
+          <button class="toolButton active" data-tool="brush">ブラシ</button>
+          <button class="toolButton" data-tool="eraser">消しゴム</button>
+          <button class="toolButton" data-tool="picker">スポイト</button>
+          <label class="label" for="toolColor">描画色</label>
+          <input type="color" id="toolColor" value="#55aa44">
+          <div class="palette" id="colorPalette"></div>
+          <button id="clearPixels">全消去</button>
+          <button id="fillPixels">全体を塗る</button>
+        </div>
+      </div>
+      <div class="editorFooter">
+        <input class="input" id="customName" maxlength="20" placeholder="ブロック名">
+        <button id="saveCustom" class="primary">保存して追加</button>
+        <button id="cancelCustom">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="poseEditor" class="hidden">
+    <div class="poseHead">
+      <strong>ポーズエディター</strong>
+      <button id="closePoseEditor">終了</button>
+    </div>
+    <div class="poseNote">キャラクターの部位をクリックして選択。各項目のスライダーで移動・回転・大きさを変更できます。</div>
+    <label class="label" for="posePartSelect">編集する部位</label>
+    <select id="posePartSelect" class="poseSelect">
+      <option value="head">頭</option>
+      <option value="body">胴体</option>
+      <option value="rightArm">右腕</option>
+      <option value="leftArm">左腕</option>
+      <option value="rightLeg">右脚</option>
+      <option value="leftLeg">左脚</option>
+    </select>
+
+    <div class="poseGroup">
+      <div class="poseGroupTitle">移動</div>
+      <div class="poseControl"><label for="posePX">X</label><input id="posePX" type="range" min="-1" max="1" step=".01"><output id="posePXValue">0</output></div>
+      <div class="poseControl"><label for="posePY">Y</label><input id="posePY" type="range" min="-1" max="1" step=".01"><output id="posePYValue">0</output></div>
+      <div class="poseControl"><label for="posePZ">Z</label><input id="posePZ" type="range" min="-1" max="1" step=".01"><output id="posePZValue">0</output></div>
+    </div>
+
+    <div class="poseGroup">
+      <div class="poseGroupTitle">回転</div>
+      <div class="poseControl"><label for="poseRX">X</label><input id="poseRX" type="range" min="-180" max="180" step="1"><output id="poseRXValue">0</output></div>
+      <div class="poseControl"><label for="poseRY">Y</label><input id="poseRY" type="range" min="-180" max="180" step="1"><output id="poseRYValue">0</output></div>
+      <div class="poseControl"><label for="poseRZ">Z</label><input id="poseRZ" type="range" min="-180" max="180" step="1"><output id="poseRZValue">0</output></div>
+    </div>
+
+    <div class="poseGroup">
+      <div class="poseGroupTitle">拡大・縮小</div>
+      <div class="poseControl"><label for="poseSX">幅 X</label><input id="poseSX" type="range" min=".2" max="2.5" step=".05"><output id="poseSXValue">1</output></div>
+      <div class="poseControl"><label for="poseSY">高さ Y</label><input id="poseSY" type="range" min=".2" max="2.5" step=".05"><output id="poseSYValue">1</output></div>
+      <div class="poseControl"><label for="poseSZ">奥行 Z</label><input id="poseSZ" type="range" min=".2" max="2.5" step=".05"><output id="poseSZValue">1</output></div>
+    </div>
+
+    <div class="poseGroup">
+      <div class="poseGroupTitle">ポーズ保存</div>
+      <input id="poseNameInput" class="input" maxlength="24" placeholder="ポーズ名">
+      <div class="poseButtons">
+        <button id="savePose" class="primary">ポーズ保存</button>
+        <button id="resetPose">リセット</button>
+      </div>
+      <select id="savedPoseSelect" class="poseSelect"></select>
+      <div class="poseButtons">
+        <button id="loadPose">読み込み</button>
+        <button id="deletePose">削除</button>
+      </div>
+    </div>
+
+    <div class="poseGroup">
+      <div class="poseGroupTitle">アニメーション・コマ</div>
+      <label class="label" for="frameDuration">次のコマまでの時間</label>
+      <select id="frameDuration" class="poseSelect">
+        <option value="150">0.15秒</option>
+        <option value="250">0.25秒</option>
+        <option value="500" selected>0.5秒</option>
+        <option value="750">0.75秒</option>
+        <option value="1000">1秒</option>
+        <option value="1500">1.5秒</option>
+        <option value="2000">2秒</option>
+      </select>
+      <div class="poseButtons">
+        <button id="addFrame" class="primary">現在のポーズをコマに追加</button>
+        <button id="clearFrames">コマを全消去</button>
+      </div>
+      <div id="frameInfo" class="muted">コマ: 0</div>
+      <input id="animationName" class="input" maxlength="24" placeholder="アニメーション名">
+      <div class="poseButtons">
+        <button id="saveAnimation" class="primary">アニメーション保存</button>
+        <button id="playAnimation">再生</button>
+        <button id="stopAnimation">停止</button>
+      </div>
+      <select id="savedAnimationSelect" class="poseSelect"></select>
+      <div class="poseButtons">
+        <button id="loadAnimation">読み込み</button>
+        <button id="deleteAnimation">削除</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="lookArea"></div>
+
+  <div id="mobileControls">
+    <div id="moveStick"><div id="stickKnob"></div></div>
+    <button class="mobileButton" id="mobileMenuButton">メニュー</button>
+    <button class="mobileButton" id="mobileViewButton">一人称</button>
+    <div id="mobileActions">
+      <button class="mobileButton" id="mobileJump">ジャンプ</button>
+      <button class="mobileButton" id="mobileSneak">スニーク OFF</button>
+      <button class="mobileButton" id="mobileMode">破壊モード</button>
+      <button class="mobileButton" id="mobileChat">チャット</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  getDatabase,
+  ref,
+  get,
+  set,
+  update,
+  remove,
+  push,
+  onValue,
+  onChildAdded,
+  onChildChanged,
+  onChildRemoved,
+  onDisconnect,
+  query,
+  limitToLast,
+  runTransaction,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyDw0ByBsvpyLeytg7qiMXAT6ETxhsWcrHA",
+  authDomain:"wowwowwowwowwow.firebaseapp.com",
+  databaseURL:"https://wowwowwowwowwow-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"wowwowwowwowwow",
+  storageBucket:"wowwowwowwowwow.firebasestorage.app",
+  messagingSenderId:"858163130128",
+  appId:"1:858163130128:web:cef2045973314b2a51bf95",
+  measurementId:"G-ZG9RM4BL5S"
+};
+
+const WORLD_PATH="worlds/main";
+const WORLD_SIZE=64;
+const MAX_HEIGHT=128;
+const PLAYER_HEIGHT=1.8;
+const PLAYER_RADIUS=.29;
+const CHAT_LIFETIME=45000;
+const CHAT_CLEAN_INTERVAL=15000;
+
+const $=id=>document.getElementById(id);
+
+const PART_NAMES={
+  head:"頭",
+  body:"胴体",
+  rightArm:"右腕",
+  leftArm:"左腕",
+  rightLeg:"右脚",
+  leftLeg:"左脚"
+};
+
+const PART_KEYS=Object.keys(PART_NAMES);
+
+function makeDefaultPose(){
+  const result={};
+  for(const key of PART_KEYS){
+    result[key]={
+      p:[0,0,0],
+      r:[0,0,0],
+      s:[1,1,1]
+    };
+  }
+  return result;
+}
+
+function cloneData(value){
+  return JSON.parse(JSON.stringify(value));
+}
+
+function readStorage(key,fallback){
+  try{
+    const value=localStorage.getItem(key);
+    return value?JSON.parse(value):fallback;
+  }catch(error){
+    return fallback;
+  }
+}
+
+function saveStorage(key,value){
+  try{
+    localStorage.setItem(key,JSON.stringify(value));
+  }catch(error){
+    console.warn("Local storage save failed",error);
+  }
+}
+
+const state={
+  app:null,
+  auth:null,
+  db:null,
+  uid:null,
+  started:false,
+  paused:false,
+  chatOpen:false,
+  inventoryOpen:false,
+  poseMode:false,
+  viewMode:"first",
+  name:"Guest",
+  slim:false,
+  legacySkin:false,
+  skinData:null,
+  skinCanvas:null,
+  selectedBlock:"grass",
+  hotbar:readStorage("voxel-hotbar",["grass","dirt","stone","wood","sand",null,null,null,null]),
+  hotbarIndex:0,
+  movementTime:0,
+  networkTime:0,
+  lastSent:null,
+  lastFrame:0,
+  toastTimer:0,
+  tool:"brush",
+  drawPointer:false,
+  drawColor:"#55aa44",
+  mobileLookPointer:null,
+  mobileStickPointer:null,
+  mobileLookX:0,
+  mobileLookY:0,
+  touchMoveX:0,
+  touchMoveY:0,
+  touchSneak:false,
+  mobileActionMode:"break",
+  mouseDrag:false,
+  mouseX:0,
+  mouseY:0,
+  currentPose:makeDefaultPose(),
+  selectedPosePart:"head",
+  savedPoses:readStorage("voxel-saved-poses",[]),
+  savedAnimations:readStorage("voxel-saved-animations",[]),
+  animationFrames:[],
+  animationPlaying:false,
+  animationIndex:0,
+  animationElapsed:0,
+  currentAnimationName:"",
+  nameLock:null
+};
+
+if(!Array.isArray(state.hotbar)||state.hotbar.length!==9){
+  state.hotbar=["grass","dirt","stone","wood","sand",null,null,null,null];
+}
+
+if(!Array.isArray(state.savedPoses))state.savedPoses=[];
+if(!Array.isArray(state.savedAnimations))state.savedAnimations=[];
+
+state.hotbar=state.hotbar.slice(0,9);
+state.selectedBlock=state.hotbar[0]||null;
+
+const refs={
+  db:null,
+  players:null,
+  blocks:null,
+  chat:null,
+  skins:null,
+  customBlocks:null,
+  player:null,
+  skin:null,
+  nameLock:null
+};
+
+const keys=new Set();
+const blockMeshes=new Map();
+const xListeners=new Map();
+const columnListeners=new Map();
+const remotePlayers=new Map();
+const knownPlayers=new Set();
+const customDefinitions=new Map();
+const customMaterials=new Map();
+
+const player={
+  x:.5,
+  y:0,
+  z:.5,
+  yaw:0,
+  pitch:0,
+  bodyYaw:0,
+  vy:0,
+  onGround:true,
+  moving:0
+};
+
+let scene;
+let camera;
+let renderer;
+let raycaster;
+let floorMesh;
+let spawnPad;
+let blockGeometry;
+let blockMaterials={};
+let localAvatar=null;
+let firstPersonHands=null;
+let firstPersonItem=null;
+let editorCanvas;
+let editorContext;
+let chatCleanupTimer=null;
+
+const blockInfo={
+  grass:{name:"草ブロック",color:"#65a746"},
+  dirt:{name:"土ブロック",color:"#875630"},
+  stone:{name:"石ブロック",color:"#898989"},
+  wood:{name:"木材",color:"#a87743"},
+  sand:{name:"砂ブロック",color:"#d8c17b"}
+};
+
+function toast(message){
+  $("toast").textContent=message;
+  $("toast").style.opacity="1";
+  clearTimeout(state.toastTimer);
+  state.toastTimer=setTimeout(()=>$("toast").style.opacity="0",2200);
+}
+
+function isMobileViewport(){
+  return window.matchMedia("(max-width:760px)").matches||
+    (navigator.maxTouchPoints>0&&window.matchMedia("(pointer:coarse)").matches);
+}
+
+function requestGamePointer(){
+  if(isMobileViewport()||!renderer?.domElement)return;
+  if(state.poseMode)return;
+  try{
+    const result=renderer.domElement.requestPointerLock?.();
+    if(result?.catch)result.catch(()=>{});
+  }catch(error){}
+}
+
+function worldX(cell){return cell-31.5}
+function worldZ(cell){return cell-31.5}
+function cellKey(x,z,y){return `${x}_${z}_${y}`}
+function isInsideWorld(x,z){return x>=0&&x<WORLD_SIZE&&z>=0&&z<WORLD_SIZE}
+function isProtected(x,z){return x>=31&&x<=33&&z>=31&&z<=33}
+
+function angleDifference(target,current){
+  return Math.atan2(Math.sin(target-current),Math.cos(target-current));
+}
+
+function makeTexture(base,accent,seed,mode="normal"){
+  const canvas=document.createElement("canvas");
+  canvas.width=16;
+  canvas.height=16;
+
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle=base;
+  ctx.fillRect(0,0,16,16);
+
+  let value=seed;
+
+  const rand=()=>{
+    value=(value*9301+49297)%233280;
+    return value/233280;
+  };
+
+  for(let i=0;i<75;i++){
+    ctx.globalAlpha=.16+rand()*.38;
+    ctx.fillStyle=rand()>.5?accent:base;
+    ctx.fillRect(Math.floor(rand()*16),Math.floor(rand()*16),1+Math.floor(rand()*2),1+Math.floor(rand()*2));
+  }
+
+  ctx.globalAlpha=1;
+
+  if(mode==="grass"){
+    ctx.fillStyle="#5da63d";
+    ctx.fillRect(0,0,16,3);
+    ctx.fillStyle="#80c34d";
+    for(let i=0;i<16;i+=3)ctx.fillRect(i,2,1,2);
+  }
+
+  if(mode==="wood"){
+    ctx.fillStyle="#68401f";
+    for(let i=2;i<16;i+=5)ctx.fillRect(i,0,1,16);
+    ctx.fillStyle="#c18b50";
+    for(let i=4;i<16;i+=7)ctx.fillRect(i,0,1,16);
+  }
+
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.magFilter=THREE.NearestFilter;
+  texture.minFilter=THREE.NearestFilter;
+  texture.generateMipmaps=false;
+  return texture;
+}
+
+function makeMaterial(texture){
+  return new THREE.MeshLambertMaterial({map:texture});
+}
+
+function createBlockMaterials(){
+  const grassSide=makeTexture("#875a32","#a67846",4,"grass");
+  const grassTop=makeTexture("#5eaa3e","#8bcf58",8);
+  const dirt=makeTexture("#87552f","#a67543",12);
+  const stone=makeTexture("#858585","#b2b2b2",16);
+  const wood=makeTexture("#a8753e","#d2a064",20,"wood");
+  const woodTop=makeTexture("#a87843","#654522",24);
+  const sand=makeTexture("#d4c17b","#f0dda0",28);
+
+  blockMaterials.grass=[
+    makeMaterial(grassSide),makeMaterial(grassSide),
+    makeMaterial(grassTop),makeMaterial(dirt),
+    makeMaterial(grassSide),makeMaterial(grassSide)
+  ];
+
+  blockMaterials.dirt=Array.from({length:6},()=>makeMaterial(dirt));
+  blockMaterials.stone=Array.from({length:6},()=>makeMaterial(stone));
+
+  blockMaterials.wood=[
+    makeMaterial(wood),makeMaterial(wood),
+    makeMaterial(woodTop),makeMaterial(woodTop),
+    makeMaterial(wood),makeMaterial(wood)
+  ];
+
+  blockMaterials.sand=Array.from({length:6},()=>makeMaterial(sand));
+}
+
+function initializeThree(){
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color("#86b9e8");
+  scene.fog=new THREE.Fog("#86b9e8",75,155);
+
+  camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.08,250);
+
+  renderer=new THREE.WebGLRenderer({
+    antialias:false,
+    powerPreference:"high-performance"
+  });
+
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.domElement.tabIndex=0;
+  renderer.domElement.style.touchAction="none";
+
+  $("game").appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xe4f3ff,0x71804f,2));
+
+  const sun=new THREE.DirectionalLight(0xffffff,2.2);
+  sun.position.set(-35,65,35);
+  sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);
+  sun.shadow.camera.left=-45;
+  sun.shadow.camera.right=45;
+  sun.shadow.camera.top=45;
+  sun.shadow.camera.bottom=-45;
+  scene.add(sun);
+
+  createBlockMaterials();
+
+  blockGeometry=new THREE.BoxGeometry(1,1,1);
+
+  const floorMaterial=new THREE.MeshLambertMaterial({color:0x363a40});
+
+  floorMesh=new THREE.Mesh(
+    new THREE.BoxGeometry(64,1,64),
+    floorMaterial
+  );
+
+  floorMesh.position.set(0,-.5,0);
+  floorMesh.receiveShadow=true;
+  floorMesh.userData.ground=true;
+  scene.add(floorMesh);
+
+  const padMaterial=new THREE.MeshLambertMaterial({
+    color:0x202329,
+    polygonOffset:true,
+    polygonOffsetFactor:-1
+  });
+
+  spawnPad=new THREE.Mesh(
+    new THREE.PlaneGeometry(3.2,3.2),
+    padMaterial
+  );
+
+  spawnPad.rotation.x=-Math.PI/2;
+  spawnPad.position.set(.5,.008,.5);
+  spawnPad.receiveShadow=true;
+  scene.add(spawnPad);
+
+  raycaster=new THREE.Raycaster();
+
+  raycaster.far=6.5;
+
+  renderer.domElement.addEventListener("contextmenu",event=>event.preventDefault());
+
+  renderer.domElement.addEventListener("mousedown",handleMouseDown);
+
+  renderer.domElement.addEventListener("pointerdown",event=>{
+    if(event.pointerType!=="mouse")return;
+    if(!state.started||state.paused||state.chatOpen||state.inventoryOpen)return;
+
+    state.mouseX=event.clientX;
+    state.mouseY=event.clientY;
+
+    if(state.poseMode||document.pointerLockElement!==renderer.domElement){
+      state.mouseDrag=true;
+    }
+
+    if(!state.poseMode&&document.pointerLockElement!==renderer.domElement){
+      requestGamePointer();
+    }
+  });
+
+  document.addEventListener("pointerup",event=>{
+    if(event.pointerType==="mouse")state.mouseDrag=false;
+  });
+
+  document.addEventListener("pointercancel",event=>{
+    if(event.pointerType==="mouse")state.mouseDrag=false;
+  });
+
+  renderer.domElement.addEventListener("click",event=>{
+    if(state.poseMode){
+      selectPosePartFromClick(event);
+      return;
+    }
+
+    if(state.started&&!state.paused&&!state.chatOpen&&!state.inventoryOpen){
+      requestGamePointer();
+    }
+  });
+
+  document.addEventListener("mousemove",handleMouseMove);
+
+  document.addEventListener("pointerlockchange",()=>{
+    if(document.pointerLockElement!==renderer.domElement){
+      keys.clear();
+    }else{
+      state.mouseDrag=false;
+    }
+  });
+
+  window.addEventListener("resize",resizeRenderer);
+
+  setupMobileControls();
+
+  requestAnimationFrame(animate);
+}
+
+function resizeRenderer(){
+  if(!camera||!renderer)return;
+
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+}
+
+function createDefaultSkin(){
+  const canvas=document.createElement("canvas");
+  canvas.width=64;
+  canvas.height=64;
+
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(0,0,64,64);
+
+  return canvas;
+}
+
+function skinRects(name,slim,legacy){
+  const R=(x,y,w,h)=>({x,y,w,h});
+
+  const head=[
+    R(0,8,8,8),
+    R(16,8,8,8),
+    R(8,0,8,8),
+    R(16,0,8,8),
+    R(24,8,8,8),
+    R(8,8,8,8)
+  ];
+
+  const headOuter=[
+    R(32,8,8,8),
+    R(48,8,8,8),
+    R(40,0,8,8),
+    R(48,0,8,8),
+    R(56,8,8,8),
+    R(40,8,8,8)
+  ];
+
+  const body=[
+    R(16,20,4,12),
+    R(28,20,4,12),
+    R(20,16,8,4),
+    R(28,16,8,4),
+    R(32,20,8,12),
+    R(20,20,8,12)
+  ];
+
+  const bodyOuter=[
+    R(16,36,4,12),
+    R(28,36,4,12),
+    R(20,32,8,4),
+    R(28,32,8,4),
+    R(32,36,8,12),
+    R(20,36,8,12)
+  ];
+
+  const rightArmClassic=[
+    R(40,20,4,12),
+    R(48,20,4,12),
+    R(44,16,4,4),
+    R(48,16,4,4),
+    R(52,20,4,12),
+    R(44,20,4,12)
+  ];
+
+  const leftArmClassic=[
+    R(32,52,4,12),
+    R(40,52,4,12),
+    R(36,48,4,4),
+    R(40,48,4,4),
+    R(44,52,4,12),
+    R(36,52,4,12)
+  ];
+
+  const rightArmSlim=[
+    R(40,20,4,12),
+    R(47,20,4,12),
+    R(44,16,3,4),
+    R(47,16,3,4),
+    R(51,20,3,12),
+    R(44,20,3,12)
+  ];
+
+  const leftArmSlim=[
+    R(32,52,4,12),
+    R(39,52,4,12),
+    R(36,48,3,4),
+    R(39,48,3,4),
+    R(43,52,3,12),
+    R(36,52,3,12)
+  ];
+
+  const rightArmOuter=[
+    R(40,36,4,12),
+    R(48,36,4,12),
+    R(44,32,4,4),
+    R(48,32,4,4),
+    R(52,36,4,12),
+    R(44,36,4,12)
+  ];
+
+  const leftArmOuter=[
+    R(48,52,4,12),
+    R(56,52,4,12),
+    R(52,48,4,4),
+    R(56,48,4,4),
+    R(60,52,4,12),
+    R(52,52,4,12)
+  ];
+
+  const rightLeg=[
+    R(0,20,4,12),
+    R(8,20,4,12),
+    R(4,16,4,4),
+    R(8,16,4,4),
+    R(12,20,4,12),
+    R(4,20,4,12)
+  ];
+
+  const leftLeg=[
+    R(16,52,4,12),
+    R(24,52,4,12),
+    R(20,48,4,4),
+    R(24,48,4,4),
+    R(28,52,4,12),
+    R(20,52,4,12)
+  ];
+
+  const rightLegOuter=[
+    R(0,36,4,12),
+    R(8,36,4,12),
+    R(4,32,4,4),
+    R(8,32,4,4),
+    R(12,36,4,12),
+    R(4,36,4,12)
+  ];
+
+  const leftLegOuter=[
+    R(0,52,4,12),
+    R(8,52,4,12),
+    R(4,48,4,4),
+    R(8,48,4,4),
+    R(12,52,4,12),
+    R(4,52,4,12)
+  ];
+
+  if(name==="head")return head;
+  if(name==="headOuter")return headOuter;
+  if(name==="body")return body;
+  if(name==="bodyOuter")return bodyOuter;
+
+  if(name==="rightArm")return slim&&!legacy?rightArmSlim:rightArmClassic;
+
+  if(name==="leftArm"){
+    if(legacy){
+      const a=rightArmClassic;
+      return [a[1],a[0],a[2],a[3],a[5],a[4]];
+    }
+    return slim?leftArmSlim:leftArmClassic;
+  }
+
+  if(name==="rightArmOuter")return rightArmOuter;
+  if(name==="leftArmOuter")return leftArmOuter;
+  if(name==="rightLeg")return rightLeg;
+
+  if(name==="leftLeg"){
+    if(legacy){
+      const a=rightLeg;
+      return [a[1],a[0],a[2],a[3],a[5],a[4]];
+    }
+    return leftLeg;
+  }
+
+  if(name==="rightLegOuter")return rightLegOuter;
+  if(name==="leftLegOuter")return leftLegOuter;
+
+  return head;
+}
+
+function setSkinUV(geometry,rectangles,flipTop=false){
+  const uv=geometry.attributes.uv;
+
+  for(let face=0;face<6;face++){
+    const r=rectangles[face];
+
+    for(let i=0;i<4;i++){
+      const index=face*4+i;
+      let u=uv.getX(index);
+      let v=uv.getY(index);
+
+      if(flipTop&&face===2){
+        u=1-u;
+        v=1-v;
+      }
+
+      uv.setXY(
+        index,
+        (r.x+u*r.w)/64,
+        1-(r.y+(1-v)*r.h)/64
+      );
+    }
+  }
+
+  uv.needsUpdate=true;
+}
+
+function createSkinBox(parent,dimensions,position,rectangles,material,extra=0,flipTop=false){
+  const geometry=new THREE.BoxGeometry(
+    (dimensions[0]+extra)/16,
+    (dimensions[1]+extra)/16,
+    (dimensions[2]+extra)/16
+  );
+
+  setSkinUV(geometry,rectangles,flipTop);
+
+  const mesh=new THREE.Mesh(geometry,material);
+  mesh.position.set(position[0],position[1],position[2]);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+
+  mesh.userData.posePart=parent.userData.posePart||null;
+
+  parent.add(mesh);
+
+  return mesh;
+}
+
+function createNameTag(name){
+  const canvas=document.createElement("canvas");
+  canvas.width=256;
+  canvas.height=64;
+
+  const ctx=canvas.getContext("2d");
+  const texture=new THREE.CanvasTexture(canvas);
+
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.minFilter=THREE.LinearFilter;
+  texture.magFilter=THREE.LinearFilter;
+
+  const sprite=new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map:texture,
+      transparent:true,
+      depthWrite:false
+    })
+  );
+
+  sprite.position.set(0,2.22,0);
+  sprite.scale.set(1.8,.45,1);
+
+  const tag={canvas,ctx,texture,sprite};
+
+  drawNameTag(tag,name);
+
+  return tag;
+}
+
+function drawNameTag(tag,name){
+  tag.ctx.clearRect(0,0,256,64);
+  tag.ctx.font="bold 28px Arial";
+  tag.ctx.textAlign="center";
+  tag.ctx.textBaseline="middle";
+  tag.ctx.lineWidth=6;
+  tag.ctx.strokeStyle="rgba(0,0,0,.85)";
+  tag.ctx.strokeText(name,128,32,244);
+  tag.ctx.fillStyle="#fff";
+  tag.ctx.fillText(name,128,32,244);
+  tag.texture.needsUpdate=true;
+}
+
+function createAvatar(name,skinCanvas,slim,legacy){
+  const root=new THREE.Group();
+  root.scale.setScalar(.9);
+
+  const texture=new THREE.CanvasTexture(skinCanvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.magFilter=THREE.NearestFilter;
+  texture.minFilter=THREE.NearestFilter;
+  texture.generateMipmaps=false;
+
+  const material=new THREE.MeshLambertMaterial({
+    map:texture,
+    transparent:true,
+    alphaTest:.04,
+    side:THREE.FrontSide
+  });
+
+  const parts={};
+
+  const head=new THREE.Group();
+  head.userData.posePart="head";
+  head.position.set(0,24/16,0);
+  root.add(head);
+  parts.head=head;
+
+  createSkinBox(
+    head,
+    [8,8,8],
+    [0,4/16,0],
+    skinRects("head",slim,legacy),
+    material,
+    0,
+    true
+  );
+
+  if(!legacy){
+    createSkinBox(
+      head,
+      [8,8,8],
+      [0,4/16,0],
+      skinRects("headOuter",slim,legacy),
+      material,
+      .55,
+      true
+    );
+  }
+
+  const body=new THREE.Group();
+  body.userData.posePart="body";
+  body.position.set(0,18/16,0);
+  root.add(body);
+  parts.body=body;
+
+  createSkinBox(
+    body,
+    [8,12,4],
+    [0,0,0],
+    skinRects("body",slim,legacy),
+    material
+  );
+
+  if(!legacy){
+    createSkinBox(
+      body,
+      [8,12,4],
+      [0,0,0],
+      skinRects("bodyOuter",slim,legacy),
+      material,
+      .35
+    );
+  }
+
+  const armWidth=slim&&!legacy?3:4;
+
+  const rightArm=new THREE.Group();
+  rightArm.userData.posePart="rightArm";
+  rightArm.position.set(5/16,24/16,0);
+  root.add(rightArm);
+  parts.rightArm=rightArm;
+
+  createSkinBox(
+    rightArm,
+    [armWidth,12,4],
+    [0,-6/16,0],
+    skinRects("rightArm",slim,legacy),
+    material
+  );
+
+  if(!legacy){
+    createSkinBox(
+      rightArm,
+      [armWidth,12,4],
+      [0,-6/16,0],
+      skinRects("rightArmOuter",slim,legacy),
+      material,
+      .35
+    );
+  }
+
+  const leftArm=new THREE.Group();
+  leftArm.userData.posePart="leftArm";
+  leftArm.position.set(-5/16,24/16,0);
+  root.add(leftArm);
+  parts.leftArm=leftArm;
+
+  createSkinBox(
+    leftArm,
+    [armWidth,12,4],
+    [0,-6/16,0],
+    skinRects("leftArm",slim,legacy),
+    material
+  );
+
+  if(!legacy){
+    createSkinBox(
+      leftArm,
+      [armWidth,12,4],
+      [0,-6/16,0],
+      skinRects("leftArmOuter",slim,legacy),
+      material,
+      .35
+    );
+  }
+
+  const rightLeg=new THREE.Group();
+  rightLeg.userData.posePart="rightLeg";
+  rightLeg.position.set(2/16,12/16,0);
+  root.add(rightLeg);
+  parts.rightLeg=rightLeg;
+
+  createSkinBox(
+    rightLeg,
+    [4,12,4],
+    [0,-6/16,0],
+    skinRects("rightLeg",slim,legacy),
+    material
+  );
+
+  if(!legacy){
+    createSkinBox(
+      rightLeg,
+      [4,12,4],
+      [0,-6/16,0],
+      skinRects("rightLegOuter",slim,legacy),
+      material,
+      .3
+    );
+  }
+
+  const leftLeg=new THREE.Group();
+  leftLeg.userData.posePart="leftLeg";
+  leftLeg.position.set(-2/16,12/16,0);
+  root.add(leftLeg);
+  parts.leftLeg=leftLeg;
+
+  createSkinBox(
+    leftLeg,
+    [4,12,4],
+    [0,-6/16,0],
+    skinRects("leftLeg",slim,legacy),
+    material
+  );
+
+  if(!legacy){
+    createSkinBox(
+      leftLeg,
+      [4,12,4],
+      [0,-6/16,0],
+      skinRects("leftLegOuter",slim,legacy),
+      material,
+      .3
+    );
+  }
+
+  const tag=createNameTag(name);
+  root.add(tag.sprite);
+
+  const avatar={
+    root,
+    parts,
+    tag,
+    texture,
+    pose:makeDefaultPose(),
+    moving:0
+  };
+
+  applyPoseTransforms(avatar);
+
+  return avatar;
+}
+
+function applyPoseTransforms(avatar){
+  if(!avatar)return;
+
+  for(const key of PART_KEYS){
+    const part=avatar.parts[key];
+    const pose=avatar.pose[key];
+
+    if(!part||!pose)continue;
+
+    const base={
+      head:[0,24/16,0],
+      body:[0,18/16,0],
+      rightArm:[5/16,24/16,0],
+      leftArm:[-5/16,24/16,0],
+      rightLeg:[2/16,12/16,0],
+      leftLeg:[-2/16,12/16,0]
+    }[key];
+
+    part.position.set(
+      base[0]+pose.p[0],
+      base[1]+pose.p[1],
+      base[2]+pose.p[2]
+    );
+
+    part.rotation.set(
+      pose.r[0],
+      pose.r[1],
+      pose.r[2]
+    );
+
+    part.scale.set(
+      pose.s[0],
+      pose.s[1],
+      pose.s[2]
+    );
+  }
+}
+
+function setAvatarLook(avatar,yaw,bodyYaw,pitch){
+  if(!avatar)return;
+
+  avatar.root.rotation.y=bodyYaw;
+
+  const pose=avatar.pose;
+  const headPose=pose.head;
+
+  avatar.parts.head.rotation.x=headPose.r[0]+pitch;
+  avatar.parts.head.rotation.y=headPose.r[1]+angleDifference(yaw,bodyYaw);
+  avatar.parts.head.rotation.z=headPose.r[2];
+
+  for(const key of ["body","rightArm","leftArm","rightLeg","leftLeg"]){
+    avatar.parts[key].rotation.set(
+      pose[key].r[0],
+      pose[key].r[1],
+      pose[key].r[2]
+    );
+  }
+}
+
+function animateAvatar(avatar,time,moving){
+  const walk=Math.sin(time*10)*Math.min(1,moving)*.65;
+
+  avatar.parts.rightArm.rotation.x+=walk;
+  avatar.parts.leftArm.rotation.x-=walk;
+  avatar.parts.rightLeg.rotation.x-=walk;
+  avatar.parts.leftLeg.rotation.x+=walk;
+}
+
+function rebuildFirstPersonHands(){
+  if(!camera)return;
+
+  if(firstPersonHands){
+    camera.remove(firstPersonHands);
+    firstPersonHands=null;
+  }
+
+  firstPersonItem=null;
+
+  firstPersonHands=new THREE.Group();
+  firstPersonHands.renderOrder=999;
+
+  const texture=new THREE.CanvasTexture(
+    state.skinCanvas||createDefaultSkin()
+  );
+
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.magFilter=THREE.NearestFilter;
+  texture.minFilter=THREE.NearestFilter;
+  texture.generateMipmaps=false;
+
+  const material=new THREE.MeshBasicMaterial({
+    map:texture,
+    transparent:true,
+    alphaTest:.015,
+    side:THREE.DoubleSide,
+    depthTest:false,
+    depthWrite:false
+  });
+
+  const armWidth=state.slim&&!state.legacySkin?3:4;
+
+  const armRoot=new THREE.Group();
+  armRoot.position.set(.39,-.02,-.48);
+  armRoot.rotation.set(-.2,0,-.2);
+  armRoot.renderOrder=999;
+  firstPersonHands.add(armRoot);
+
+  const arm=createSkinBox(
+    armRoot,
+    [armWidth,12,4],
+    [0,-.35,0],
+    skinRects("rightArm",state.slim,state.legacySkin),
+    material
+  );
+
+  arm.material=material;
+  arm.renderOrder=999;
+
+  if(!state.legacySkin){
+    const sleeve=createSkinBox(
+      armRoot,
+      [armWidth,12,4],
+      [0,-.35,0],
+      skinRects("rightArmOuter",state.slim,state.legacySkin),
+      material,
+      .035
+    );
+
+    sleeve.renderOrder=999;
+  }
+
+  firstPersonItem=new THREE.Mesh(
+    new THREE.BoxGeometry(.25,.25,.25),
+    blockMaterials.stone[0].clone()
+  );
+
+  firstPersonItem.position.set(.48,-.47,-.68);
+  firstPersonItem.rotation.set(.35,.5,.45);
+  firstPersonItem.renderOrder=1000;
+  firstPersonItem.material.depthTest=false;
+  firstPersonItem.material.depthWrite=false;
+
+  firstPersonHands.add(firstPersonItem);
+  camera.add(firstPersonHands);
+
+  firstPersonHands.visible=state.viewMode==="first";
+
+  updateHeldItem();
+}
+
+function updateHeldItem(){
+  if(!firstPersonItem)return;
+
+  const type=state.selectedBlock;
+
+  if(!type){
+    firstPersonItem.visible=false;
+    return;
+  }
+
+  let material=blockMaterials[type];
+
+  if(type.startsWith("custom_")){
+    material=customMaterials.get(type.slice(7));
+  }
+
+  if(!material){
+    material=blockMaterials.stone[0];
+  }
+
+  const source=Array.isArray(material)?material[0]:material;
+
+  firstPersonItem.material=source;
+  firstPersonItem.visible=true;
+
+  if(source.map){
+    firstPersonItem.material=source;
+  }
+}
+
+function makeLocalAvatar(){
+  if(localAvatar){
+    scene.remove(localAvatar.root);
+    localAvatar.texture.dispose();
+  }
+
+  localAvatar=createAvatar(
+    state.name,
+    state.skinCanvas||createDefaultSkin(),
+    state.slim,
+    state.legacySkin
+  );
+
+  localAvatar.pose=cloneData(state.currentPose);
+
+  applyPoseTransforms(localAvatar);
+
+  localAvatar.root.position.set(player.x,player.y,player.z);
+
+  setAvatarLook(
+    localAvatar,
+    player.yaw,
+    player.bodyYaw,
+    player.pitch
+  );
+
+  localAvatar.root.visible=state.viewMode!=="first";
+
+  scene.add(localAvatar.root);
+
+  rebuildFirstPersonHands();
+}
+
+function setLocalSkinPreview(canvas){
+  const preview=$("skinPreview");
+  const ctx=preview.getContext("2d");
+
+  ctx.clearRect(0,0,64,64);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(canvas,0,0,64,64);
+}
+
+async function imageFromData(data){
+  return new Promise((resolve,reject)=>{
+    const image=new Image();
+
+    image.onload=()=>{
+      const canvas=document.createElement("canvas");
+      canvas.width=64;
+      canvas.height=64;
+
+      const ctx=canvas.getContext("2d");
+      ctx.clearRect(0,0,64,64);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(image,0,0,64,image.height===32?32:64);
+
+      resolve({
+        canvas,
+        legacy:image.height===32
+      });
+    };
+
+    image.onerror=reject;
+    image.src=data;
+  });
+}
+
+async function processSkinFile(file){
+  if(!file||file.type!=="image/png"){
+    toast("PNG画像を選択してください");
+    return;
+  }
+
+  const url=URL.createObjectURL(file);
+
+  try{
+    const image=new Image();
+
+    await new Promise((resolve,reject)=>{
+      image.onload=resolve;
+      image.onerror=reject;
+      image.src=url;
+    });
+
+    if(image.width!==64||(image.height!==64&&image.height!==32)){
+      toast("64×64 または64×32のPNGが必要です");
+      return;
+    }
+
+    const canvas=document.createElement("canvas");
+    canvas.width=64;
+    canvas.height=64;
+
+    const ctx=canvas.getContext("2d");
+    ctx.clearRect(0,0,64,64);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(image,0,0,64,image.height);
+
+    let slim=false;
+
+    if(image.height===64){
+      const pixel=ctx.getImageData(47,52,1,1).data;
+      slim=pixel[3]===0;
+    }
+
+    state.skinCanvas=canvas;
+    state.slim=slim;
+    state.legacySkin=image.height===32;
+
+    state.skinData={
+      image:canvas.toDataURL("image/png"),
+      slim,
+      legacy:state.legacySkin
+    };
+
+    setLocalSkinPreview(canvas);
+
+    $("skinTypeLabel").textContent=slim
+      ?"Alex / Slimモデル"
+      :state.legacySkin
+      ?"旧形式 / Classicモデル"
+      :"Steve / Classicモデル";
+
+    $("skinFormatLabel").textContent=`64×${state.legacySkin?32:64} PNG・自動判定`;
+
+    $("joinSkinInfo").textContent=slim
+      ?"Slimモデルを自動判定しました。"
+      :"Classicモデルとして読み込みました。";
+
+    if(state.started){
+      await set(refs.skin,state.skinData);
+      await update(refs.player,{slim:state.slim});
+      makeLocalAvatar();
+      toast("スキンを変更しました");
+    }else{
+      toast("スキンを読み込みました");
+    }
+  }catch(error){
+    console.error(error);
+    toast("スキンの読み込みに失敗しました");
+  }finally{
+    URL.revokeObjectURL(url);
+  }
+}
+
+$("joinSkin").addEventListener("change",event=>processSkinFile(event.target.files?.[0]));
+$("pauseSkin").addEventListener("change",event=>processSkinFile(event.target.files?.[0]));
+
+function createBlockMesh(x,z,y,type){
+  const key=cellKey(x,z,y);
+  const old=blockMeshes.get(key);
+
+  if(old){
+    scene.remove(old);
+    blockMeshes.delete(key);
+  }
+
+  let material=blockMaterials[type];
+
+  if(typeof type==="string"&&type.startsWith("custom_")){
+    material=customMaterials.get(type.slice(7))||blockMaterials.stone;
+  }
+
+  if(!material)material=blockMaterials.stone;
+
+  const mesh=new THREE.Mesh(blockGeometry,material);
+
+  mesh.position.set(worldX(x),y-.5,worldZ(z));
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  mesh.userData.cell={x,z,y,type};
+
+  scene.add(mesh);
+  blockMeshes.set(key,mesh);
+}
+
+function removeBlockMesh(x,z,y){
+  const key=cellKey(x,z,y);
+  const mesh=blockMeshes.get(key);
+
+  if(!mesh)return;
+
+  scene.remove(mesh);
+  blockMeshes.delete(key);
+}
+
+function watchColumn(x,z){
+  const id=`${x}_${z}`;
+
+  if(columnListeners.has(id))return;
+
+  const columnRef=ref(refs.db,`${WORLD_PATH}/blocks/${x}/${z}`);
+  const stops=[];
+
+  stops.push(onChildAdded(columnRef,snapshot=>{
+    const y=Number(snapshot.key);
+    const value=snapshot.val();
+
+    if(Number.isInteger(y)&&y>=1&&y<=MAX_HEIGHT&&value?.t){
+      createBlockMesh(Number(x),Number(z),y,value.t);
+    }
+  }));
+
+  stops.push(onChildChanged(columnRef,snapshot=>{
+    const y=Number(snapshot.key);
+    const value=snapshot.val();
+
+    if(Number.isInteger(y)&&y>=1&&y<=MAX_HEIGHT&&value?.t){
+      createBlockMesh(Number(x),Number(z),y,value.t);
+    }
+  }));
+
+  stops.push(onChildRemoved(columnRef,snapshot=>{
+    removeBlockMesh(Number(x),Number(z),Number(snapshot.key));
+  }));
+
+  columnListeners.set(id,()=>stops.forEach(stop=>stop()));
+}
+
+function unwatchColumn(x,z){
+  const id=`${x}_${z}`;
+  const stop=columnListeners.get(id);
+
+  if(stop)stop();
+
+  columnListeners.delete(id);
+
+  for(const [key,mesh] of [...blockMeshes.entries()]){
+    if(key.startsWith(`${x}_${z}_`)){
+      scene.remove(mesh);
+      blockMeshes.delete(key);
+    }
+  }
+}
+
+function watchX(x){
+  if(xListeners.has(x))return;
+
+  const xRef=ref(refs.db,`${WORLD_PATH}/blocks/${x}`);
+  const stops=[];
+
+  stops.push(onChildAdded(xRef,snapshot=>{
+    watchColumn(Number(x),Number(snapshot.key));
+  }));
+
+  stops.push(onChildRemoved(xRef,snapshot=>{
+    unwatchColumn(Number(x),Number(snapshot.key));
+  }));
+
+  xListeners.set(x,()=>stops.forEach(stop=>stop()));
+}
+
+function unwatchX(x){
+  const stop=xListeners.get(x);
+
+  if(stop)stop();
+
+  xListeners.delete(x);
+
+  for(const id of [...columnListeners.keys()]){
+    if(id.startsWith(`${x}_`)){
+      const z=Number(id.split("_")[1]);
+      unwatchColumn(Number(x),z);
+    }
+  }
+}
+
+function startBlockSync(){
+  onChildAdded(refs.blocks,snapshot=>{
+    const x=Number(snapshot.key);
+    if(Number.isInteger(x))watchX(x);
+  });
+
+  onChildRemoved(refs.blocks,snapshot=>{
+    const x=Number(snapshot.key);
+    if(Number.isInteger(x))unwatchX(x);
+  });
+}
+
+async function loadCustomDefinitions(){
+  const customRef=ref(refs.db,`${WORLD_PATH}/customBlocks`);
+
+  onValue(customRef,async snapshot=>{
+    const current=new Set();
+    const pending=[];
+
+    snapshot.forEach(child=>{
+      const id=child.key;
+      const data=child.val();
+
+      if(!id||!data?.image)return;
+
+      current.add(id);
+
+      pending.push((async()=>{
+        try{
+          const result=await imageFromData(data.image);
+
+          const texture=new THREE.CanvasTexture(result.canvas);
+          texture.colorSpace=THREE.SRGBColorSpace;
+          texture.magFilter=THREE.NearestFilter;
+          texture.minFilter=THREE.NearestFilter;
+          texture.generateMipmaps=false;
+
+          const material=makeMaterial(texture);
+          const previous=customMaterials.get(id);
+
+          if(previous?.map)previous.map.dispose();
+
+          customMaterials.set(id,material);
+          customDefinitions.set(id,{
+            name:data.name||"Custom",
+            image:data.image
+          });
+
+          for(const mesh of [...blockMeshes.values()]){
+            if(mesh.userData.cell.type===`custom_${id}`){
+              const c=mesh.userData.cell;
+              createBlockMesh(c.x,c.z,c.y,c.type);
+            }
+          }
+        }catch(error){
+          console.warn("Custom block load failed",error);
+        }
+      })());
+    });
+
+    await Promise.all(pending);
+
+    for(const id of [...customDefinitions.keys()]){
+      if(!current.has(id)){
+        customDefinitions.delete(id);
+
+        const material=customMaterials.get(id);
+        if(material?.map)material.map.dispose();
+
+        customMaterials.delete(id);
+      }
+    }
+
+    renderInventoryBlocks();
+    renderHotbar();
+    updateHeldItem();
+  });
+}
+
+function updateRemoteData(remote,data){
+  if(!data)return;
+
+  remote.targetX=Number(data.x)||0;
+  remote.targetY=Number(data.y)||0;
+  remote.targetZ=Number(data.z)||0;
+  remote.targetYaw=Number(data.yaw)||0;
+  remote.targetPitch=Number(data.pitch)||0;
+  remote.targetBodyYaw=Number(data.bodyYaw??data.yaw)||0;
+  remote.name=String(data.name||"Player").slice(0,16);
+
+  if(remote.slim!==!!data.slim){
+    remote.slim=!!data.slim;
+    rebuildRemoteAvatar(remote);
+  }
+
+  drawNameTag(remote.avatar.tag,remote.name);
+}
+
+function rebuildRemoteAvatar(remote){
+  const old=remote.avatar;
+  const canvas=remote.skinCanvas||createDefaultSkin();
+
+  const replacement=createAvatar(
+    remote.name,
+    canvas,
+    remote.slim,
+    remote.legacy
+  );
+
+  replacement.root.position.set(remote.x,remote.y,remote.z);
+
+  setAvatarLook(
+    replacement,
+    remote.yaw,
+    remote.bodyYaw,
+    remote.pitch
+  );
+
+  replacement.root.visible=old.root.visible;
+
+  scene.add(replacement.root);
+  scene.remove(old.root);
+
+  old.texture.dispose();
+
+  remote.avatar=replacement;
+}
+
+function addRemotePlayer(id,data){
+  if(remotePlayers.has(id))return;
+
+  const remote={
+    id,
+    name:String(data.name||"Player"),
+    slim:!!data.slim,
+    legacy:false,
+    skinCanvas:null,
+    x:Number(data.x)||0,
+    y:Number(data.y)||0,
+    z:Number(data.z)||0,
+    yaw:Number(data.yaw)||0,
+    pitch:Number(data.pitch)||0,
+    bodyYaw:Number(data.bodyYaw??data.yaw)||0,
+    targetX:Number(data.x)||0,
+    targetY:Number(data.y)||0,
+    targetZ:Number(data.z)||0,
+    targetYaw:Number(data.yaw)||0,
+    targetPitch:Number(data.pitch)||0,
+    targetBodyYaw:Number(data.bodyYaw??data.yaw)||0,
+    moving:0,
+    skinStop:null,
+    avatar:null
+  };
+
+  remote.avatar=createAvatar(
+    remote.name,
+    createDefaultSkin(),
+    remote.slim,
+    false
+  );
+
+  remote.avatar.root.position.set(remote.x,remote.y,remote.z);
+
+  setAvatarLook(
+    remote.avatar,
+    remote.yaw,
+    remote.bodyYaw,
+    remote.pitch
+  );
+
+  scene.add(remote.avatar.root);
+  remotePlayers.set(id,remote);
+
+  remote.skinStop=onValue(
+    ref(refs.db,`${WORLD_PATH}/skins/${id}`),
+    async snapshot=>{
+      const skin=snapshot.val();
+
+      if(!skin?.image)return;
+
+      try{
+        const result=await imageFromData(skin.image);
+
+        if(!remotePlayers.has(id))return;
+
+        remote.skinCanvas=result.canvas;
+        remote.legacy=!!skin.legacy;
+        remote.slim=typeof skin.slim==="boolean"?skin.slim:remote.slim;
+
+        rebuildRemoteAvatar(remote);
+      }catch(error){
+        console.warn("Player skin failed",error);
+      }
+    }
+  );
+}
+
+function removeRemotePlayer(id){
+  const remote=remotePlayers.get(id);
+
+  if(!remote)return;
+
+  if(remote.skinStop)remote.skinStop();
+
+  scene.remove(remote.avatar.root);
+  remote.avatar.texture.dispose();
+
+  remotePlayers.delete(id);
+}
+
+function addChatMessage(name,text,isSystem=false){
+  const line=document.createElement("div");
+  line.className=isSystem?"chatline system":"chatline";
+
+  const nameElement=document.createElement("span");
+  nameElement.className="chatname";
+  nameElement.textContent=name;
+
+  const textElement=document.createElement("span");
+  textElement.textContent=text;
+
+  line.append(nameElement,textElement);
+  $("chatLog").appendChild(line);
+
+  while($("chatLog").children.length>60){
+    $("chatLog").firstElementChild.remove();
+  }
+
+  $("chatLog").scrollTop=$("chatLog").scrollHeight;
+}
+
+function appendDatabaseChat(data){
+  if(!data||typeof data.text!=="string")return;
+
+  if(typeof data.time==="number"&&Date.now()-data.time>CHAT_LIFETIME)return;
+
+  addChatMessage(
+    String(data.name||"Player").slice(0,16),
+    String(data.text).slice(0,160),
+    data.system===true
+  );
+}
+
+function startChatSync(){
+  const recent=query(refs.chat,limitToLast(40));
+  onChildAdded(recent,snapshot=>appendDatabaseChat(snapshot.val()));
+}
+
+async function sendChat(text,isSystem=false){
+  const value=String(text||"").trim().slice(0,160);
+
+  if(!value||!state.uid)return;
+
+  try{
+    await push(refs.chat,{
+      name:isSystem?"SERVER":state.name,
+      text:value,
+      time:serverTimestamp(),
+      uid:state.uid,
+      system:isSystem
+    });
+  }catch(error){
+    console.error(error);
+    toast("チャット送信に失敗しました");
+  }
+}
+
+async function cleanOldChat(){
+  try{
+    const snapshot=await get(refs.chat);
+    const tasks=[];
+
+    snapshot.forEach(child=>{
+      const data=child.val();
+
+      if(data&&typeof data.time==="number"&&Date.now()-data.time>CHAT_LIFETIME){
+        tasks.push(
+          remove(ref(refs.db,`${WORLD_PATH}/chat/${child.key}`)).catch(()=>{})
+        );
+      }
+    });
+
+    await Promise.all(tasks);
+  }catch(error){
+    console.warn("Chat cleanup failed",error);
+  }
+}
+
+async function setupPlayers(){
+  const initial=await get(refs.players);
+
+  initial.forEach(child=>{
+    const id=child.key;
+
+    if(id===state.uid)return;
+
+    knownPlayers.add(id);
+    addRemotePlayer(id,child.val());
+  });
+
+  onChildAdded(refs.players,snapshot=>{
+    const id=snapshot.key;
+
+    if(id===state.uid)return;
+
+    if(!knownPlayers.has(id)){
+      knownPlayers.add(id);
+      addRemotePlayer(id,snapshot.val());
+    }else{
+      const remote=remotePlayers.get(id);
+      if(remote)updateRemoteData(remote,snapshot.val());
+    }
+  });
+
+  onChildChanged(refs.players,snapshot=>{
+    if(snapshot.key===state.uid)return;
+
+    const remote=remotePlayers.get(snapshot.key);
+
+    if(remote)updateRemoteData(remote,snapshot.val());
+  });
+
+  onChildRemoved(refs.players,snapshot=>{
+    const id=snapshot.key;
+
+    if(!knownPlayers.has(id))return;
+
+    knownPlayers.delete(id);
+    removeRemotePlayer(id);
+
+    const leaders=[...knownPlayers,state.uid].filter(Boolean).sort();
+
+    if(leaders[0]===state.uid){
+      sendChat(`${String(snapshot.val()?.name||"Player")} が退出しました`,true);
+    }
+  });
+}
+
+function startOnlineCountSync(){
+  onValue(refs.players,snapshot=>{
+    let count=0;
+
+    snapshot.forEach(()=>count++);
+
+    $("onlineCount").textContent=`オンライン: ${count}`;
+  },error=>{
+    console.warn("Online count failed",error);
+    $("onlineCount").textContent="オンライン: --";
+  });
+}
+
+function safeNameKey(name){
+  return encodeURIComponent(name.toLowerCase())
+    .replace(/[.#$[\]/]/g,char=>"%"+char.charCodeAt(0).toString(16).toUpperCase());
+}
+
+function makeNameCandidate(base,index){
+  const suffix=index===1?"":`#${index}`;
+  const maxLength=16-suffix.length;
+  return base.slice(0,maxLength)+suffix;
+}
+
+async function reserveUniqueName(requested){
+  const base=String(requested||"Guest").trim().slice(0,16)||"Guest";
+
+  for(let i=1;i<=100;i++){
+    const candidate=makeNameCandidate(base,i);
+    const key=safeNameKey(candidate);
+    const lockRef=ref(state.db,`${WORLD_PATH}/nameLocks/${key}`);
+
+    try{
+      const result=await runTransaction(
+        lockRef,
+        current=>{
+          if(current===null)return state.uid;
+          return;
+        },
+        {applyLocally:false}
+      );
+
+      if(result.committed){
+        refs.nameLock=lockRef;
+        state.name=candidate;
+
+        await onDisconnect(lockRef).remove();
+
+        return candidate;
+      }
+    }catch(error){
+      console.warn("Name lock unavailable; using live player check",error);
+      break;
+    }
+  }
+
+  const snapshot=await get(refs.players);
+  const used=new Set();
+
+  snapshot.forEach(child=>{
+    if(child.key!==state.uid){
+      const name=String(child.val()?.name||"").toLowerCase();
+      if(name)used.add(name);
+    }
+  });
+
+  for(let i=1;i<=100;i++){
+    const candidate=makeNameCandidate(base,i);
+
+    if(!used.has(candidate.toLowerCase())){
+      state.name=candidate;
+      refs.nameLock=null;
+      return candidate;
+    }
+  }
+
+  state.name="Guest"+Math.floor(Math.random()*100000);
+  return state.name;
+}
+
+async function changePlayerName(requested){
+  const oldName=state.name;
+  const newName=await reserveUniqueName(requested);
+
+  if(newName.toLowerCase()===oldName.toLowerCase()){
+    return;
+  }
+
+  $("pauseName").value=newName;
+  $("joinName").value=newName;
+
+  localStorage.setItem("voxel-player-name",newName);
+
+  if(localAvatar){
+    drawNameTag(localAvatar.tag,newName);
+  }
+
+  await update(refs.player,{name:newName});
+
+  if(refs.nameLock){
+    const oldKey=safeNameKey(oldName);
+    const oldLock=ref(state.db,`${WORLD_PATH}/nameLocks/${oldKey}`);
+
+    await remove(oldLock).catch(()=>{});
+  }
+
+  toast(`名前を ${newName} に変更しました`);
+}
+
+async function connectFirebase(){
+  try{
+    state.app=initializeApp(firebaseConfig);
+    state.auth=getAuth(state.app);
+    state.db=getDatabase(state.app);
+
+    refs.db=state.db;
+
+    await signInAnonymously(state.auth);
+
+    state.uid=state.auth.currentUser.uid;
+
+    refs.players=ref(state.db,`${WORLD_PATH}/players`);
+    refs.blocks=ref(state.db,`${WORLD_PATH}/blocks`);
+    refs.chat=ref(state.db,`${WORLD_PATH}/chat`);
+    refs.skins=ref(state.db,`${WORLD_PATH}/skins`);
+    refs.customBlocks=ref(state.db,`${WORLD_PATH}/customBlocks`);
+
+    refs.player=ref(state.db,`${WORLD_PATH}/players/${state.uid}`);
+    refs.skin=ref(state.db,`${WORLD_PATH}/skins/${state.uid}`);
+
+    loadCustomDefinitions();
+    startBlockSync();
+
+    await setupPlayers();
+
+    startChatSync();
+    startOnlineCountSync();
+
+    $("joinStatus").textContent="Firebase接続済み";
+    $("joinButton").disabled=false;
+    $("joinButton").textContent="ワールドに参加";
+  }catch(error){
+    console.error(error);
+
+    $("joinStatus").textContent=
+      "接続失敗: "+(error?.code||error?.message||"不明");
+
+    $("joinStatus").classList.add("error");
+  }
+}
+
+async function startGame(){
+  if(!state.uid||state.started)return;
+
+  requestGamePointer();
+
+  const requestedName=$("joinName").value.trim().slice(0,16)||"Guest";
+
+  try{
+    await reserveUniqueName(requestedName);
+  }catch(error){
+    console.error(error);
+    state.name=requestedName;
+  }
+
+  $("joinName").value=state.name;
+  $("pauseName").value=state.name;
+
+  localStorage.setItem("voxel-player-name",state.name);
+
+  if(!state.skinCanvas){
+    try{
+      const saved=await get(refs.skin);
+
+      if(saved.exists()){
+        const skin=saved.val();
+
+        if(skin?.image){
+          const result=await imageFromData(skin.image);
+
+          state.skinCanvas=result.canvas;
+          state.skinData=skin;
+          state.slim=!!skin.slim;
+          state.legacySkin=!!skin.legacy;
+        }
+      }
+    }catch(error){
+      console.warn("Saved skin load failed",error);
+    }
+  }
+
+  if(!state.skinCanvas){
+    state.skinCanvas=createDefaultSkin();
+  }
+
+  setLocalSkinPreview(state.skinCanvas);
+
+  state.started=true;
+  state.paused=false;
+  state.viewMode="first";
+
+  $("joinScreen").classList.add("hidden");
+  $("hud").classList.remove("hidden");
+
+  player.x=.5;
+  player.y=0;
+  player.z=.5;
+  player.yaw=0;
+  player.pitch=0;
+  player.bodyYaw=0;
+  player.vy=0;
+
+  makeLocalAvatar();
+
+  renderHotbar();
+  updateViewUI();
+
+  try{
+    await onDisconnect(refs.player).remove();
+    await onDisconnect(refs.skin).remove();
+
+    await set(refs.player,{
+      name:state.name,
+      x:player.x,
+      y:player.y,
+      z:player.z,
+      yaw:player.yaw,
+      pitch:player.pitch,
+      bodyYaw:player.bodyYaw,
+      slim:state.slim
+    });
+
+    if(state.skinData){
+      await set(refs.skin,state.skinData);
+    }else{
+      await remove(refs.skin);
+    }
+  }catch(error){
+    console.error(error);
+    toast("プレイヤー情報の保存に失敗しました");
+  }
+
+  await sendChat(`${state.name} が参加しました`,true);
+
+  setTimeout(cleanOldChat,1000);
+
+  if(!chatCleanupTimer){
+    chatCleanupTimer=setInterval(cleanOldChat,CHAT_CLEAN_INTERVAL);
+  }
+
+  requestGamePointer();
+  toast("ワールドに参加しました");
+}
+
+$("joinButton").addEventListener("click",startGame);
+
+function handleMouseMove(event){
+  if(!state.started||state.paused||state.chatOpen||state.inventoryOpen)return;
+
+  if(document.pointerLockElement===renderer.domElement){
+    player.yaw-=event.movementX*.0021;
+    player.pitch-=event.movementY*.0021;
+    player.pitch=Math.max(-1.48,Math.min(1.48,player.pitch));
+    return;
+  }
+
+  if(!state.mouseDrag)return;
+
+  const dx=event.clientX-state.mouseX;
+  const dy=event.clientY-state.mouseY;
+
+  state.mouseX=event.clientX;
+  state.mouseY=event.clientY;
+
+  if(event.buttons===0){
+    state.mouseDrag=false;
+    return;
+  }
+
+  player.yaw-=dx*.004;
+  player.pitch-=dy*.004;
+
+  player.pitch=Math.max(-1.48,Math.min(1.48,player.pitch));
+}
+
+function handleMouseDown(event){
+  if(!state.started||state.paused||state.chatOpen||state.inventoryOpen||state.poseMode)return;
+  if(document.pointerLockElement!==renderer.domElement)return;
+
+  if(event.button===0)breakBlock();
+  if(event.button===2)placeBlock();
+}
+
+function viewModeName(){
+  if(state.viewMode==="first")return "一人称";
+  if(state.viewMode==="thirdBack")return "三人称後方";
+  return "三人称前方";
+}
+
+function updateViewUI(){
+  $("cameraLabel").textContent=viewModeName();
+  $("cameraButton").textContent=`視点切替: ${viewModeName()}`;
+  $("mobileViewButton").textContent=viewModeName();
+
+  if(firstPersonHands){
+    firstPersonHands.visible=state.viewMode==="first";
+  }
+
+  if(localAvatar){
+    localAvatar.root.visible=state.viewMode!=="first";
+  }
+}
+
+function toggleView(){
+  const modes=["first","thirdBack","thirdFront"];
+  const index=modes.indexOf(state.viewMode);
+
+  state.viewMode=modes[(index+1)%modes.length];
+
+  updateViewUI();
+  updateCamera();
+
+  toast(`${viewModeName()}視点`);
+}
+
+$("cameraButton").addEventListener("click",toggleView);
+
+function updateCamera(){
+  if(!camera)return;
+
+  if(state.viewMode==="first"){
+    camera.position.set(
+      player.x,
+      player.y+1.62,
+      player.z
+    );
+
+    camera.rotation.order="YXZ";
+    camera.rotation.set(player.pitch,player.yaw,0,"YXZ");
+  }else{
+    const distance=4.2;
+    const target=new THREE.Vector3(
+      player.x,
+      player.y+1.35,
+      player.z
+    );
+
+    const cosPitch=Math.cos(player.pitch);
+    const sinPitch=Math.sin(player.pitch);
+
+    const forward=new THREE.Vector3(
+      -Math.sin(player.yaw)*cosPitch,
+      sinPitch,
+      -Math.cos(player.yaw)*cosPitch
+    );
+
+    const direction=state.viewMode==="thirdBack"
+      ?forward.clone().negate()
+      :forward.clone();
+
+    const desired=target.clone().addScaledVector(direction,distance);
+    const rayDirection=desired.clone().sub(target).normalize();
+
+    raycaster.set(target,rayDirection);
+    raycaster.far=distance;
+
+    const worldObjects=[...blockMeshes.values()];
+    const hits=raycaster.intersectObjects(worldObjects,false);
+
+    let allowedDistance=distance;
+
+    if(hits.length){
+      allowedDistance=Math.max(.4,hits[0].distance-.28);
+    }
+
+    camera.position.copy(
+      target.clone().addScaledVector(rayDirection,allowedDistance)
+    );
+
+    camera.position.y=Math.max(.2,camera.position.y);
+    camera.lookAt(target);
+  }
+
+  if(localAvatar){
+    localAvatar.root.position.set(player.x,player.y,player.z);
+
+    setAvatarLook(
+      localAvatar,
+      player.yaw,
+      player.bodyYaw,
+      player.pitch
+    );
+
+    localAvatar.root.visible=state.viewMode!=="first";
+  }
+
+  if(firstPersonHands){
+    firstPersonHands.visible=state.viewMode==="first";
+  }
+}
+
+function intersectsCell(px,py,pz,cx,cz,cy){
+  const minX=cx-32;
+  const maxX=minX+1;
+  const minZ=cz-32;
+  const maxZ=minZ+1;
+  const minY=cy-1;
+  const maxY=cy;
+
+  return px+PLAYER_RADIUS>minX&&
+    px-PLAYER_RADIUS<maxX&&
+    pz+PLAYER_RADIUS>minZ&&
+    pz-PLAYER_RADIUS<maxZ&&
+    py+PLAYER_HEIGHT>minY&&
+    py<maxY;
+}
+
+function collidesAt(px,py,pz){
+  const minX=Math.floor(px-PLAYER_RADIUS+32);
+  const maxX=Math.floor(px+PLAYER_RADIUS+32);
+  const minZ=Math.floor(pz-PLAYER_RADIUS+32);
+  const maxZ=Math.floor(pz+PLAYER_RADIUS+32);
+  const minY=Math.max(1,Math.floor(py)+1);
+  const maxY=Math.min(MAX_HEIGHT,Math.ceil(py+PLAYER_HEIGHT));
+
+  for(let x=minX;x<=maxX;x++){
+    for(let z=minZ;z<=maxZ;z++){
+      if(!isInsideWorld(x,z))continue;
+
+      for(let y=minY;y<=maxY;y++){
+        if(
+          blockMeshes.has(cellKey(x,z,y))&&
+          intersectsCell(px,py,pz,x,z,y)
+        ){
+          return true;
+        }
+      }
+    }
+  }
+
+  return false;
+}
+
+function getMovementInput(){
+  const forward=
+    (keys.has("KeyW")?1:0)-
+    (keys.has("KeyS")?1:0)+state.touchMoveY;
+
+  const strafe=
+    (keys.has("KeyD")?1:0)-
+    (keys.has("KeyA")?1:0)+state.touchMoveX;
+
+  return {forward,strafe};
+}
+
+function movePlayer(dt){
+  const input=getMovementInput();
+  const forward=input.forward;
+  const strafe=input.strafe;
+
+  const sneak=
+    keys.has("ShiftLeft")||
+    keys.has("ShiftRight")||
+    state.touchSneak;
+
+  const speed=sneak?2.2:5.1;
+
+  const forwardX=-Math.sin(player.yaw);
+  const forwardZ=-Math.cos(player.yaw);
+  const rightX=Math.cos(player.yaw);
+  const rightZ=-Math.sin(player.yaw);
+
+  let moveX=forwardX*forward+rightX*strafe;
+  let moveZ=forwardZ*forward+rightZ*strafe;
+
+  const length=Math.hypot(moveX,moveZ);
+
+  if(length>0){
+    moveX/=length;
+    moveZ/=length;
+  }
+
+  player.moving=length>0?Math.min(1,length):0;
+
+  const nextX=player.x+moveX*speed*dt;
+
+  if(!collidesAt(nextX,player.y,player.z)){
+    player.x=nextX;
+  }
+
+  const nextZ=player.z+moveZ*speed*dt;
+
+  if(!collidesAt(player.x,player.y,nextZ)){
+    player.z=nextZ;
+  }
+
+  if(keys.has("Space")&&player.onGround){
+    player.vy=8.2;
+    player.onGround=false;
+  }
+
+  const oldY=player.y;
+
+  player.vy=Math.max(-35,player.vy-22*dt);
+
+  let nextY=oldY+player.vy*dt;
+
+  player.onGround=false;
+
+  const onFloor=
+    player.x-PLAYER_RADIUS<32&&
+    player.x+PLAYER_RADIUS>-32&&
+    player.z-PLAYER_RADIUS<32&&
+    player.z+PLAYER_RADIUS>-32;
+
+  if(onFloor&&player.vy<=0&&nextY<=0){
+    nextY=0;
+    player.vy=0;
+    player.onGround=true;
+  }else{
+    const minX=Math.floor(player.x-PLAYER_RADIUS+32);
+    const maxX=Math.floor(player.x+PLAYER_RADIUS+32);
+    const minZ=Math.floor(player.z-PLAYER_RADIUS+32);
+    const maxZ=Math.floor(player.z+PLAYER_RADIUS+32);
+    const lowY=Math.max(1,Math.floor(Math.min(oldY,nextY))-1);
+    const highY=Math.min(
+      MAX_HEIGHT,
+      Math.ceil(Math.max(oldY,nextY)+PLAYER_HEIGHT)+1
+    );
+
+    let landing=null;
+    let ceiling=null;
+
+    for(let x=minX;x<=maxX;x++){
+      for(let z=minZ;z<=maxZ;z++){
+        if(!isInsideWorld(x,z))continue;
+
+        for(let y=lowY;y<=highY;y++){
+          if(!blockMeshes.has(cellKey(x,z,y)))continue;
+
+          if(
+            !intersectsCell(player.x,Math.min(oldY,nextY),player.z,x,z,y)&&
+            !intersectsCell(player.x,Math.max(oldY,nextY),player.z,x,z,y)
+          ){
+            continue;
+          }
+
+          const top=y;
+          const bottom=y-1;
+
+          if(player.vy<=0&&oldY>=top-.001&&nextY<top){
+            if(landing===null||top>landing)landing=top;
+          }
+
+          if(
+            player.vy>0&&
+            oldY+PLAYER_HEIGHT<=bottom+.001&&
+            nextY+PLAYER_HEIGHT>bottom
+          ){
+            if(ceiling===null||bottom<ceiling)ceiling=bottom;
+          }
+        }
+      }
+    }
+
+    if(landing!==null){
+      nextY=landing;
+      player.vy=0;
+      player.onGround=true;
+    }else if(ceiling!==null){
+      nextY=ceiling-PLAYER_HEIGHT;
+      player.vy=0;
+    }
+  }
+
+  player.y=nextY;
+
+  if(player.y<-18){
+    player.x=.5;
+    player.y=0;
+    player.z=.5;
+    player.vy=0;
+    player.yaw=0;
+    player.pitch=0;
+    player.bodyYaw=0;
+    toast("奈落に落ちたためスポーン地点に戻りました");
+  }
+}
+
+function updateLocalBody(dt){
+  if(player.moving<=0)return;
+
+  const input=getMovementInput();
+
+  const fx=-Math.sin(player.yaw);
+  const fz=-Math.cos(player.yaw);
+  const rx=Math.cos(player.yaw);
+  const rz=-Math.sin(player.yaw);
+
+  const moveX=fx*input.forward+rx*input.strafe;
+  const moveZ=fz*input.forward+rz*input.strafe;
+
+  if(Math.hypot(moveX,moveZ)<.001)return;
+
+  const targetYaw=Math.atan2(-moveX,-moveZ);
+  const factor=1-Math.exp(-8*dt);
+
+  player.bodyYaw+=angleDifference(targetYaw,player.bodyYaw)*factor;
+}
+
+function updateRemotePlayers(dt){
+  for(const remote of remotePlayers.values()){
+    const oldX=remote.x;
+    const oldZ=remote.z;
+    const factor=1-Math.exp(-13*dt);
+
+    remote.x+=(remote.targetX-remote.x)*factor;
+    remote.y+=(remote.targetY-remote.y)*factor;
+    remote.z+=(remote.targetZ-remote.z)*factor;
+
+    remote.yaw+=angleDifference(remote.targetYaw,remote.yaw)*factor;
+    remote.pitch+=(remote.targetPitch-remote.pitch)*factor;
+    remote.bodyYaw+=angleDifference(remote.targetBodyYaw,remote.bodyYaw)*factor;
+
+    remote.moving=Math.min(
+      1,
+      Math.hypot(remote.x-oldX,remote.z-oldZ)/Math.max(dt,.001)/4
+    );
+
+    remote.avatar.root.position.set(remote.x,remote.y,remote.z);
+
+    setAvatarLook(
+      remote.avatar,
+      remote.yaw,
+      remote.bodyYaw,
+      remote.pitch
+    );
+  }
+}
+
+function syncPlayer(force=false){
+  if(!refs.player)return;
+
+  const now=performance.now();
+
+  const current={
+    x:Number(player.x.toFixed(3)),
+    y:Number(player.y.toFixed(3)),
+    z:Number(player.z.toFixed(3)),
+    yaw:Number(player.yaw.toFixed(3)),
+    pitch:Number(player.pitch.toFixed(3)),
+    bodyYaw:Number(player.bodyYaw.toFixed(3))
+  };
+
+  if(!force&&state.lastSent){
+    const moved=
+      Math.abs(current.x-state.lastSent.x)>.015||
+      Math.abs(current.y-state.lastSent.y)>.015||
+      Math.abs(current.z-state.lastSent.z)>.015||
+      Math.abs(angleDifference(current.yaw,state.lastSent.yaw))>.018||
+      Math.abs(current.pitch-state.lastSent.pitch)>.018||
+      Math.abs(angleDifference(current.bodyYaw,state.lastSent.bodyYaw))>.018;
+
+    if(!moved&&now-state.networkTime<1800)return;
+  }
+
+  state.lastSent=current;
+  state.networkTime=now;
+
+  update(refs.player,current).catch(error=>{
+    console.warn("Player sync failed",error);
+  });
+}
+
+function getTargetHit(){
+  raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+
+  const objects=[...blockMeshes.values(),floorMesh];
+  const hits=raycaster.intersectObjects(objects,false);
+
+  return hits.length?hits[0]:null;
+}
+
+function getPlacementCell(hit){
+  if(hit.object.userData.ground){
+    return {
+      x:Math.floor(hit.point.x+32),
+      z:Math.floor(hit.point.z+32),
+      y:1
+    };
+  }
+
+  const cell=hit.object.userData.cell;
+
+  if(!cell||!hit.face)return null;
+
+  const normal=hit.face.normal.clone();
+
+  const normalMatrix=new THREE.Matrix3().getNormalMatrix(
+    hit.object.matrixWorld
+  );
+
+  normal.applyMatrix3(normalMatrix).normalize();
+
+  return {
+    x:cell.x+Math.round(normal.x),
+    z:cell.z+Math.round(normal.z),
+    y:cell.y+Math.round(normal.y)
+  };
+}
+
+async function breakBlock(){
+  const hit=getTargetHit();
+
+  if(!hit||hit.object.userData.ground)return;
+
+  const cell=hit.object.userData.cell;
+
+  if(!cell)return;
+
+  if(isProtected(cell.x,cell.z)){
+    toast("スポーン地点周辺は保護されています");
+    return;
+  }
+
+  try{
+    await remove(
+      ref(
+        state.db,
+        `${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`
+      )
+    );
+  }catch(error){
+    console.error(error);
+    toast(`破壊失敗: ${error.code||"不明なエラー"}`);
+  }
+}
+
+async function placeBlock(){
+  if(!state.selectedBlock){
+    toast("何も持っていません");
+    return;
+  }
+
+  const hit=getTargetHit();
+
+  if(!hit){
+    toast("ブロックを置く場所を見てください");
+    return;
+  }
+
+  const cell=getPlacementCell(hit);
+
+  if(!cell){
+    toast("設置位置を取得できませんでした");
+    return;
+  }
+
+  if(!isInsideWorld(cell.x,cell.z)){
+    toast("ワールドの外には置けません");
+    return;
+  }
+
+  if(!Number.isInteger(cell.y)||cell.y<1||cell.y>MAX_HEIGHT){
+    toast("建築上限は128ブロックです");
+    return;
+  }
+
+  if(isProtected(cell.x,cell.z)){
+    toast("スポーン地点周辺は保護されています");
+    return;
+  }
+
+  if(blockMeshes.has(cellKey(cell.x,cell.z,cell.y))){
+    toast("そこにはすでにブロックがあります");
+    return;
+  }
+
+  if(intersectsCell(
+    player.x,player.y,player.z,
+    cell.x,cell.z,cell.y
+  )){
+    toast("自分の体と重なる場所には置けません");
+    return;
+  }
+
+  for(const remote of remotePlayers.values()){
+    if(intersectsCell(
+      remote.targetX,remote.targetY,remote.targetZ,
+      cell.x,cell.z,cell.y
+    )){
+      toast("プレイヤーと重なる場所には置けません");
+      return;
+    }
+  }
+
+  const blockRef=ref(
+    state.db,
+    `${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`
+  );
+
+  try{
+    const result=await runTransaction(
+      blockRef,
+      current=>{
+        if(current===null){
+          return {
+            t:state.selectedBlock,
+            u:state.uid
+          };
+        }
+
+        return;
+      },
+      {applyLocally:false}
+    );
+
+    if(!result.committed){
+      toast("そこにはすでにブロックがあります");
+    }
+  }catch(error){
+    console.error("Block transaction failed",error);
+    toast(`設置失敗: ${error.code||error.message||"Firebaseエラー"}`);
+  }
+}
+
+function selectedBlockName(){
+  if(!state.selectedBlock){
+    return "何も持っていない";
+  }
+
+  if(state.selectedBlock.startsWith("custom_")){
+    return customDefinitions.get(state.selectedBlock.slice(7))?.name||"カスタムブロック";
+  }
+
+  return blockInfo[state.selectedBlock]?.name||"ブロック";
+}
+
+function shadeColor(hex,factor){
+  const value=hex.replace("#","");
+
+  const r=Math.max(0,Math.min(255,Math.round(parseInt(value.slice(0,2),16)*factor)));
+  const g=Math.max(0,Math.min(255,Math.round(parseInt(value.slice(2,4),16)*factor)));
+  const b=Math.max(0,Math.min(255,Math.round(parseInt(value.slice(4,6),16)*factor)));
+
+  return `rgb(${r},${g},${b})`;
+}
+
+function drawBlockIcon(canvas,type){
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  let color=blockInfo[type]?.color||"#898989";
+
+  if(type?.startsWith("custom_"))color="#898989";
+
+  const w=canvas.width;
+  const h=canvas.height;
+  const cx=w/2;
+  const topY=2;
+  const sideY=h*.48;
+  const bottomY=h-2;
+  const halfW=w*.43;
+  const topH=h*.22;
+
+  ctx.beginPath();
+  ctx.moveTo(cx,topY);
+  ctx.lineTo(cx+halfW,topY+topH);
+  ctx.lineTo(cx,sideY);
+  ctx.lineTo(cx-halfW,topY+topH);
+  ctx.closePath();
+  ctx.fillStyle=shadeColor(color,1.25);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(cx-halfW,topY+topH);
+  ctx.lineTo(cx,sideY);
+  ctx.lineTo(cx,bottomY);
+  ctx.lineTo(cx-halfW,sideY+topH);
+  ctx.closePath();
+  ctx.fillStyle=shadeColor(color,.72);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(cx,sideY);
+  ctx.lineTo(cx+halfW,topY+topH);
+  ctx.lineTo(cx+halfW,sideY+topH);
+  ctx.lineTo(cx,bottomY);
+  ctx.closePath();
+  ctx.fillStyle=shadeColor(color,.52);
+  ctx.fill();
+
+  if(type?.startsWith("custom_")){
+    const custom=customDefinitions.get(type.slice(7));
+
+    if(custom?.image){
+      const image=new Image();
+
+      image.onload=()=>{
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx,topY);
+        ctx.lineTo(cx+halfW,topY+topH);
+        ctx.lineTo(cx,sideY);
+        ctx.lineTo(cx-halfW,topY+topH);
+        ctx.closePath();
+        ctx.clip();
+        ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(image,cx-halfW,topY,halfW*2,sideY-topY);
+        ctx.restore();
+      };
+
+      image.src=custom.image;
+    }
+  }
+}
+
+function renderHotbar(){
+  const container=$("hotbar");
+  container.replaceChildren();
+
+  for(let i=0;i<9;i++){
+    const type=state.hotbar[i]||null;
+    const button=document.createElement("button");
+
+    button.className="hotbarSlot"+(
+      i===state.hotbarIndex?" selected":""
+    );
+
+    const number=document.createElement("span");
+    number.className="slotNumber";
+    number.textContent=String(i+1);
+    button.appendChild(number);
+
+    if(type){
+      const canvas=document.createElement("canvas");
+      canvas.width=34;
+      canvas.height=34;
+      drawBlockIcon(canvas,type);
+      button.appendChild(canvas);
+    }
+
+    button.addEventListener("click",()=>{
+      selectHotbar(i);
+    });
+
+    container.appendChild(button);
+  }
+
+  saveStorage("voxel-hotbar",state.hotbar);
+}
+
+function selectHotbar(index){
+  if(index<0||index>=9)return;
+
+  state.hotbarIndex=index;
+  state.selectedBlock=state.hotbar[index]||null;
+
+  renderHotbar();
+  updateHeldItem();
+}
+
+function chooseBlock(type){
+  state.hotbar[state.hotbarIndex]=type;
+  state.selectedBlock=type;
+
+  renderHotbar();
+  updateHeldItem();
+
+  toast(`${selectedBlockName()}を設定しました`);
+}
+
+function renderInventoryBlocks(){
+  const grid=$("inventoryGrid");
+
+  if(!grid)return;
+
+  grid.replaceChildren();
+
+  for(const [type,info] of Object.entries(blockInfo)){
+    const button=document.createElement("button");
+    button.className="inventoryChoice";
+
+    const canvas=document.createElement("canvas");
+    canvas.width=34;
+    canvas.height=34;
+
+    drawBlockIcon(canvas,type);
+
+    const name=document.createElement("span");
+    name.textContent=info.name;
+
+    button.append(canvas,name);
+
+    button.addEventListener("click",()=>{
+      chooseBlock(type);
+      closeBlockPicker();
+    });
+
+    grid.appendChild(button);
+  }
+
+  for(const [id,data] of customDefinitions){
+    const type=`custom_${id}`;
+    const button=document.createElement("button");
+    button.className="inventoryChoice";
+
+    const canvas=document.createElement("canvas");
+    canvas.width=34;
+    canvas.height=34;
+
+    drawBlockIcon(canvas,type);
+
+    const name=document.createElement("span");
+    name.textContent=data.name;
+
+    button.append(canvas,name);
+
+    button.addEventListener("click",()=>{
+      chooseBlock(type);
+      closeBlockPicker();
+    });
+
+    grid.appendChild(button);
+  }
+}
+
+function openBlockPicker(){
+  if(!state.started||state.paused||state.poseMode)return;
+
+  state.inventoryOpen=true;
+  keys.clear();
+
+  $("blockPicker").classList.remove("hidden");
+
+  renderInventoryBlocks();
+
+  if(document.pointerLockElement){
+    document.exitPointerLock();
+  }
+}
+
+function closeBlockPicker(){
+  state.inventoryOpen=false;
+  $("blockPicker").classList.add("hidden");
+
+  if(state.started&&!state.paused&&!state.poseMode){
+    requestGamePointer();
+  }
+}
+
+$("blockListButton").addEventListener("click",openBlockPicker);
+$("closeBlockPicker").addEventListener("click",closeBlockPicker);
+
+$("clearHotbarSlot").addEventListener("click",()=>{
+  state.hotbar[state.hotbarIndex]=null;
+  state.selectedBlock=null;
+
+  renderHotbar();
+  updateHeldItem();
+
+  toast("選択中の枠を空にしました");
+  closeBlockPicker();
+});
+
+function openChat(){
+  if(!state.started||state.paused||state.inventoryOpen||state.poseMode)return;
+
+  state.chatOpen=true;
+  $("chatForm").classList.add("open");
+
+  if(document.pointerLockElement){
+    document.exitPointerLock();
+  }
+
+  $("chatInput").focus();
+}
+
+function closeChat(){
+  state.chatOpen=false;
+  $("chatForm").classList.remove("open");
+  $("chatInput").blur();
+
+  if(state.started&&!state.paused&&!state.inventoryOpen&&!state.poseMode){
+    requestGamePointer();
+  }
+}
+
+$("chatForm").addEventListener("submit",event=>{
+  event.preventDefault();
+
+  const value=$("chatInput").value;
+  $("chatInput").value="";
+
+  closeChat();
+  sendChat(value,false);
+});
+
+$("chatInput").addEventListener("keydown",event=>{
+  if(event.key==="Escape"){
+    event.preventDefault();
+    closeChat();
+  }
+});
+
+function openPause(){
+  if(!state.started||state.poseMode)return;
+
+  state.paused=true;
+  state.chatOpen=false;
+  state.inventoryOpen=false;
+
+  $("chatForm").classList.remove("open");
+  $("blockPicker").classList.add("hidden");
+  $("pauseScreen").classList.remove("hidden");
+  $("pauseName").value=state.name;
+
+  if(document.pointerLockElement){
+    document.exitPointerLock();
+  }
+
+  keys.clear();
+
+  state.touchMoveX=0;
+  state.touchMoveY=0;
+  state.touchSneak=false;
+}
+
+function closePause(){
+  state.paused=false;
+  $("pauseScreen").classList.add("hidden");
+  requestGamePointer();
+}
+
+$("resumeButton").addEventListener("click",closePause);
+
+$("applyName").addEventListener("click",async()=>{
+  try{
+    await changePlayerName($("pauseName").value);
+  }catch(error){
+    console.error(error);
+    toast("名前を変更できませんでした");
+  }
+});
+
+$("resetSkin").addEventListener("click",async()=>{
+  state.skinCanvas=createDefaultSkin();
+  state.skinData=null;
+  state.slim=false;
+  state.legacySkin=false;
+
+  setLocalSkinPreview(state.skinCanvas);
+
+  $("skinTypeLabel").textContent="デフォルトスキン";
+  $("skinFormatLabel").textContent="白いデフォルトスキン";
+
+  if(state.started){
+    await remove(refs.skin).catch(()=>{});
+    await update(refs.player,{slim:false}).catch(()=>{});
+    makeLocalAvatar();
+  }
+
+  toast("白いデフォルトスキンに戻しました");
+});
+
+for(const button of document.querySelectorAll(".tabButton")){
+  button.addEventListener("click",()=>{
+    for(const item of document.querySelectorAll(".tabButton")){
+      item.classList.toggle("active",item===button);
+    }
+
+    for(const panel of document.querySelectorAll(".tabContent")){
+      panel.classList.toggle("hidden",panel.id!==`tab-${button.dataset.tab}`);
+    }
+  });
+}
+
+function applyCurrentPose(){
+  if(!localAvatar)return;
+
+  localAvatar.pose=cloneData(state.currentPose);
+
+  applyPoseTransforms(localAvatar);
+
+  setAvatarLook(
+    localAvatar,
+    player.yaw,
+    player.bodyYaw,
+    player.pitch
+  );
+}
+
+function selectedPoseData(){
+  return state.currentPose[state.selectedPosePart];
+}
+
+const poseFields=[
+  {id:"posePX",group:"p",index:0,output:"posePXValue"},
+  {id:"posePY",group:"p",index:1,output:"posePYValue"},
+  {id:"posePZ",group:"p",index:2,output:"posePZValue"},
+  {id:"poseRX",group:"r",index:0,output:"poseRXValue"},
+  {id:"poseRY",group:"r",index:1,output:"poseRYValue"},
+  {id:"poseRZ",group:"r",index:2,output:"poseRZValue"},
+  {id:"poseSX",group:"s",index:0,output:"poseSXValue"},
+  {id:"poseSY",group:"s",index:1,output:"poseSYValue"},
+  {id:"poseSZ",group:"s",index:2,output:"poseSZValue"}
+];
+
+function refreshPoseControls(){
+  const data=selectedPoseData();
+
+  for(const field of poseFields){
+    const value=field.group==="r"
+      ?data[field.group][field.index]*180/Math.PI
+      :data[field.group][field.index];
+
+    $(field.id).value=String(value);
+    $(field.output).textContent=Number(value).toFixed(2);
+  }
+
+  $("posePartSelect").value=state.selectedPosePart;
+}
+
+function setSelectedPosePart(part){
+  if(!PART_KEYS.includes(part))return;
+
+  state.selectedPosePart=part;
+  $("posePartSelect").value=part;
+
+  refreshPoseControls();
+
+  toast(`${PART_NAMES[part]}を選択しました`);
+}
+
+$("posePartSelect").addEventListener("change",event=>{
+  setSelectedPosePart(event.target.value);
+});
+
+for(const field of poseFields){
+  $(field.id).addEventListener("input",()=>{
+    const data=selectedPoseData();
+
+    let value=Number($(field.id).value);
+
+    if(field.group==="r"){
+      value=value*Math.PI/180;
+    }
+
+    data[field.group][field.index]=value;
+
+    $(field.output).textContent=Number($(field.id).value).toFixed(2);
+
+    applyCurrentPose();
+  });
+}
+
+function selectPosePartFromClick(event){
+  if(!state.poseMode||!localAvatar)return;
+
+  const rect=renderer.domElement.getBoundingClientRect();
+
+  const pointer=new THREE.Vector2(
+    ((event.clientX-rect.left)/rect.width)*2-1,
+    -((event.clientY-rect.top)/rect.height)*2+1
+  );
+
+  raycaster.setFromCamera(pointer,camera);
+
+  const hits=raycaster.intersectObject(localAvatar.root,true);
+
+  if(!hits.length)return;
+
+  let object=hits[0].object;
+  let part=null;
+
+  while(object&&object!==localAvatar.root){
+    if(object.userData.posePart){
+      part=object.userData.posePart;
+      break;
+    }
+    object=object.parent;
+  }
+
+  if(part){
+    setSelectedPosePart(part);
+  }
+}
+
+function renderSavedPoses(){
+  const select=$("savedPoseSelect");
+  select.replaceChildren();
+
+  for(const pose of state.savedPoses){
+    const option=document.createElement("option");
+    option.value=pose.id;
+    option.textContent=pose.name;
+    select.appendChild(option);
+  }
+
+  if(!state.savedPoses.length){
+    const option=document.createElement("option");
+    option.value="";
+    option.textContent="保存されたポーズはありません";
+    select.appendChild(option);
+  }
+}
+
+function renderSavedAnimations(){
+  const select=$("savedAnimationSelect");
+  select.replaceChildren();
+
+  for(const animation of state.savedAnimations){
+    const option=document.createElement("option");
+    option.value=animation.id;
+    option.textContent=animation.name;
+    select.appendChild(option);
+  }
+
+  if(!state.savedAnimations.length){
+    const option=document.createElement("option");
+    option.value="";
+    option.textContent="保存されたアニメーションはありません";
+    select.appendChild(option);
+  }
+}
+
+$("savePose").addEventListener("click",()=>{
+  const name=$("poseNameInput").value.trim()||"ポーズ";
+
+  const pose={
+    id:crypto.randomUUID(),
+    name,
+    data:cloneData(state.currentPose)
+  };
+
+  state.savedPoses.push(pose);
+
+  saveStorage("voxel-saved-poses",state.savedPoses);
+  renderSavedPoses();
+
+  toast(`${name}を保存しました`);
+});
+
+$("loadPose").addEventListener("click",()=>{
+  const id=$("savedPoseSelect").value;
+  const pose=state.savedPoses.find(item=>item.id===id);
+
+  if(!pose)return;
+
+  state.currentPose=cloneData(pose.data);
+
+  applyCurrentPose();
+  refreshPoseControls();
+
+  toast(`${pose.name}を読み込みました`);
+});
+
+$("deletePose").addEventListener("click",()=>{
+  const id=$("savedPoseSelect").value;
+
+  state.savedPoses=state.savedPoses.filter(item=>item.id!==id);
+
+  saveStorage("voxel-saved-poses",state.savedPoses);
+  renderSavedPoses();
+
+  toast("ポーズを削除しました");
+});
+
+$("resetPose").addEventListener("click",()=>{
+  state.currentPose=makeDefaultPose();
+
+  applyCurrentPose();
+  refreshPoseControls();
+
+  toast("ポーズをリセットしました");
+});
+
+function addAnimationFrame(){
+  const duration=Number($("frameDuration").value)||500;
+
+  state.animationFrames.push({
+    duration,
+    pose:cloneData(state.currentPose)
+  });
+
+  $("frameInfo").textContent=`コマ: ${state.animationFrames.length}`;
+
+  toast(`${state.animationFrames.length}コマ目を追加しました`);
+}
+
+$("addFrame").addEventListener("click",addAnimationFrame);
+
+$("clearFrames").addEventListener("click",()=>{
+  stopAnimation();
+
+  state.animationFrames=[];
+
+  $("frameInfo").textContent="コマ: 0";
+
+  toast("コマを全消去しました");
+});
+
+function interpolatePose(a,b,t){
+  const result=makeDefaultPose();
+
+  for(const key of PART_KEYS){
+    for(let i=0;i<3;i++){
+      result[key].p[i]=THREE.MathUtils.lerp(a[key].p[i],b[key].p[i],t);
+      result[key].r[i]=THREE.MathUtils.lerp(a[key].r[i],b[key].r[i],t);
+      result[key].s[i]=THREE.MathUtils.lerp(a[key].s[i],b[key].s[i],t);
+    }
+  }
+
+  return result;
+}
+
+function updateAnimation(dt){
+  if(!state.animationPlaying||state.animationFrames.length<2)return;
+
+  const frames=state.animationFrames;
+  let current=frames[state.animationIndex];
+  let next=frames[(state.animationIndex+1)%frames.length];
+
+  if(!current||!next){
+    stopAnimation();
+    return;
+  }
+
+  state.animationElapsed+=dt*1000;
+
+  const duration=Math.max(1,current.duration);
+  const progress=Math.min(1,state.animationElapsed/duration);
+
+  state.currentPose=interpolatePose(
+    current.pose,
+    next.pose,
+    progress
+  );
+
+  applyCurrentPose();
+
+  if(state.animationElapsed>=duration){
+    state.animationElapsed=0;
+    state.animationIndex=(state.animationIndex+1)%frames.length;
+  }
+}
+
+function playAnimation(){
+  if(state.animationFrames.length<2){
+    toast("アニメーションには2コマ以上必要です");
+    return;
+  }
+
+  state.animationIndex=0;
+  state.animationElapsed=0;
+  state.animationPlaying=true;
+
+  toast("アニメーションを再生します");
+}
+
+function stopAnimation(){
+  state.animationPlaying=false;
+  state.animationElapsed=0;
+}
+
+$("playAnimation").addEventListener("click",playAnimation);
+$("stopAnimation").addEventListener("click",()=>{
+  stopAnimation();
+  toast("アニメーションを停止しました");
+});
+
+$("saveAnimation").addEventListener("click",()=>{
+  if(state.animationFrames.length<2){
+    toast("2コマ以上追加してください");
+    return;
+  }
+
+  const name=$("animationName").value.trim()||"アニメーション";
+
+  const animation={
+    id:crypto.randomUUID(),
+    name,
+    frames:cloneData(state.animationFrames)
+  };
+
+  state.savedAnimations.push(animation);
+
+  saveStorage("voxel-saved-animations",state.savedAnimations);
+  renderSavedAnimations();
+
+  toast(`${name}を保存しました`);
+});
+
+$("loadAnimation").addEventListener("click",()=>{
+  const id=$("savedAnimationSelect").value;
+
+  const animation=state.savedAnimations.find(item=>item.id===id);
+
+  if(!animation)return;
+
+  stopAnimation();
+
+  state.animationFrames=cloneData(animation.frames);
+  state.animationIndex=0;
+  state.animationElapsed=0;
+  state.currentAnimationName=animation.name;
+
+  $("animationName").value=animation.name;
+  $("frameInfo").textContent=`コマ: ${state.animationFrames.length}`;
+
+  if(state.animationFrames[0]){
+    state.currentPose=cloneData(state.animationFrames[0].pose);
+    applyCurrentPose();
+    refreshPoseControls();
+  }
+
+  toast(`${animation.name}を読み込みました`);
+});
+
+$("deleteAnimation").addEventListener("click",()=>{
+  const id=$("savedAnimationSelect").value;
+
+  state.savedAnimations=state.savedAnimations.filter(item=>item.id!==id);
+
+  saveStorage("voxel-saved-animations",state.savedAnimations);
+  renderSavedAnimations();
+
+  toast("アニメーションを削除しました");
+});
+
+function openPoseMode(){
+  if(!state.started)return;
+
+  state.paused=false;
+  state.inventoryOpen=false;
+  state.poseMode=true;
+
+  $("pauseScreen").classList.add("hidden");
+  $("blockPicker").classList.add("hidden");
+  $("poseEditor").classList.remove("hidden");
+
+  keys.clear();
+
+  state.viewMode="thirdBack";
+
+  if(document.pointerLockElement){
+    document.exitPointerLock();
+  }
+
+  updateViewUI();
+  updateCamera();
+  refreshPoseControls();
+  renderSavedPoses();
+  renderSavedAnimations();
+
+  toast("キャラクターの部位をクリックして選択");
+}
+
+function closePoseMode(){
+  state.poseMode=false;
+  $("poseEditor").classList.add("hidden");
+
+  stopAnimation();
+
+  if(state.started&&!state.paused){
+    requestGamePointer();
+  }
+}
+
+$("openPoseEditor").addEventListener("click",openPoseMode);
+$("closePoseEditor").addEventListener("click",closePoseMode);
+
+function setupMobileControls(){
+  const stick=$("moveStick");
+  const knob=$("stickKnob");
+
+  function updateStick(event){
+    const rect=stick.getBoundingClientRect();
+
+    const centerX=rect.left+rect.width/2;
+    const centerY=rect.top+rect.height/2;
+    const maxDistance=rect.width*.34;
+
+    let dx=event.clientX-centerX;
+    let dy=event.clientY-centerY;
+
+    const distance=Math.hypot(dx,dy);
+
+    if(distance>maxDistance){
+      dx=dx/distance*maxDistance;
+      dy=dy/distance*maxDistance;
+    }
+
+    state.touchMoveX=dx/maxDistance;
+    state.touchMoveY=-dy/maxDistance;
+
+    knob.style.transform=`translate(${dx}px,${dy}px)`;
+  }
+
+  function resetStick(){
+    state.touchMoveX=0;
+    state.touchMoveY=0;
+    state.mobileStickPointer=null;
+    knob.style.transform="";
+  }
+
+  stick.addEventListener("pointerdown",event=>{
+    if(!state.started||state.paused||state.inventoryOpen||state.poseMode)return;
+    if(state.mobileStickPointer!==null)return;
+
+    state.mobileStickPointer=event.pointerId;
+
+    stick.setPointerCapture(event.pointerId);
+    updateStick(event);
+
+    event.preventDefault();
+  });
+
+  stick.addEventListener("pointermove",event=>{
+    if(state.mobileStickPointer!==event.pointerId)return;
+
+    updateStick(event);
+    event.preventDefault();
+  });
+
+  stick.addEventListener("pointerup",event=>{
+    if(state.mobileStickPointer===event.pointerId){
+      resetStick();
+    }
+  });
+
+  stick.addEventListener("pointercancel",resetStick);
+
+  const lookArea=$("lookArea");
+
+  let touchStartX=0;
+  let touchStartY=0;
+  let touchMoved=false;
+
+  lookArea.addEventListener("pointerdown",event=>{
+    if(!state.started||state.paused||state.chatOpen||state.inventoryOpen||state.poseMode)return;
+    if(event.pointerType!=="touch")return;
+    if(state.mobileLookPointer!==null)return;
+
+    state.mobileLookPointer=event.pointerId;
+    state.mobileLookX=event.clientX;
+    state.mobileLookY=event.clientY;
+
+    touchStartX=event.clientX;
+    touchStartY=event.clientY;
+    touchMoved=false;
+
+    lookArea.setPointerCapture(event.pointerId);
+
+    event.preventDefault();
+  });
+
+  lookArea.addEventListener("pointermove",event=>{
+    if(state.mobileLookPointer!==event.pointerId)return;
+
+    const dx=event.clientX-state.mobileLookX;
+    const dy=event.clientY-state.mobileLookY;
+
+    state.mobileLookX=event.clientX;
+    state.mobileLookY=event.clientY;
+
+    if(Math.abs(event.clientX-touchStartX)+Math.abs(event.clientY-touchStartY)>8){
+      touchMoved=true;
+    }
+
+    player.yaw-=dx*.004;
+    player.pitch-=dy*.004;
+
+    player.pitch=Math.max(-1.48,Math.min(1.48,player.pitch));
+
+    event.preventDefault();
+  });
+
+  function finishLook(event){
+    if(state.mobileLookPointer!==event.pointerId)return;
+
+    state.mobileLookPointer=null;
+
+    const moved=Math.hypot(
+      event.clientX-touchStartX,
+      event.clientY-touchStartY
+    );
+
+    if(!touchMoved&&moved<10){
+      if(state.mobileActionMode==="break"){
+        breakBlock();
+      }else{
+        placeBlock();
+      }
+    }
+  }
+
+  lookArea.addEventListener("pointerup",finishLook);
+  lookArea.addEventListener("pointercancel",event=>{
+    if(state.mobileLookPointer===event.pointerId){
+      state.mobileLookPointer=null;
+    }
+  });
+
+  $("mobileJump").addEventListener("pointerdown",event=>{
+    event.preventDefault();
+
+    if(state.started&&!state.paused&&!state.inventoryOpen){
+      keys.add("Space");
+    }
+  });
+
+  $("mobileJump").addEventListener("pointerup",()=>{
+    keys.delete("Space");
+  });
+
+  $("mobileJump").addEventListener("pointercancel",()=>{
+    keys.delete("Space");
+  });
+
+  $("mobileSneak").addEventListener("click",()=>{
+    state.touchSneak=!state.touchSneak;
+
+    $("mobileSneak").textContent=state.touchSneak
+      ?"スニーク ON"
+      :"スニーク OFF";
+
+    $("mobileSneak").classList.toggle("active",state.touchSneak);
+  });
+
+  $("mobileMode").addEventListener("click",()=>{
+    state.mobileActionMode=state.mobileActionMode==="break"
+      ?"place"
+      :"break";
+
+    $("mobileMode").textContent=state.mobileActionMode==="break"
+      ?"破壊モード"
+      :"設置モード";
+
+    $("mobileMode").classList.toggle(
+      "active",
+      state.mobileActionMode==="place"
+    );
+
+    toast(state.mobileActionMode==="break"
+      ?"画面をタップして破壊"
+      :"画面をタップして設置"
+    );
+  });
+
+  $("mobileChat").addEventListener("click",openChat);
+  $("mobileMenuButton").addEventListener("click",openPause);
+  $("mobileViewButton").addEventListener("click",toggleView);
+}
+
+document.addEventListener("keydown",event=>{
+  if(event.code==="Escape"){
+    if(state.chatOpen){
+      event.preventDefault();
+      closeChat();
+      return;
+    }
+
+    if(state.inventoryOpen){
+      event.preventDefault();
+      closeBlockPicker();
+      return;
+    }
+
+    if(state.poseMode){
+      event.preventDefault();
+      closePoseMode();
+      return;
+    }
+
+    if(state.started){
+      event.preventDefault();
+
+      if(state.paused){
+        closePause();
+      }else{
+        openPause();
+      }
+    }
+
+    return;
+  }
+
+  if(state.chatOpen||state.paused||state.inventoryOpen||!state.started)return;
+
+  if(event.code==="Enter"){
+    event.preventDefault();
+    openChat();
+    return;
+  }
+
+  if(event.code==="KeyV"){
+    toggleView();
+    return;
+  }
+
+  if(/^Digit[1-9]$/.test(event.code)){
+    selectHotbar(Number(event.code.slice(5))-1);
+    return;
+  }
+
+  if([
+    "KeyW","KeyA","KeyS","KeyD",
+    "Space","ShiftLeft","ShiftRight"
+  ].includes(event.code)){
+    event.preventDefault();
+    keys.add(event.code);
+  }
+});
+
+document.addEventListener("keyup",event=>{
+  keys.delete(event.code);
+});
+
+window.addEventListener("blur",()=>{
+  keys.clear();
+
+  state.touchSneak=false;
+  state.touchMoveX=0;
+  state.touchMoveY=0;
+  state.mouseDrag=false;
+
+  $("mobileSneak").textContent="スニーク OFF";
+  $("mobileSneak").classList.remove("active");
+});
+
+function animate(now){
+  requestAnimationFrame(animate);
+
+  const dt=Math.min(
+    .05,
+    Math.max(0,(now-state.lastFrame)/1000)
+  );
+
+  state.lastFrame=now;
+
+  if(state.started&&!state.paused&&!state.inventoryOpen){
+    if(!state.poseMode){
+      movePlayer(dt);
+      updateLocalBody(dt);
+    }
+
+    state.movementTime+=dt;
+
+    updateAnimation(dt);
+
+    if(localAvatar){
+      localAvatar.root.position.set(player.x,player.y,player.z);
+
+      setAvatarLook(
+        localAvatar,
+        player.yaw,
+        player.bodyYaw,
+        player.pitch
+      );
+
+      if(!state.animationPlaying&&!state.poseMode){
+        const walk=Math.sin(state.movementTime*10)*player.moving*.65;
+
+        localAvatar.parts.rightArm.rotation.x+=walk;
+        localAvatar.parts.leftArm.rotation.x-=walk;
+        localAvatar.parts.rightLeg.rotation.x-=walk;
+        localAvatar.parts.leftLeg.rotation.x+=walk;
+      }
+    }
+
+    if(firstPersonHands){
+      firstPersonHands.rotation.x=player.moving>0
+        ?Math.sin(state.movementTime*10)*.035
+        :0;
+    }
+
+    updateCamera();
+    updateRemotePlayers(dt);
+    syncPlayer();
+  }
+
+  renderer.render(scene,camera);
+}
+
+function editorCell(event){
+  const rect=editorCanvas.getBoundingClientRect();
+
+  const x=Math.max(
+    0,
+    Math.min(15,Math.floor((event.clientX-rect.left)/rect.width*16))
+  );
+
+  const y=Math.max(
+    0,
+    Math.min(15,Math.floor((event.clientY-rect.top)/rect.height*16))
+  );
+
+  return {x,y};
+}
+
+function useEditorTool(event){
+  const {x,y}=editorCell(event);
+
+  if(state.tool==="picker"){
+    const pixel=editorContext.getImageData(x,y,1,1).data;
+
+    if(pixel[3]>0){
+      const hex="#"+[pixel[0],pixel[1],pixel[2]]
+        .map(v=>v.toString(16).padStart(2,"0"))
+        .join("");
+
+      $("toolColor").value=hex;
+      state.drawColor=hex;
+    }
+
+    return;
+  }
+
+  if(state.tool==="eraser"){
+    editorContext.clearRect(x,y,1,1);
+    return;
+  }
+
+  editorContext.fillStyle=state.drawColor;
+  editorContext.fillRect(x,y,1,1);
+}
+
+editorCanvas=$("pixelCanvas");
+editorContext=editorCanvas.getContext("2d",{willReadFrequently:true});
+editorContext.imageSmoothingEnabled=false;
+
+editorCanvas.addEventListener("pointerdown",event=>{
+  state.drawPointer=true;
+  editorCanvas.setPointerCapture(event.pointerId);
+  useEditorTool(event);
+});
+
+editorCanvas.addEventListener("pointermove",event=>{
+  if(state.drawPointer&&state.tool!=="picker"){
+    useEditorTool(event);
+  }
+});
+
+editorCanvas.addEventListener("pointerup",()=>state.drawPointer=false);
+editorCanvas.addEventListener("pointercancel",()=>state.drawPointer=false);
+
+$("toolColor").addEventListener("input",event=>{
+  state.drawColor=event.target.value;
+});
+
+for(const button of document.querySelectorAll(".toolButton")){
+  button.addEventListener("click",()=>{
+    state.tool=button.dataset.tool;
+
+    for(const item of document.querySelectorAll(".toolButton")){
+      item.classList.toggle("active",item===button);
+    }
+  });
+}
+
+const paletteColors=[
+  "#ffffff","#b8b8b8","#555555","#151515",
+  "#ff4444","#ff8b36","#ffe14b","#55c849",
+  "#36c6be","#428bff","#7250d9","#e45ab5",
+  "#89532f","#bd8050","#e0c17b","#7b9d52"
+];
+
+for(const color of paletteColors){
+  const button=document.createElement("button");
+  button.style.background=color;
+
+  button.addEventListener("click",()=>{
+    state.drawColor=color;
+    $("toolColor").value=color;
+    state.tool="brush";
+
+    for(const item of document.querySelectorAll(".toolButton")){
+      item.classList.toggle("active",item.dataset.tool==="brush");
+    }
+  });
+
+  $("colorPalette").appendChild(button);
+}
+
+$("clearPixels").addEventListener("click",()=>{
+  editorContext.clearRect(0,0,16,16);
+});
+
+$("fillPixels").addEventListener("click",()=>{
+  editorContext.fillStyle=state.drawColor;
+  editorContext.fillRect(0,0,16,16);
+});
+
+$("newCustom").addEventListener("click",()=>{
+  $("editor").classList.remove("hidden");
+  $("customName").value="";
+  editorContext.clearRect(0,0,16,16);
+});
+
+$("cancelCustom").addEventListener("click",()=>{
+  $("editor").classList.add("hidden");
+});
+
+$("saveCustom").addEventListener("click",async()=>{
+  const name=$("customName").value.trim().slice(0,20)||"Custom Block";
+
+  if(!state.uid){
+    toast("Firebaseに接続していません");
+    return;
+  }
+
+  try{
+    const image=editorCanvas.toDataURL("image/png");
+
+    const newRef=push(
+      ref(state.db,`${WORLD_PATH}/customBlocks`)
+    );
+
+    const id=newRef.key;
+
+    await set(newRef,{
+      name,
+      image,
+      owner:state.uid
+    });
+
+    chooseBlock(`custom_${id}`);
+
+    $("editor").classList.add("hidden");
+
+    toast("カスタムブロックを保存しました");
+  }catch(error){
+    console.error(error);
+    toast(`保存失敗: ${error.code||"Firebaseエラー"}`);
+  }
+});
+
+$("joinName").value=
+  localStorage.getItem("voxel-player-name")||
+  "Guest"+Math.floor(1000+Math.random()*9000);
+
+$("pauseName").value=$("joinName").value;
+
+renderHotbar();
+renderInventoryBlocks();
+renderSavedPoses();
+renderSavedAnimations();
+refreshPoseControls();
+
+initializeThree();
+connectFirebase();
+</script>
+</body>
+</html>
