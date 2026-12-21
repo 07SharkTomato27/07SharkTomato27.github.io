@@ -59,7 +59,7 @@ input[type=range]{width:100%;accent-color:#48c8a9}
 #hotbar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:5px;background:#101820cc;border:1px solid #ffffff77;border-radius:9px;pointer-events:auto;z-index:8;max-width:calc(100vw - 8px)}
 .hotbarSlot{position:relative;width:43px;height:47px;padding:3px;background:#394653;border:2px solid #75818d;border-radius:4px;display:flex;align-items:center;justify-content:center;flex:none}
 .hotbarSlot.selected{background:#65778a;border:3px solid white;transform:translateY(-4px)}
-.hotbarSlot canvas{width:32px;height:32px;image-rendering:pixelated;pointer-events:none}
+.hotbarSlot canvas{display:block;width:32px;height:32px;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;pointer-events:none;flex:none}
 .hotbarSlot .slotNumber{position:absolute;top:1px;left:3px;font-size:9px;color:#ffffffaa;text-shadow:1px 1px #000}
 #blockListButton{position:absolute;right:15px;bottom:78px;z-index:9;pointer-events:auto;background:#17283bdd;border:1px solid #ffffff66;box-shadow:0 4px 14px #0005}
 #blockPicker{position:fixed;right:14px;bottom:130px;width:min(360px,92vw);max-height:min(58vh,530px);overflow-y:auto;z-index:15;pointer-events:auto;background:#152335f5;border:1px solid #60748a;border-radius:12px;padding:14px;box-shadow:0 12px 40px #0009;text-shadow:none}
@@ -74,7 +74,10 @@ input[type=range]{width:100%;accent-color:#48c8a9}
 #newCustom{width:100%;margin-top:10px;background:#357e70}
 #editor{margin-top:15px;padding:13px;background:#0e1a29;border:1px solid #465d76;border-radius:9px}
 .editorLayout{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
-#pixelCanvas{width:256px;height:256px;max-width:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair;border:1px solid #8798a9;background-color:#c7c7c7;background-image:linear-gradient(45deg,#a9a9a9 25%,transparent 25%),linear-gradient(-45deg,#a9a9a9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#a9a9a9 75%),linear-gradient(-45deg,transparent 75%,#a9a9a9 75%);background-size:32px 32px;background-position:0 0,0 16px,16px -16px,-16px 0}
+#editorFaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px}
+.editorFaceButton{padding:7px 5px;background:#263b53;border:1px solid #53677e;font-size:12px}
+.editorFaceButton.active{background:#48c8a9;color:#09261f;font-weight:bold}
+#pixelCanvas{display:block;width:min(384px,78vw);height:min(384px,78vw);max-width:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair;border:1px solid #8798a9;background-color:#c7c7c7;background-image:linear-gradient(45deg,#a9a9a9 25%,transparent 25%),linear-gradient(-45deg,#a9a9a9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#a9a9a9 75%),linear-gradient(-45deg,transparent 75%,#a9a9a9 75%);background-size:32px 32px;background-position:0 0,0 16px,16px -16px,-16px 0}
 .editorTools{display:flex;flex-direction:column;gap:8px;min-width:145px;flex:1}
 .toolButton.active{background:#48c8a9;color:#09261f}
 .palette{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
@@ -83,6 +86,28 @@ input[type=range]{width:100%;accent-color:#48c8a9}
 .editorFooter{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .editorFooter input{flex:1;min-width:130px}
 #poseEditor{position:fixed;right:12px;top:85px;width:min(355px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow-y:auto;background:#111f30f2;border:1px solid #6b8097;border-radius:12px;padding:13px;z-index:16;pointer-events:auto;text-shadow:none}
+#poseListButton{position:absolute;right:12px;top:58px;z-index:10;pointer-events:auto}
+#poseQuickList{position:absolute;right:12px;top:101px;width:min(260px,calc(100vw - 24px));max-height:45vh;overflow:auto;background:#152335f5;border:1px solid #60748a;border-radius:10px;padding:9px;z-index:16;pointer-events:auto;text-shadow:none}
+.poseQuickItem{display:flex;gap:6px;margin:4px 0;width:100%;text-align:left;align-items:center}
+.poseQuickItem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.poseQuickEmpty{font-size:12px;color:#a8bfd5;padding:8px}
+#voicePanel{position:absolute;left:12px;top:190px;width:min(320px,calc(100vw - 24px));padding:9px;background:#101b2ddd;border:1px solid #ffffff44;border-radius:9px;z-index:8;pointer-events:auto;text-shadow:none}
+.voiceHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.voiceHeader strong{font-size:13px}
+.voiceHeader button,.voiceActions button{padding:6px 9px;font-size:11px}
+.voiceStatus{font-size:11px;color:#b8ccdd;margin:6px 0}
+.voiceActions{display:flex;gap:5px;flex-wrap:wrap}
+#voiceParticipants{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;min-height:35px}
+.voiceAvatar{width:38px;height:38px;padding:0;flex:none;border-radius:50%;overflow:hidden;border:2px solid #dbe8f4;background:#41536a;color:#fff;font-weight:bold;font-size:13px;text-shadow:none}
+.voiceAvatar img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.voiceAvatar.self{border-color:#48c8a9}
+.voiceAvatar.speaking{box-shadow:0 0 0 2px #48c8a9}
+#voiceMemberMenu{position:absolute;left:8px;top:calc(100% + 7px);width:min(260px,calc(100vw - 40px));padding:11px;background:#152335;border:1px solid #71869c;border-radius:9px;box-shadow:0 8px 28px #0009;z-index:20;color:white}
+#voiceMemberMenu strong{display:block;margin-bottom:8px}
+#voiceMemberMenu button{width:100%;margin:4px 0}
+#voiceMemberMenu label{display:block;font-size:11px;margin-top:8px}
+#voiceMemberMenu input{width:100%}
+.voiceEmpty{font-size:11px;color:#a8bfd5}
 .poseHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
 .poseHead strong{font-size:16px}
 .poseGroup{margin:10px 0;padding:9px;background:#1c3045;border:1px solid #40536b;border-radius:8px}
@@ -107,9 +132,12 @@ input[type=range]{width:100%;accent-color:#48c8a9}
  #controlsHelp{display:none}
  #pausePanel{padding:15px}
  .panel{padding:17px}
- #pixelCanvas{width:224px;height:224px}
+ #pixelCanvas{width:min(320px,78vw);height:min(320px,78vw)}
  #chatLog{height:82px}
  #chatPanel{width:min(290px,calc(100vw - 24px));top:53px}
+ #voicePanel{top:150px;width:min(290px,calc(100vw - 24px))}
+ #poseListButton{top:52px;right:8px}
+ #poseQuickList{top:92px;right:8px;width:min(250px,calc(100vw - 16px))}
  #hotbar{bottom:7px;gap:2px;padding:3px}
  .hotbarSlot{width:calc((100vw - 48px)/9);max-width:38px;height:42px;padding:2px}
  .hotbarSlot canvas{width:29px;height:29px}
@@ -233,6 +261,24 @@ input[type=range]{width:100%;accent-color:#48c8a9}
     </form>
   </div>
 
+  <div id="voicePanel">
+    <div class="voiceHeader">
+      <strong>ボイスチャット</strong>
+      <button id="voiceJoinButton" class="primary">VCに参加</button>
+    </div>
+    <div id="voiceStatus" class="voiceStatus">VC未参加</div>
+    <div id="voiceActions" class="voiceActions hidden">
+      <button id="voiceMicButton">マイク ON</button>
+      <button id="voiceSpeakerButton">スピーカー ON</button>
+      <button id="voiceLeaveButton">退出</button>
+    </div>
+    <div id="voiceParticipants"><span class="voiceEmpty">参加者はいません</span></div>
+    <div id="voiceMemberMenu" class="hidden"></div>
+  </div>
+
+  <button id="poseListButton">ポーズ一覧</button>
+  <div id="poseQuickList" class="hidden"></div>
+
   <div id="hotbar"></div>
   <button id="blockListButton">ブロック一覧</button>
 
@@ -248,12 +294,22 @@ input[type=range]{width:100%;accent-color:#48c8a9}
 
     <div id="editor" class="hidden">
       <div class="sectionTitle">16×16 ブロックエディター</div>
+      <div class="muted">6面それぞれに模様を描けます。保存すると立方体の各面に反映されます。</div>
+      <div id="editorFaces">
+        <button class="editorFaceButton active" data-face="right">右面</button>
+        <button class="editorFaceButton" data-face="left">左面</button>
+        <button class="editorFaceButton" data-face="top">上面</button>
+        <button class="editorFaceButton" data-face="bottom">下面</button>
+        <button class="editorFaceButton" data-face="front">前面</button>
+        <button class="editorFaceButton" data-face="back">背面</button>
+      </div>
       <div class="editorLayout">
         <canvas id="pixelCanvas" width="16" height="16"></canvas>
         <div class="editorTools">
           <button class="toolButton active" data-tool="brush">ブラシ</button>
           <button class="toolButton" data-tool="eraser">消しゴム</button>
           <button class="toolButton" data-tool="picker">スポイト</button>
+          <button class="toolButton" data-tool="bucket">バケツ塗り</button>
           <label class="label" for="toolColor">描画色</label>
           <input type="color" id="toolColor" value="#55aa44">
           <div class="palette" id="colorPalette"></div>
@@ -501,7 +557,12 @@ const state={
   animationIndex:0,
   animationElapsed:0,
   currentAnimationName:"",
-  nameLock:null
+  nameLock:null,
+  editorFace:"right",
+  editorFaceCanvases:{},
+  voiceJoined:false,
+  voiceMicEnabled:true,
+  voiceSpeakerEnabled:true
 };
 
 if(!Array.isArray(state.hotbar)||state.hotbar.length!==9){
@@ -534,6 +595,7 @@ const remotePlayers=new Map();
 const knownPlayers=new Set();
 const customDefinitions=new Map();
 const customMaterials=new Map();
+let playersUpdateStop=null;
 
 const player={
   x:.5,
@@ -561,6 +623,16 @@ let firstPersonItem=null;
 let editorCanvas;
 let editorContext;
 let chatCleanupTimer=null;
+let voiceStream=null;
+let voiceParticipantsStop=null;
+let voiceParticipantRef=null;
+let voiceMemberMenuUid=null;
+const voicePeers=new Map();
+const voiceMutedPeers=new Set();
+const voiceVolumes=new Map();
+const voiceAudioElements=new Map();
+const voiceMembers=new Map();
+const EDITOR_FACE_KEYS=["right","left","top","bottom","front","back"];
 
 const blockInfo={
   grass:{name:"草ブロック",color:"#65a746"},
@@ -725,6 +797,13 @@ function initializeThree(){
   floorMesh.receiveShadow=true;
   floorMesh.userData.ground=true;
   scene.add(floorMesh);
+
+  const worldGrid=new THREE.GridHelper(64,64,0x87919c,0x65707c);
+  worldGrid.position.set(0,.012,0);
+  worldGrid.material.transparent=true;
+  worldGrid.material.opacity=.42;
+  worldGrid.material.depthWrite=false;
+  scene.add(worldGrid);
 
   const padMaterial=new THREE.MeshLambertMaterial({
     color:0x202329,
@@ -1326,12 +1405,14 @@ function setAvatarLook(avatar,yaw,bodyYaw,pitch){
 }
 
 function animateAvatar(avatar,time,moving){
+  if(!avatar)return;
+
   const walk=Math.sin(time*10)*Math.min(1,moving)*.65;
 
-  avatar.parts.rightArm.rotation.x+=walk;
-  avatar.parts.leftArm.rotation.x-=walk;
-  avatar.parts.rightLeg.rotation.x-=walk;
-  avatar.parts.leftLeg.rotation.x+=walk;
+  avatar.parts.rightArm.rotation.x=avatar.pose.rightArm.r[0]+walk;
+  avatar.parts.leftArm.rotation.x=avatar.pose.leftArm.r[0]-walk;
+  avatar.parts.rightLeg.rotation.x=avatar.pose.rightLeg.r[0]-walk;
+  avatar.parts.leftLeg.rotation.x=avatar.pose.leftLeg.r[0]+walk;
 }
 
 function rebuildFirstPersonHands(){
@@ -1436,13 +1517,16 @@ function updateHeldItem(){
     material=blockMaterials.stone[0];
   }
 
-  const source=Array.isArray(material)?material[0]:material;
+  const materials=Array.isArray(material)
+    ?material
+    :Array.from({length:6},()=>material);
 
-  firstPersonItem.material=source;
+  firstPersonItem.material=materials;
   firstPersonItem.visible=true;
 
-  if(source.map){
-    firstPersonItem.material=source;
+  for(const item of materials){
+    item.depthTest=false;
+    item.depthWrite=false;
   }
 }
 
@@ -1725,6 +1809,76 @@ function startBlockSync(){
   });
 }
 
+async function canvasFromImageData(data){
+  return new Promise((resolve,reject)=>{
+    const image=new Image();
+
+    image.onload=()=>{
+      const canvas=document.createElement("canvas");
+      canvas.width=image.naturalWidth||image.width;
+      canvas.height=image.naturalHeight||image.height;
+
+      const ctx=canvas.getContext("2d");
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+
+      resolve(canvas);
+    };
+
+    image.onerror=reject;
+    image.src=data;
+  });
+}
+
+async function makeCustomBlockData(data){
+  const source=await canvasFromImageData(data);
+  const faceCanvases={};
+
+  if(source.width>=96&&source.height>=16){
+    for(let i=0;i<EDITOR_FACE_KEYS.length;i++){
+      const face=EDITOR_FACE_KEYS[i];
+      const canvas=document.createElement("canvas");
+      canvas.width=16;
+      canvas.height=16;
+      const ctx=canvas.getContext("2d");
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(source,i*16,0,16,16,0,0,16,16);
+      faceCanvases[face]=canvas;
+    }
+  }else{
+    for(const face of EDITOR_FACE_KEYS){
+      const canvas=document.createElement("canvas");
+      canvas.width=16;
+      canvas.height=16;
+      const ctx=canvas.getContext("2d");
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(source,0,0,source.width,source.height,0,0,16,16);
+      faceCanvases[face]=canvas;
+    }
+  }
+
+  const materials=EDITOR_FACE_KEYS.map(face=>{
+    const texture=new THREE.CanvasTexture(faceCanvases[face]);
+    texture.colorSpace=THREE.SRGBColorSpace;
+    texture.magFilter=THREE.NearestFilter;
+    texture.minFilter=THREE.NearestFilter;
+    texture.generateMipmaps=false;
+    return makeMaterial(texture);
+  });
+
+  return {materials,faces:faceCanvases};
+}
+
+function disposeCustomMaterials(materials){
+  if(!materials)return;
+  const list=Array.isArray(materials)?materials:[materials];
+
+  for(const material of list){
+    if(material?.map)material.map.dispose();
+    material?.dispose?.();
+  }
+}
+
 async function loadCustomDefinitions(){
   const customRef=ref(refs.db,`${WORLD_PATH}/customBlocks`);
 
@@ -1742,23 +1896,16 @@ async function loadCustomDefinitions(){
 
       pending.push((async()=>{
         try{
-          const result=await imageFromData(data.image);
-
-          const texture=new THREE.CanvasTexture(result.canvas);
-          texture.colorSpace=THREE.SRGBColorSpace;
-          texture.magFilter=THREE.NearestFilter;
-          texture.minFilter=THREE.NearestFilter;
-          texture.generateMipmaps=false;
-
-          const material=makeMaterial(texture);
+          const result=await makeCustomBlockData(data.image);
           const previous=customMaterials.get(id);
 
-          if(previous?.map)previous.map.dispose();
+          disposeCustomMaterials(previous);
 
-          customMaterials.set(id,material);
+          customMaterials.set(id,result.materials);
           customDefinitions.set(id,{
             name:data.name||"Custom",
-            image:data.image
+            image:data.image,
+            faces:result.faces
           });
 
           for(const mesh of [...blockMeshes.values()]){
@@ -1778,10 +1925,7 @@ async function loadCustomDefinitions(){
     for(const id of [...customDefinitions.keys()]){
       if(!current.has(id)){
         customDefinitions.delete(id);
-
-        const material=customMaterials.get(id);
-        if(material?.map)material.map.dispose();
-
+        disposeCustomMaterials(customMaterials.get(id));
         customMaterials.delete(id);
       }
     }
@@ -1791,7 +1935,6 @@ async function loadCustomDefinitions(){
     updateHeldItem();
   });
 }
-
 function updateRemoteData(remote,data){
   if(!data)return;
 
@@ -1903,6 +2046,7 @@ function addRemotePlayer(id,data){
         remote.slim=typeof skin.slim==="boolean"?skin.slim:remote.slim;
 
         rebuildRemoteAvatar(remote);
+        if(state.voiceJoined)renderVoiceParticipants();
       }catch(error){
         console.warn("Player skin failed",error);
       }
@@ -2001,65 +2145,60 @@ async function cleanOldChat(){
   }
 }
 
-async function setupPlayers(){
-  const initial=await get(refs.players);
+function setupPlayers(){
+  if(playersUpdateStop){
+    playersUpdateStop();
+    playersUpdateStop=null;
+  }
 
-  initial.forEach(child=>{
-    const id=child.key;
-
-    if(id===state.uid)return;
-
-    knownPlayers.add(id);
-    addRemotePlayer(id,child.val());
-  });
-
-  onChildAdded(refs.players,snapshot=>{
-    const id=snapshot.key;
-
-    if(id===state.uid)return;
-
-    if(!knownPlayers.has(id)){
-      knownPlayers.add(id);
-      addRemotePlayer(id,snapshot.val());
-    }else{
-      const remote=remotePlayers.get(id);
-      if(remote)updateRemoteData(remote,snapshot.val());
-    }
-  });
-
-  onChildChanged(refs.players,snapshot=>{
-    if(snapshot.key===state.uid)return;
-
-    const remote=remotePlayers.get(snapshot.key);
-
-    if(remote)updateRemoteData(remote,snapshot.val());
-  });
-
-  onChildRemoved(refs.players,snapshot=>{
-    const id=snapshot.key;
-
-    if(!knownPlayers.has(id))return;
-
-    knownPlayers.delete(id);
-    removeRemotePlayer(id);
-
-    const leaders=[...knownPlayers,state.uid].filter(Boolean).sort();
-
-    if(leaders[0]===state.uid){
-      sendChat(`${String(snapshot.val()?.name||"Player")} が退出しました`,true);
-    }
-  });
-}
-
-function startOnlineCountSync(){
-  onValue(refs.players,snapshot=>{
+  playersUpdateStop=onValue(refs.players,snapshot=>{
+    const currentIds=new Set();
     let count=0;
 
-    snapshot.forEach(()=>count++);
+    snapshot.forEach(child=>{
+      count++;
+
+      const id=child.key;
+      const data=child.val();
+
+      if(id===state.uid)return;
+
+      currentIds.add(id);
+
+      const existing=remotePlayers.get(id);
+
+      if(existing){
+        updateRemoteData(existing,data);
+      }else{
+        addRemotePlayer(id,data);
+      }
+    });
+
+    for(const id of [...knownPlayers]){
+      if(!currentIds.has(id)){
+        const oldRemote=remotePlayers.get(id);
+        const oldName=oldRemote?.name||"Player";
+
+        knownPlayers.delete(id);
+        removeRemotePlayer(id);
+
+        const leaders=[...knownPlayers,state.uid].filter(Boolean).sort();
+
+        if(leaders[0]===state.uid){
+          sendChat(`${oldName} が退出しました`,true);
+        }
+      }
+    }
+
+    knownPlayers.clear();
+
+    for(const id of currentIds){
+      knownPlayers.add(id);
+    }
 
     $("onlineCount").textContent=`オンライン: ${count}`;
   },error=>{
-    console.warn("Online count failed",error);
+    console.warn("Player list sync failed",error);
     $("onlineCount").textContent="オンライン: --";
   });
 }
@@ -2081,7 +2220,7 @@ async function reserveUniqueName(requested){
   for(let i=1;i<=100;i++){
     const candidate=makeNameCandidate(base,i);
     const key=safeNameKey(candidate);
-    const lockRef=ref(state.db,`${WORLD_PATH}/nameLocks/${key}`);
+    const lockRef=ref(state.db,`${WORLD_PATH}/chat/nameLocks/${key}`);
 
     try{
       const result=await runTransaction(
@@ -2152,13 +2291,615 @@ async function changePlayerName(requested){
 
   if(refs.nameLock){
     const oldKey=safeNameKey(oldName);
-    const oldLock=ref(state.db,`${WORLD_PATH}/nameLocks/${oldKey}`);
+    const oldLock=ref(state.db,`${WORLD_PATH}/chat/nameLocks/${oldKey}`);
 
     await remove(oldLock).catch(()=>{});
   }
 
   toast(`名前を ${newName} に変更しました`);
 }
+
+function voiceCallPath(remoteUid){
+  const ids=[state.uid,remoteUid].sort();
+  return `${WORLD_PATH}/voice/calls/${ids[0]}/${ids[1]}`;
+}
+
+function voiceAvatarData(uid,name){
+  const canvas=document.createElement("canvas");
+  canvas.width=64;
+  canvas.height=64;
+
+  const ctx=canvas.getContext("2d");
+  const seed=Array.from(String(uid)).reduce((sum,char)=>sum+char.charCodeAt(0),0);
+  const colors=["#527a91","#7b6795","#527f72","#9a6c57","#63769b"];
+  ctx.fillStyle=colors[seed%colors.length];
+  ctx.fillRect(0,0,64,64);
+
+  const skin=uid===state.uid
+    ?state.skinCanvas
+    :remotePlayers.get(uid)?.skinCanvas;
+
+  if(skin){
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(skin,8,8,8,8,0,0,64,64);
+  }else{
+    ctx.fillStyle="#ffffff";
+    ctx.font="bold 38px Arial";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText(String(name||"?").trim().slice(0,1).toUpperCase()||"?",32,34);
+  }
+
+  return canvas.toDataURL("image/png");
+}
+
+function renderVoiceParticipants(){
+  const container=$("voiceParticipants");
+  container.replaceChildren();
+
+  if(!state.voiceJoined){
+    const empty=document.createElement("span");
+    empty.className="voiceEmpty";
+    empty.textContent="参加者はいません";
+    container.appendChild(empty);
+    return;
+  }
+
+  if(!voiceMembers.size){
+    const empty=document.createElement("span");
+    empty.className="voiceEmpty";
+    empty.textContent="参加者を読み込み中...";
+    container.appendChild(empty);
+    return;
+  }
+
+  for(const [uid,member] of voiceMembers){
+    const button=document.createElement("button");
+    button.className="voiceAvatar"+(uid===state.uid?" self":"");
+    button.title=member.name;
+    button.setAttribute("aria-label",member.name);
+
+    const image=document.createElement("img");
+    image.alt="";
+    image.src=voiceAvatarData(uid,member.name);
+    button.appendChild(image);
+
+    if(voicePeers.get(uid)?.pc.connectionState==="connected"){
+      button.classList.add("speaking");
+    }
+
+    button.addEventListener("click",()=>{
+      openVoiceMemberMenu(uid);
+    });
+
+    container.appendChild(button);
+  }
+}
+
+function updateVoiceStatus(){
+  const connected=[...voicePeers.values()]
+    .filter(record=>record.pc.connectionState==="connected").length;
+
+  if(!state.voiceJoined){
+    $("voiceStatus").textContent="VC未参加";
+    return;
+  }
+
+  $("voiceStatus").textContent=`VC参加中 · ${voiceMembers.size}人 · 接続 ${connected}人`;
+}
+
+function applyVoiceOutput(uid){
+  const audio=voiceAudioElements.get(uid);
+  if(!audio)return;
+
+  const muted=voiceMutedPeers.has(uid)||!state.voiceSpeakerEnabled;
+  audio.muted=muted;
+  audio.volume=muted?0:(voiceVolumes.get(uid)??1);
+}
+
+function applyVoiceOutputAll(){
+  for(const uid of voiceAudioElements.keys()){
+    applyVoiceOutput(uid);
+  }
+}
+
+function openVoiceMemberMenu(uid){
+  const member=voiceMembers.get(uid);
+  if(!member)return;
+
+  voiceMemberMenuUid=uid;
+  const menu=$("voiceMemberMenu");
+  menu.replaceChildren();
+  menu.classList.remove("hidden");
+
+  const title=document.createElement("strong");
+  title.textContent=member.name;
+  menu.appendChild(title);
+
+  if(uid===state.uid){
+    const micButton=document.createElement("button");
+    micButton.textContent=state.voiceMicEnabled?"マイクを OFF":"マイクを ON";
+    micButton.addEventListener("click",()=>{
+      setVoiceMicEnabled(!state.voiceMicEnabled);
+      openVoiceMemberMenu(uid);
+    });
+    menu.appendChild(micButton);
+
+    const note=document.createElement("div");
+    note.className="voiceEmpty";
+    note.textContent="自分の音声は自分の端末では再生されません";
+    menu.appendChild(note);
+  }else{
+    const muteButton=document.createElement("button");
+    muteButton.textContent=voiceMutedPeers.has(uid)?"ミュート解除":"ミュート";
+    muteButton.addEventListener("click",()=>{
+      if(voiceMutedPeers.has(uid)){
+        voiceMutedPeers.delete(uid);
+      }else{
+        voiceMutedPeers.add(uid);
+      }
+      applyVoiceOutput(uid);
+      openVoiceMemberMenu(uid);
+    });
+    menu.appendChild(muteButton);
+
+    const volumeLabel=document.createElement("label");
+    volumeLabel.textContent="音量";
+    const volumeInput=document.createElement("input");
+    volumeInput.type="range";
+    volumeInput.min="0";
+    volumeInput.max="1";
+    volumeInput.step=".05";
+    volumeInput.value=String(voiceVolumes.get(uid)??1);
+    volumeInput.addEventListener("input",()=>{
+      voiceVolumes.set(uid,Number(volumeInput.value));
+      applyVoiceOutput(uid);
+    });
+    volumeLabel.appendChild(volumeInput);
+    menu.appendChild(volumeLabel);
+  }
+
+  const closeButton=document.createElement("button");
+  closeButton.textContent="閉じる";
+  closeButton.addEventListener("click",()=>{
+    menu.classList.add("hidden");
+    voiceMemberMenuUid=null;
+  });
+  menu.appendChild(closeButton);
+}
+
+function setVoiceMicEnabled(enabled){
+  state.voiceMicEnabled=!!enabled;
+
+  if(voiceStream){
+    for(const track of voiceStream.getAudioTracks()){
+      track.enabled=state.voiceMicEnabled;
+    }
+  }
+
+  $("voiceMicButton").textContent=state.voiceMicEnabled
+    ?"マイク ON"
+    :"マイク OFF";
+
+  if(voiceMemberMenuUid===state.uid&&state.voiceJoined){
+    $("voiceStatus").textContent=state.voiceMicEnabled
+      ?"VC参加中 · マイク ON"
+      :"VC参加中 · マイク OFF";
+  }
+}
+
+function setVoiceSpeakerEnabled(enabled){
+  state.voiceSpeakerEnabled=!!enabled;
+  $("voiceSpeakerButton").textContent=state.voiceSpeakerEnabled
+    ?"スピーカー ON"
+    :"スピーカー OFF";
+  applyVoiceOutputAll();
+}
+
+function closeVoicePeer(uid){
+  const record=voicePeers.get(uid);
+  if(!record)return;
+
+  for(const stop of record.stops){
+    try{stop();}catch(error){}
+  }
+
+  record.pc.ontrack=null;
+  record.pc.onicecandidate=null;
+  record.pc.close();
+
+  const audio=voiceAudioElements.get(uid);
+  if(audio){
+    audio.pause();
+    audio.srcObject=null;
+    audio.remove();
+    voiceAudioElements.delete(uid);
+  }
+
+  voicePeers.delete(uid);
+
+  if(record.role==="offerer"&&record.callPath){
+    remove(ref(state.db,record.callPath)).catch(()=>{});
+  }
+
+  updateVoiceStatus();
+  renderVoiceParticipants();
+}
+
+function addVoiceCandidate(record,candidate){
+  if(!candidate)return;
+
+  const ice=new RTCIceCandidate(candidate);
+
+  if(record.pc.remoteDescription){
+    record.pc.addIceCandidate(ice).catch(error=>{
+      console.warn("Voice ICE candidate failed",error);
+    });
+  }else{
+    record.pendingCandidates.push(ice);
+  }
+}
+
+async function flushVoiceCandidates(record){
+  while(record.pendingCandidates.length&&record.pc.remoteDescription){
+    const candidate=record.pendingCandidates.shift();
+
+    try{
+      await record.pc.addIceCandidate(candidate);
+    }catch(error){
+      console.warn("Voice ICE candidate failed",error);
+    }
+  }
+}
+
+function listenVoiceCandidates(record,key){
+  const candidateRef=ref(state.db,`${record.callPath}/${key}`);
+  const stop=onChildAdded(candidateRef,snapshot=>{
+    addVoiceCandidate(record,snapshot.val());
+  });
+
+  record.stops.push(stop);
+}
+
+async function createVoicePeer(remoteUid,role){
+  if(!state.voiceJoined||!voiceStream||voicePeers.has(remoteUid))return;
+
+  const callPath=voiceCallPath(remoteUid);
+  const pc=new RTCPeerConnection({
+    iceServers:[
+      {urls:"stun:stun.l.google.com:19302"},
+      {urls:"stun:stun1.l.google.com:19302"}
+    ]
+  });
+
+  const record={
+    remoteUid,
+    role,
+    pc,
+    callPath,
+    stops:[],
+    pendingCandidates:[],
+    localCandidateQueue:[],
+    signalReady:role!=="offerer",
+    offerStarted:false,
+    answerStarted:false
+  };
+
+  voicePeers.set(remoteUid,record);
+
+  for(const track of voiceStream.getAudioTracks()){
+    pc.addTrack(track,voiceStream);
+  }
+
+  pc.onicecandidate=event=>{
+    if(!event.candidate)return;
+
+    const candidate=event.candidate.toJSON();
+
+    if(!record.signalReady){
+      record.localCandidateQueue.push(candidate);
+      return;
+    }
+
+    const key=role==="offerer"?"offerCandidates":"answerCandidates";
+    push(ref(state.db,`${callPath}/${key}`),candidate)
+      .catch(error=>console.warn("Voice candidate send failed",error));
+  };
+
+  pc.ontrack=event=>{
+    let stream=event.streams?.[0];
+
+    if(!stream){
+      stream=new MediaStream();
+      stream.addTrack(event.track);
+    }
+
+    let audio=voiceAudioElements.get(remoteUid);
+
+    if(!audio){
+      audio=document.createElement("audio");
+      audio.autoplay=true;
+      audio.playsInline=true;
+      audio.dataset.voiceUid=remoteUid;
+      document.body.appendChild(audio);
+      voiceAudioElements.set(remoteUid,audio);
+    }
+
+    audio.srcObject=stream;
+    applyVoiceOutput(remoteUid);
+    audio.play().catch(error=>{
+      console.warn("Remote voice playback blocked",error);
+    });
+  };
+
+  pc.onconnectionstatechange=()=>{
+    updateVoiceStatus();
+    renderVoiceParticipants();
+
+    if(pc.connectionState==="failed"){
+      $("voiceStatus").textContent="VC接続失敗。ネットワークまたはTURN設定を確認してください";
+    }
+  };
+
+  if(role==="offerer"){
+    listenVoiceCandidates(record,"answerCandidates");
+
+    const answerStop=onValue(
+      ref(state.db,`${callPath}/answer`),
+      async snapshot=>{
+        const answer=snapshot.val();
+
+        if(!answer||record.pc.remoteDescription||record.answerStarted)return;
+
+        record.answerStarted=true;
+
+        try{
+          await pc.setRemoteDescription(new RTCSessionDescription(answer));
+          await flushVoiceCandidates(record);
+        }catch(error){
+          console.warn("Voice answer receive failed",error);
+        }
+      }
+    );
+
+    record.stops.push(answerStop);
+
+    try{
+      const offer=await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await set(ref(state.db,callPath),{
+        offer:pc.localDescription.toJSON()
+      });
+      record.signalReady=true;
+
+      for(const candidate of record.localCandidateQueue.splice(0)){
+        push(ref(state.db,`${callPath}/offerCandidates`),candidate)
+          .catch(error=>console.warn("Voice candidate send failed",error));
+      }
+    }catch(error){
+      console.error("Voice offer failed",error);
+      closeVoicePeer(remoteUid);
+    }
+  }else{
+    listenVoiceCandidates(record,"offerCandidates");
+
+    const offerStop=onValue(
+      ref(state.db,`${callPath}/offer`),
+      async snapshot=>{
+        const offer=snapshot.val();
+
+        if(!offer||record.offerStarted)return;
+
+        record.offerStarted=true;
+
+        try{
+          await pc.setRemoteDescription(new RTCSessionDescription(offer));
+          await flushVoiceCandidates(record);
+
+          const answer=await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await set(ref(state.db,`${callPath}/answer`),pc.localDescription.toJSON());
+        }catch(error){
+          console.error("Voice answer failed",error);
+          closeVoicePeer(remoteUid);
+        }
+      }
+    );
+
+    record.stops.push(offerStop);
+  }
+}
+
+function startVoiceParticipantSync(){
+  const participantsRef=ref(state.db,`${WORLD_PATH}/voice/participants`);
+
+  voiceParticipantsStop=onValue(participantsRef,snapshot=>{
+    const active=new Map();
+
+    snapshot.forEach(child=>{
+      const uid=child.key;
+      const data=child.val()||{};
+      active.set(uid,{
+        name:String(data.name||"Player").slice(0,16)
+      });
+    });
+
+    voiceMembers.clear();
+
+    for(const [uid,member] of active){
+      voiceMembers.set(uid,member);
+    }
+
+    for(const uid of [...voicePeers.keys()]){
+      if(!active.has(uid)){
+        closeVoicePeer(uid);
+      }
+    }
+
+    for(const uid of active.keys()){
+      if(uid===state.uid||voicePeers.has(uid))continue;
+
+      const role=state.uid<uid?"offerer":"answerer";
+      createVoicePeer(uid,role).catch(error=>{
+        console.error("Voice peer setup failed",error);
+      });
+    }
+
+    renderVoiceParticipants();
+    updateVoiceStatus();
+  },error=>{
+    console.error("Voice participant sync failed",error);
+    $("voiceStatus").textContent="VC参加者リストを読み込めません。Firebaseのvoiceルールを確認してください";
+  });
+}
+
+async function joinVoice(){
+  if(state.voiceJoined)return;
+
+  if(!state.started||!state.uid||!state.db){
+    toast("先にワールドへ参加してください");
+    return;
+  }
+
+  if(!navigator.mediaDevices?.getUserMedia||typeof RTCPeerConnection==="undefined"){
+    toast("このブラウザでは音声通話を利用できません");
+    return;
+  }
+
+  try{
+    $("voiceJoinButton").disabled=true;
+    $("voiceStatus").textContent="マイクの使用許可を待っています...";
+
+    voiceStream=await navigator.mediaDevices.getUserMedia({
+      audio:{
+        echoCancellation:true,
+        noiseSuppression:true,
+        autoGainControl:true
+      },
+      video:false
+    });
+
+    for(const track of voiceStream.getAudioTracks()){
+      track.enabled=state.voiceMicEnabled;
+    }
+
+    voiceParticipantRef=ref(state.db,`${WORLD_PATH}/voice/participants/${state.uid}`);
+
+    await onDisconnect(voiceParticipantRef).remove();
+
+    await set(voiceParticipantRef,{
+      name:state.name,
+      joinedAt:Date.now()
+    });
+
+    state.voiceJoined=true;
+    $("voiceJoinButton").classList.add("hidden");
+    $("voiceActions").classList.remove("hidden");
+    $("voiceStatus").textContent="VC参加中";
+    setVoiceMicEnabled(state.voiceMicEnabled);
+    setVoiceSpeakerEnabled(state.voiceSpeakerEnabled);
+    startVoiceParticipantSync();
+    renderVoiceParticipants();
+    updateVoiceStatus();
+  }catch(error){
+    console.error("Voice join failed",error);
+
+    if(voiceStream){
+      for(const track of voiceStream.getTracks())track.stop();
+      voiceStream=null;
+    }
+
+    $("voiceJoinButton").disabled=false;
+    $("voiceStatus").textContent=`VC参加失敗: ${error?.name||error?.code||error?.message||"不明"}`;
+    toast("VCに参加できませんでした");
+  }
+}
+
+async function leaveVoice(){
+  if(voiceParticipantsStop){
+    voiceParticipantsStop();
+    voiceParticipantsStop=null;
+  }
+
+  for(const uid of [...voicePeers.keys()]){
+    const record=voicePeers.get(uid);
+
+    if(record){
+      for(const stop of record.stops){
+        try{stop();}catch(error){}
+      }
+
+      record.pc.close();
+
+      const audio=voiceAudioElements.get(uid);
+      if(audio){
+        audio.pause();
+        audio.srcObject=null;
+        audio.remove();
+        voiceAudioElements.delete(uid);
+      }
+
+      voicePeers.delete(uid);
+
+      if(record.role==="offerer"&&record.callPath){
+        remove(ref(state.db,record.callPath)).catch(()=>{});
+      }
+    }
+  }
+
+  if(voiceStream){
+    for(const track of voiceStream.getTracks())track.stop();
+    voiceStream=null;
+  }
+
+  if(voiceParticipantRef){
+    await remove(voiceParticipantRef).catch(error=>{
+      console.warn("Voice participant leave failed",error);
+    });
+  }
+
+  voiceParticipantRef=null;
+  state.voiceJoined=false;
+  state.voiceMicEnabled=true;
+  state.voiceSpeakerEnabled=true;
+  voiceMembers.clear();
+  voiceMutedPeers.clear();
+  voiceVolumes.clear();
+  voiceMemberMenuUid=null;
+
+  $("voiceJoinButton").classList.remove("hidden");
+  $("voiceJoinButton").disabled=false;
+  $("voiceActions").classList.add("hidden");
+  $("voiceMemberMenu").classList.add("hidden");
+  $("voiceMicButton").textContent="マイク ON";
+  $("voiceSpeakerButton").textContent="スピーカー ON";
+
+  renderVoiceParticipants();
+  updateVoiceStatus();
+}
+
+$("voiceJoinButton").addEventListener("click",joinVoice);
+$("voiceMicButton").addEventListener("click",()=>{
+  setVoiceMicEnabled(!state.voiceMicEnabled);
+});
+$("voiceSpeakerButton").addEventListener("click",()=>{
+  setVoiceSpeakerEnabled(!state.voiceSpeakerEnabled);
+});
+$("voiceLeaveButton").addEventListener("click",leaveVoice);
+
+document.addEventListener("pointerdown",event=>{
+  if(voiceMemberMenuUid&&!event.target.closest("#voicePanel")){
+    $("voiceMemberMenu").classList.add("hidden");
+    voiceMemberMenuUid=null;
+  }
+});
+
+window.addEventListener("beforeunload",()=>{
+  if(voiceParticipantRef)onDisconnect(voiceParticipantRef).remove();
+  if(voiceStream){
+    for(const track of voiceStream.getTracks())track.stop();
+  }
+});
 
 async function connectFirebase(){
   try{
@@ -2184,10 +2925,9 @@ async function connectFirebase(){
     loadCustomDefinitions();
     startBlockSync();
 
-    await setupPlayers();
+    setupPlayers();
 
     startChatSync();
-    startOnlineCountSync();
 
     $("joinStatus").textContent="Firebase接続済み";
     $("joinButton").disabled=false;
@@ -2270,8 +3010,17 @@ async function startGame(){
 
   try{
     await onDisconnect(refs.player).remove();
-    await onDisconnect(refs.skin).remove();
+  }catch(error){
+    console.warn("Player disconnect cleanup registration failed",error);
+  }
 
+  try{
+    await onDisconnect(refs.skin).remove();
+  }catch(error){
+    console.warn("Skin disconnect cleanup registration failed",error);
+  }
+
+  try{
     await set(refs.player,{
       name:state.name,
       x:player.x,
@@ -2282,15 +3031,19 @@ async function startGame(){
       bodyYaw:player.bodyYaw,
       slim:state.slim
     });
+  }catch(error){
+    console.error("Player presence write failed",error);
+    toast("プレイヤー情報を保存できません。Firebaseのplayersルールを確認してください");
+  }
 
+  try{
     if(state.skinData){
       await set(refs.skin,state.skinData);
     }else{
       await remove(refs.skin);
     }
   }catch(error){
-    console.error(error);
-    toast("プレイヤー情報の保存に失敗しました");
+    console.warn("Skin data write failed",error);
   }
 
   await sendChat(`${state.name} が参加しました`,true);
@@ -2641,23 +3394,25 @@ function movePlayer(dt){
 }
 
 function updateLocalBody(dt){
-  if(player.moving<=0)return;
-
   const input=getMovementInput();
-
   const fx=-Math.sin(player.yaw);
   const fz=-Math.cos(player.yaw);
   const rx=Math.cos(player.yaw);
   const rz=-Math.sin(player.yaw);
-
   const moveX=fx*input.forward+rx*input.strafe;
   const moveZ=fz*input.forward+rz*input.strafe;
+  const headOffset=angleDifference(player.yaw,player.bodyYaw);
+  let targetYaw=player.bodyYaw;
+  let turnRate=5.2;
 
-  if(Math.hypot(moveX,moveZ)<.001)return;
+  if(Math.hypot(moveX,moveZ)>.001){
+    targetYaw=Math.atan2(-moveX,-moveZ);
+    turnRate=10;
+  }else if(Math.abs(headOffset)>Math.PI/3){
+    targetYaw=player.yaw-Math.sign(headOffset)*Math.PI/3;
+  }
 
-  const targetYaw=Math.atan2(-moveX,-moveZ);
-  const factor=1-Math.exp(-8*dt);
-
+  const factor=1-Math.exp(-turnRate*dt);
   player.bodyYaw+=angleDifference(targetYaw,player.bodyYaw)*factor;
 }
 
@@ -2901,73 +3656,86 @@ function shadeColor(hex,factor){
 
 function drawBlockIcon(canvas,type){
   const ctx=canvas.getContext("2d");
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-
-  let color=blockInfo[type]?.color||"#898989";
-
-  if(type?.startsWith("custom_"))color="#898989";
-
   const w=canvas.width;
   const h=canvas.height;
   const cx=w/2;
-  const topY=2;
-  const sideY=h*.48;
-  const bottomY=h-2;
-  const halfW=w*.43;
-  const topH=h*.22;
+  const topY=5;
+  const sideY=Math.round(h*.48);
+  const bottomY=h-5;
+  const halfW=w*.39;
+  const topH=Math.round(h*.22);
+  const custom=type?.startsWith("custom_")
+    ?customDefinitions.get(type.slice(7))
+    :null;
+  const baseColor=blockInfo[type]?.color||"#898989";
 
-  ctx.beginPath();
-  ctx.moveTo(cx,topY);
-  ctx.lineTo(cx+halfW,topY+topH);
-  ctx.lineTo(cx,sideY);
-  ctx.lineTo(cx-halfW,topY+topH);
-  ctx.closePath();
-  ctx.fillStyle=shadeColor(color,1.25);
-  ctx.fill();
+  ctx.clearRect(0,0,w,h);
+  ctx.imageSmoothingEnabled=false;
 
-  ctx.beginPath();
-  ctx.moveTo(cx-halfW,topY+topH);
-  ctx.lineTo(cx,sideY);
-  ctx.lineTo(cx,bottomY);
-  ctx.lineTo(cx-halfW,sideY+topH);
-  ctx.closePath();
-  ctx.fillStyle=shadeColor(color,.72);
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(cx,sideY);
-  ctx.lineTo(cx+halfW,topY+topH);
-  ctx.lineTo(cx+halfW,sideY+topH);
-  ctx.lineTo(cx,bottomY);
-  ctx.closePath();
-  ctx.fillStyle=shadeColor(color,.52);
-  ctx.fill();
-
-  if(type?.startsWith("custom_")){
-    const custom=customDefinitions.get(type.slice(7));
-
-    if(custom?.image){
-      const image=new Image();
-
-      image.onload=()=>{
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(cx,topY);
-        ctx.lineTo(cx+halfW,topY+topH);
-        ctx.lineTo(cx,sideY);
-        ctx.lineTo(cx-halfW,topY+topH);
-        ctx.closePath();
-        ctx.clip();
-        ctx.imageSmoothingEnabled=false;
-        ctx.drawImage(image,cx-halfW,topY,halfW*2,sideY-topY);
-        ctx.restore();
-      };
-
-      image.src=custom.image;
-    }
+  function path(points){
+    ctx.beginPath();
+    ctx.moveTo(points[0][0],points[0][1]);
+    for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+    ctx.closePath();
   }
-}
 
+  function drawFace(points,faceCanvas,color){
+    path(points);
+    ctx.save();
+    ctx.clip();
+
+    if(faceCanvas){
+      ctx.drawImage(faceCanvas,0,0,faceCanvas.width,faceCanvas.height,
+        Math.min(...points.map(p=>p[0])),
+        Math.min(...points.map(p=>p[1])),
+        Math.max(...points.map(p=>p[0]))-Math.min(...points.map(p=>p[0])),
+        Math.max(...points.map(p=>p[1]))-Math.min(...points.map(p=>p[1])));
+    }else{
+      ctx.fillStyle=color;
+      ctx.fillRect(0,0,w,h);
+    }
+
+    ctx.restore();
+    path(points);
+    ctx.strokeStyle="#101820";
+    ctx.lineWidth=2;
+    ctx.stroke();
+  }
+
+  const topPoints=[
+    [cx,topY],
+    [cx+halfW,topY+topH],
+    [cx,sideY],
+    [cx-halfW,topY+topH]
+  ];
+  const leftPoints=[
+    [cx-halfW,topY+topH],
+    [cx,sideY],
+    [cx,bottomY],
+    [cx-halfW,bottomY-topH]
+  ];
+  const rightPoints=[
+    [cx,sideY],
+    [cx+halfW,topY+topH],
+    [cx+halfW,bottomY-topH],
+    [cx,bottomY]
+  ];
+
+  if(custom?.faces){
+    drawFace(topPoints,custom.faces.top,shadeColor(baseColor,1.25));
+    drawFace(leftPoints,custom.faces.front,shadeColor(baseColor,.72));
+    drawFace(rightPoints,custom.faces.right,shadeColor(baseColor,.52));
+  }else{
+    drawFace(topPoints,null,shadeColor(baseColor,1.25));
+    drawFace(leftPoints,null,shadeColor(baseColor,.72));
+    drawFace(rightPoints,null,shadeColor(baseColor,.52));
+  }
+
+  ctx.strokeStyle="#ffffff66";
+  ctx.lineWidth=1;
+  path(topPoints);
+  ctx.stroke();
+}
 function renderHotbar(){
   const container=$("hotbar");
   container.replaceChildren();
@@ -2987,8 +3755,8 @@ function renderHotbar(){
 
     if(type){
       const canvas=document.createElement("canvas");
-      canvas.width=34;
-      canvas.height=34;
+      canvas.width=64;
+      canvas.height=64;
       drawBlockIcon(canvas,type);
       button.appendChild(canvas);
     }
@@ -3035,8 +3803,8 @@ function renderInventoryBlocks(){
     button.className="inventoryChoice";
 
     const canvas=document.createElement("canvas");
-    canvas.width=34;
-    canvas.height=34;
+    canvas.width=64;
+    canvas.height=64;
 
     drawBlockIcon(canvas,type);
 
@@ -3059,8 +3827,8 @@ function renderInventoryBlocks(){
     button.className="inventoryChoice";
 
     const canvas=document.createElement("canvas");
-    canvas.width=34;
-    canvas.height=34;
+    canvas.width=64;
+    canvas.height=64;
 
     drawBlockIcon(canvas,type);
 
@@ -3339,6 +4107,41 @@ function selectPosePartFromClick(event){
   }
 }
 
+function renderPoseQuickList(){
+  const panel=$("poseQuickList");
+  panel.replaceChildren();
+
+  if(!state.savedPoses.length){
+    const empty=document.createElement("div");
+    empty.className="poseQuickEmpty";
+    empty.textContent="保存したポーズはここに表示されます";
+    panel.appendChild(empty);
+    return;
+  }
+
+  for(const pose of state.savedPoses){
+    const button=document.createElement("button");
+    button.className="poseQuickItem";
+
+    const name=document.createElement("span");
+    name.textContent=pose.name;
+
+    const apply=document.createElement("small");
+    apply.textContent="適用";
+
+    button.append(name,apply);
+    button.addEventListener("click",()=>{
+      state.currentPose=cloneData(pose.data);
+      applyCurrentPose();
+      refreshPoseControls();
+      toast(`${pose.name}を適用しました`);
+      panel.classList.add("hidden");
+    });
+
+    panel.appendChild(button);
+  }
+}
+
 function renderSavedPoses(){
   const select=$("savedPoseSelect");
   select.replaceChildren();
@@ -3356,6 +4159,8 @@ function renderSavedPoses(){
     option.textContent="保存されたポーズはありません";
     select.appendChild(option);
   }
+
+  renderPoseQuickList();
 }
 
 function renderSavedAnimations(){
@@ -3623,6 +4428,12 @@ function closePoseMode(){
 $("openPoseEditor").addEventListener("click",openPoseMode);
 $("closePoseEditor").addEventListener("click",closePoseMode);
 
+$("poseListButton").addEventListener("click",()=>{
+  if(!state.started||state.paused)return;
+  renderPoseQuickList();
+  $("poseQuickList").classList.toggle("hidden");
+});
+
 function setupMobileControls(){
   const stick=$("moveStick");
   const knob=$("stickKnob");
@@ -3870,6 +4681,15 @@ document.addEventListener("keyup",event=>{
   keys.delete(event.code);
 });
 
+document.addEventListener("wheel",event=>{
+  if(!state.started||state.paused||state.chatOpen||state.inventoryOpen||state.poseMode)return;
+  if(event.target.closest("#chatPanel,#blockPicker,#poseEditor,#poseQuickList,#voiceMemberMenu"))return;
+  event.preventDefault();
+
+  const direction=event.deltaY>0?1:-1;
+  selectHotbar((state.hotbarIndex+direction+9)%9);
+},{passive:false});
+
 window.addEventListener("blur",()=>{
   keys.clear();
 
@@ -3913,12 +4733,7 @@ function animate(now){
       );
 
       if(!state.animationPlaying&&!state.poseMode){
-        const walk=Math.sin(state.movementTime*10)*player.moving*.65;
-
-        localAvatar.parts.rightArm.rotation.x+=walk;
-        localAvatar.parts.leftArm.rotation.x-=walk;
-        localAvatar.parts.rightLeg.rotation.x-=walk;
-        localAvatar.parts.leftLeg.rotation.x+=walk;
+        animateAvatar(localAvatar,state.movementTime,player.moving);
       }
     }
 
@@ -3952,6 +4767,115 @@ function editorCell(event){
   return {x,y};
 }
 
+function updateEditorFaceStorage(){
+  const stored=state.editorFaceCanvases[state.editorFace];
+
+  if(!stored||!editorCanvas)return;
+
+  const ctx=stored.getContext("2d");
+  ctx.clearRect(0,0,16,16);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(editorCanvas,0,0,16,16);
+}
+
+function selectEditorFace(face){
+  if(!EDITOR_FACE_KEYS.includes(face)||face===state.editorFace)return;
+
+  updateEditorFaceStorage();
+  state.editorFace=face;
+
+  const stored=state.editorFaceCanvases[face];
+  editorContext.clearRect(0,0,16,16);
+  editorContext.drawImage(stored,0,0,16,16);
+
+  for(const button of document.querySelectorAll(".editorFaceButton")){
+    button.classList.toggle("active",button.dataset.face===face);
+  }
+}
+
+function resetEditorFaces(){
+  state.editorFaceCanvases={};
+
+  for(const face of EDITOR_FACE_KEYS){
+    const canvas=document.createElement("canvas");
+    canvas.width=16;
+    canvas.height=16;
+    canvas.getContext("2d").clearRect(0,0,16,16);
+    state.editorFaceCanvases[face]=canvas;
+  }
+
+  state.editorFace="right";
+  editorContext.clearRect(0,0,16,16);
+
+  for(const button of document.querySelectorAll(".editorFaceButton")){
+    button.classList.toggle("active",button.dataset.face==="right");
+  }
+}
+
+function makeEditorAtlasData(){
+  updateEditorFaceStorage();
+
+  const atlas=document.createElement("canvas");
+  atlas.width=96;
+  atlas.height=16;
+
+  const ctx=atlas.getContext("2d");
+  ctx.imageSmoothingEnabled=false;
+
+  for(let i=0;i<EDITOR_FACE_KEYS.length;i++){
+    const face=state.editorFaceCanvases[EDITOR_FACE_KEYS[i]];
+    ctx.drawImage(face,i*16,0,16,16);
+  }
+
+  return atlas.toDataURL("image/png");
+}
+
+function floodFillPixels(x,y){
+  const image=editorContext.getImageData(0,0,16,16);
+  const pixels=image.data;
+  const start=(y*16+x)*4;
+  const target=[
+    pixels[start],
+    pixels[start+1],
+    pixels[start+2],
+    pixels[start+3]
+  ];
+
+  const color=state.drawColor.match(/[0-9a-f]{2}/gi).map(value=>parseInt(value,16));
+  const replacement=[color[0],color[1],color[2],255];
+
+  if(target.every((value,index)=>value===replacement[index]))return;
+
+  const stack=[[x,y]];
+
+  while(stack.length){
+    const [px,py]=stack.pop();
+
+    if(px<0||px>=16||py<0||py>=16)continue;
+
+    const index=(py*16+px)*4;
+
+    if(
+      pixels[index]!==target[0]||
+      pixels[index+1]!==target[1]||
+      pixels[index+2]!==target[2]||
+      pixels[index+3]!==target[3]
+    )continue;
+
+    pixels[index]=replacement[0];
+    pixels[index+1]=replacement[1];
+    pixels[index+2]=replacement[2];
+    pixels[index+3]=replacement[3];
+
+    stack.push([px+1,py]);
+    stack.push([px-1,py]);
+    stack.push([px,py+1]);
+    stack.push([px,py-1]);
+  }
+
+  editorContext.putImageData(image,0,0);
+}
+
 function useEditorTool(event){
   const {x,y}=editorCell(event);
 
@@ -3970,6 +4894,11 @@ function useEditorTool(event){
     return;
   }
 
+  if(state.tool==="bucket"){
+    floodFillPixels(x,y);
+    return;
+  }
+
   if(state.tool==="eraser"){
     editorContext.clearRect(x,y,1,1);
     return;
@@ -3982,6 +4911,7 @@ function useEditorTool(event){
 editorCanvas=$("pixelCanvas");
 editorContext=editorCanvas.getContext("2d",{willReadFrequently:true});
 editorContext.imageSmoothingEnabled=false;
+resetEditorFaces();
 
 editorCanvas.addEventListener("pointerdown",event=>{
   state.drawPointer=true;
@@ -3990,7 +4920,7 @@ editorCanvas.addEventListener("pointerdown",event=>{
 });
 
 editorCanvas.addEventListener("pointermove",event=>{
-  if(state.drawPointer&&state.tool!=="picker"){
+  if(state.drawPointer&&(state.tool==="brush"||state.tool==="eraser")){
     useEditorTool(event);
   }
 });
@@ -3998,9 +4928,11 @@ editorCanvas.addEventListener("pointermove",event=>{
 editorCanvas.addEventListener("pointerup",()=>state.drawPointer=false);
 editorCanvas.addEventListener("pointercancel",()=>state.drawPointer=false);
 
-$("toolColor").addEventListener("input",event=>{
-  state.drawColor=event.target.value;
-});
+for(const button of document.querySelectorAll(".editorFaceButton")){
+  button.addEventListener("click",()=>{
+    selectEditorFace(button.dataset.face);
+  });
+}
 
 for(const button of document.querySelectorAll(".toolButton")){
   button.addEventListener("click",()=>{
@@ -4011,6 +4943,10 @@ for(const button of document.querySelectorAll(".toolButton")){
     }
   });
 }
+
+$("toolColor").addEventListener("input",event=>{
+  state.drawColor=event.target.value;
+});
 
 const paletteColors=[
   "#ffffff","#b8b8b8","#555555","#151515",
@@ -4038,17 +4974,24 @@ for(const color of paletteColors){
 
 $("clearPixels").addEventListener("click",()=>{
   editorContext.clearRect(0,0,16,16);
+  updateEditorFaceStorage();
 });
 
 $("fillPixels").addEventListener("click",()=>{
   editorContext.fillStyle=state.drawColor;
   editorContext.fillRect(0,0,16,16);
+  updateEditorFaceStorage();
 });
 
 $("newCustom").addEventListener("click",()=>{
   $("editor").classList.remove("hidden");
   $("customName").value="";
-  editorContext.clearRect(0,0,16,16);
+  resetEditorFaces();
+  state.tool="brush";
+
+  for(const item of document.querySelectorAll(".toolButton")){
+    item.classList.toggle("active",item.dataset.tool==="brush");
+  }
 });
 
 $("cancelCustom").addEventListener("click",()=>{
@@ -4064,7 +5007,12 @@ $("saveCustom").addEventListener("click",async()=>{
   }
 
   try{
-    const image=editorCanvas.toDataURL("image/png");
+    const image=makeEditorAtlasData();
+
+    if(image.length>20000){
+      toast("画像データが大きすぎます。色数を減らしてください");
+      return;
+    }
 
     const newRef=push(
       ref(state.db,`${WORLD_PATH}/customBlocks`)
