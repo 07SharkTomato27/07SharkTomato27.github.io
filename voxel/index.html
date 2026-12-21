@@ -70,6 +70,9 @@ select.input{cursor:pointer}
 .inventoryChoice{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;background:#263b50;border:1px solid #52677e;padding:10px}
 .inventoryChoice canvas{width:42px;height:42px;flex:none;image-rendering:pixelated}
 .inventoryChoice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.customInventoryItem{display:flex;gap:6px;align-items:stretch;min-width:0}
+.customInventoryItem .inventoryChoice{flex:1;min-width:0}
+.deleteCustomBlock{background:#794b55;padding:8px 10px;flex:none}
 #clearHotbarSlot{width:100%;margin-top:12px;background:#794b55}
 #newCustom{width:100%;margin-top:10px;background:#357e70}
 #editor{margin-top:18px;padding:18px;background:#0e1a29;border:1px solid #465d76;border-radius:10px}
@@ -86,6 +89,20 @@ select.input{cursor:pointer}
 .editorFooter{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 .editorFooter input{flex:1;min-width:160px}
 .editorInstructions{font-size:12px;line-height:1.7;color:#b7cadd;margin-top:8px}
+#modelEditor{display:grid;grid-template-columns:220px minmax(0,1fr);gap:15px;margin-top:16px;padding:14px;background:#17283a;border:1px solid #40566d;border-radius:9px}
+#shapePreview{display:block;width:100%;height:auto;aspect-ratio:11/9;background:#0c1725;border:1px solid #40566d;border-radius:7px}
+.modelControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.modelControl{min-width:0;padding:8px;background:#20354b;border-radius:6px}
+.modelControl label{display:block;font-size:12px;color:#c1d1df;margin-bottom:5px}
+.modelControl input{width:100%;margin:0}
+.modelControl output{display:block;text-align:right;font-size:11px;color:#9fded1;font-variant-numeric:tabular-nums}
+.modelToggle{display:flex;align-items:center;gap:8px;grid-column:1/-1;padding:8px;background:#20354b;border-radius:6px;font-size:13px;color:#d8e5f0}
+.modelToggle input{accent-color:#48c8a9}
+.faceTools{display:flex;flex-direction:column;gap:7px;margin-top:8px;padding:9px;background:#17283a;border:1px solid #40566d;border-radius:7px}
+.faceTools select{width:100%;padding:8px;border:1px solid #52647a;border-radius:6px;background:#0c1725;color:white}
+.faceTools button{width:100%;font-size:12px}
+.fileImportLabel{display:block;text-align:center;background:#34485f;color:white;border-radius:7px;padding:9px 8px;font-size:12px;cursor:pointer}
+.fileImportLabel input{display:none}
 #poseEditor{position:fixed;right:12px;top:78px;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 95px);overflow-y:auto;background:#111f30f5;border:1px solid #6b8097;border-radius:12px;padding:18px;z-index:16;pointer-events:auto;text-shadow:none;box-shadow:0 12px 35px #0008}
 #poseListButton{position:absolute;right:12px;top:58px;z-index:10;pointer-events:auto}
 #poseQuickList{position:absolute;right:12px;top:101px;width:min(300px,calc(100vw - 24px));max-height:45vh;overflow:auto;background:#152335f5;border:1px solid #60748a;border-radius:10px;padding:10px;z-index:16;pointer-events:auto;text-shadow:none}
@@ -139,6 +156,8 @@ select.input{cursor:pointer}
  #moveStick{bottom:30px;width:110px;height:110px}
  #stickKnob{width:48px;height:48px;margin:-24px 0 0 -24px}
  #poseEditor{top:105px;right:8px;max-height:calc(100vh - 115px);width:min(430px,calc(100vw - 16px));padding:13px}
+ #modelEditor{grid-template-columns:1fr}
+ #shapePreview{max-width:240px;margin:auto}
 }
 @media(max-height:540px) and (max-width:900px){
  #moveStick{width:90px;height:90px;bottom:12px}
@@ -271,14 +290,14 @@ select.input{cursor:pointer}
       <strong>ブロック一覧・カスタムブロック</strong>
       <button id="closeBlockPicker">閉じる</button>
     </div>
-    <div class="muted">選択したブロックは現在のホットバー枠に設定されます。</div>
+    <div class="muted">選択したブロックは現在のホットバー枠に設定されます。自分が作成したカスタムブロックは削除できます。</div>
     <div id="inventoryGrid"></div>
     <button id="clearHotbarSlot">この枠を空にする</button>
     <button id="newCustom">＋ カスタムブロックを作成</button>
 
     <div id="editor" class="hidden">
       <div class="sectionTitle">カスタムブロックエディター</div>
-      <div class="editorInstructions">立方体の6面をそれぞれ16×16ピクセルで編集できます。編集したい面を選び、キャンバスに描いてください。保存すると、その模様が実際のブロックに反映されます。</div>
+      <div class="editorInstructions">立方体の6面をそれぞれ16×16ピクセルで編集できます。形状は1ブロックの範囲内に自動調整されます。サイズ・回転・当たり判定を設定して保存してください。</div>
       <div id="editorFaces">
         <button class="editorFaceButton active" data-face="right">右面</button>
         <button class="editorFaceButton" data-face="left">左面</button>
@@ -300,8 +319,39 @@ select.input{cursor:pointer}
           <div class="palette" id="colorPalette"></div>
           <button id="clearPixels">この面を全消去</button>
           <button id="fillPixels">この面を全体塗り</button>
+          <div class="faceTools">
+            <div class="muted">面のコピー</div>
+            <select id="copyFaceTarget">
+              <option value="right">右面</option>
+              <option value="left">左面</option>
+              <option value="top">上面</option>
+              <option value="bottom">下面</option>
+              <option value="front">前面</option>
+              <option value="back">背面</option>
+            </select>
+            <button id="copyFaceButton">現在の面をコピー</button>
+            <label class="fileImportLabel" for="importFaceImage">16×16 PNGをこの面に読み込む<input type="file" id="importFaceImage" accept="image/png"></label>
+          </div>
         </div>
       </div>
+
+      <div id="modelEditor">
+        <canvas id="shapePreview" width="220" height="180"></canvas>
+        <div>
+          <div class="sectionTitle">ブロック形状</div>
+          <div class="muted" id="shapeInfo">幅・高さ・奥行きは1ブロック以内に制限されます。</div>
+          <div class="modelControls">
+            <div class="modelControl"><label for="shapeW">幅 X</label><input id="shapeW" type="range" min=".1" max="1" step=".01" value="1"><output id="shapeWValue">1.00</output></div>
+            <div class="modelControl"><label for="shapeH">高さ Y</label><input id="shapeH" type="range" min=".1" max="1" step=".01" value="1"><output id="shapeHValue">1.00</output></div>
+            <div class="modelControl"><label for="shapeD">奥行き Z</label><input id="shapeD" type="range" min=".1" max="1" step=".01" value="1"><output id="shapeDValue">1.00</output></div>
+            <div class="modelControl"><label for="shapeRX">回転 X</label><input id="shapeRX" type="range" min="-180" max="180" step="1" value="0"><output id="shapeRXValue">0°</output></div>
+            <div class="modelControl"><label for="shapeRY">回転 Y</label><input id="shapeRY" type="range" min="-180" max="180" step="1" value="0"><output id="shapeRYValue">0°</output></div>
+            <div class="modelControl"><label for="shapeRZ">回転 Z</label><input id="shapeRZ" type="range" min="-180" max="180" step="1" value="0"><output id="shapeRZValue">0°</output></div>
+            <label class="modelToggle"><input id="customCollision" type="checkbox" checked> 当たり判定を有効にする</label>
+          </div>
+        </div>
+      </div>
+
       <div class="editorFooter">
         <input class="input" id="customName" maxlength="20" placeholder="ブロック名">
         <button id="saveCustom" class="primary">保存して追加</button>
@@ -448,6 +498,7 @@ const SNEAK_HEIGHT=1.5;
 const PLAYER_RADIUS=.29;
 const CHAT_LIFETIME=45000;
 const CHAT_CLEAN_INTERVAL=15000;
+const BLOCK_STREAM_RADIUS=8;
 
 const $=id=>document.getElementById(id);
 
@@ -462,17 +513,77 @@ const PART_NAMES={
 
 const PART_KEYS=Object.keys(PART_NAMES);
 const EDITOR_FACE_KEYS=["right","left","top","bottom","front","back"];
+const FACE_NAMES={right:"右面",left:"左面",top:"上面",bottom:"下面",front:"前面",back:"背面"};
 
 function makeDefaultPose(){
   const result={};
-  for(const key of PART_KEYS){
-    result[key]={p:[0,0,0],r:[0,0,0],s:[1,1,1]};
-  }
+  for(const key of PART_KEYS)result[key]={p:[0,0,0],r:[0,0,0],s:[1,1,1]};
   return result;
 }
 
 function cloneData(value){
   return JSON.parse(JSON.stringify(value));
+}
+
+function defaultBlockShape(){
+  return {size:[1,1,1],rotation:[0,0,0],collision:true};
+}
+
+function getShapeHalfExtents(shape){
+  const rotation=new THREE.Euler(
+    (shape.rotation[0]||0)*Math.PI/180,
+    (shape.rotation[1]||0)*Math.PI/180,
+    (shape.rotation[2]||0)*Math.PI/180,
+    "XYZ"
+  );
+  const half=shape.size.map(value=>value/2);
+  const extents=[0,0,0];
+
+  for(let x of [-1,1]){
+    for(let y of [-1,1]){
+      for(let z of [-1,1]){
+        const point=new THREE.Vector3(half[0]*x,half[1]*y,half[2]*z);
+        point.applyEuler(rotation);
+        extents[0]=Math.max(extents[0],Math.abs(point.x));
+        extents[1]=Math.max(extents[1],Math.abs(point.y));
+        extents[2]=Math.max(extents[2],Math.abs(point.z));
+      }
+    }
+  }
+
+  return {halfX:extents[0],halfY:extents[1],halfZ:extents[2]};
+}
+
+function fitBlockShape(shape){
+  const safe={
+    size:shape.size.map(value=>THREE.MathUtils.clamp(Number(value)||1,.05,1)),
+    rotation:shape.rotation.map(value=>THREE.MathUtils.clamp(Number(value)||0,-180,180)),
+    collision:shape.collision!==false
+  };
+
+  let bounds=getShapeHalfExtents(safe);
+  const largest=Math.max(bounds.halfX,bounds.halfY,bounds.halfZ);
+  if(largest>.50001){
+    const factor=.5/largest;
+    safe.size=safe.size.map(value=>Math.max(.05,value*factor));
+    bounds=getShapeHalfExtents(safe);
+  }
+
+  return safe;
+}
+
+function normalizeBlockShape(value){
+  const base=defaultBlockShape();
+  if(value&&typeof value==="object"){
+    if(Array.isArray(value.size)&&value.size.length>=3){
+      base.size=value.size.slice(0,3).map(v=>Number.isFinite(Number(v))?Number(v):1);
+    }
+    if(Array.isArray(value.rotation)&&value.rotation.length>=3){
+      base.rotation=value.rotation.slice(0,3).map(v=>Number.isFinite(Number(v))?Number(v):0);
+    }
+    base.collision=value.collision!==false;
+  }
+  return fitBlockShape(base);
 }
 
 function normalizePose(value){
@@ -567,7 +678,11 @@ const state={
   animationElapsed:0,
   currentAnimationName:"",
   editorFace:"right",
-  editorFaceCanvases:{}
+  editorFaceCanvases:{},
+  editorShape:defaultBlockShape(),
+  blockStreamCenterX:null,
+  blockStreamCenterZ:null,
+  blockStreamTime:0
 };
 
 if(!Array.isArray(state.hotbar)||state.hotbar.length!==9){
@@ -592,13 +707,14 @@ const refs={
 
 const keys=new Set();
 const blockMeshes=new Map();
-const xListeners=new Map();
+const blockMeshList=[];
 const columnListeners=new Map();
 const remotePlayers=new Map();
 const knownPlayers=new Set();
 const customDefinitions=new Map();
 const customMaterials=new Map();
 const blockOperations=new Set();
+const pendingChatBubbles=new Map();
 
 let playersUpdateStop=null;
 let scene;
@@ -763,7 +879,7 @@ function createBlockMaterials(){
 function initializeThree(){
   scene=new THREE.Scene();
   scene.background=new THREE.Color("#86b9e8");
-  scene.fog=new THREE.Fog("#86b9e8",75,155);
+  scene.fog=new THREE.Fog("#86b9e8",55,115);
 
   camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.08,250);
 
@@ -772,17 +888,18 @@ function initializeThree(){
     powerPreference:"high-performance"
   });
 
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.setSize(innerWidth,innerHeight);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled=false;
   renderer.domElement.tabIndex=0;
   renderer.domElement.style.touchAction="none";
 
   $("game").appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xe4f3ff,0x71804f,2));
+  scene.add(new THREE.HemisphereLight(0xe4f3ff,0x71804f,1.7));
 
-  const sun=new THREE.DirectionalLight(0xffffff,2.2);
+  const sun=new THREE.DirectionalLight(0xffffff,1.7);
   sun.position.set(-35,65,35);
   scene.add(sun);
 
@@ -797,14 +914,14 @@ function initializeThree(){
   );
 
   floorMesh.position.set(0,-.5,0);
-  floorMesh.receiveShadow=true;
+  floorMesh.receiveShadow=false;
   floorMesh.userData.ground=true;
   scene.add(floorMesh);
 
   const worldGrid=new THREE.GridHelper(64,64,0x87919c,0x65707c);
   worldGrid.position.set(0,.012,0);
   worldGrid.material.transparent=true;
-  worldGrid.material.opacity=.42;
+  worldGrid.material.opacity=.32;
   worldGrid.material.depthWrite=false;
   scene.add(worldGrid);
 
@@ -819,7 +936,7 @@ function initializeThree(){
 
   spawnPad.rotation.x=-Math.PI/2;
   spawnPad.position.set(.5,.008,.5);
-  spawnPad.receiveShadow=true;
+  spawnPad.receiveShadow=false;
   scene.add(spawnPad);
 
   raycaster=new THREE.Raycaster();
@@ -1036,8 +1153,8 @@ function createSkinBox(parent,dimensions,position,rectangles,material,extra=0,fl
 
   const mesh=new THREE.Mesh(geometry,material);
   mesh.position.set(position[0],position[1],position[2]);
-  mesh.castShadow=true;
-  mesh.receiveShadow=true;
+  mesh.castShadow=false;
+  mesh.receiveShadow=false;
   mesh.userData.posePart=parent.userData.posePart||null;
   parent.add(mesh);
 
@@ -1083,6 +1200,134 @@ function drawNameTag(tag,name){
   tag.ctx.fillStyle="#fff";
   tag.ctx.fillText(name,128,32,244);
   tag.texture.needsUpdate=true;
+}
+
+function createChatBubble(avatar,text){
+  if(!avatar)return;
+
+  if(avatar.chatBubble){
+    avatar.root.remove(avatar.chatBubble.sprite);
+    avatar.chatBubble.texture.dispose();
+    avatar.chatBubble.material.dispose();
+    avatar.chatBubble=null;
+  }
+
+  const canvas=document.createElement("canvas");
+  canvas.width=512;
+  canvas.height=160;
+
+  const ctx=canvas.getContext("2d");
+  ctx.font="bold 30px Arial,Meiryo,sans-serif";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+
+  const lines=[];
+  let line="";
+
+  for(const character of Array.from(String(text||"").slice(0,160))){
+    const next=line+character;
+    if(ctx.measureText(next).width>460&&line){
+      lines.push(line);
+      line=character;
+    }else{
+      line=next;
+    }
+  }
+
+  if(line)lines.push(line);
+  if(lines.length>3){
+    lines.length=3;
+    lines[2]=lines[2].slice(0,20)+"…";
+  }
+
+  const lineHeight=36;
+  const contentHeight=Math.max(50,lines.length*lineHeight);
+  const top=(160-contentHeight-20)/2;
+
+  ctx.fillStyle="rgba(245,250,255,.94)";
+  ctx.strokeStyle="rgba(17,30,45,.8)";
+  ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.roundRect(8,top,496,contentHeight+20,17);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle="#172536";
+  for(let i=0;i<lines.length;i++){
+    ctx.fillText(lines[i],256,top+20+lineHeight*(i+.5),460);
+  }
+
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.minFilter=THREE.LinearFilter;
+  texture.magFilter=THREE.LinearFilter;
+
+  const material=new THREE.SpriteMaterial({
+    map:texture,
+    transparent:true,
+    depthWrite:false,
+    depthTest:false
+  });
+
+  const sprite=new THREE.Sprite(material);
+  sprite.position.set(0,2.78,0);
+  sprite.scale.set(2.5,.78,1);
+  sprite.renderOrder=1001;
+  avatar.root.add(sprite);
+
+  avatar.chatBubble={
+    sprite,
+    material,
+    texture,
+    expires:performance.now()+4800
+  };
+}
+
+function updateChatBubble(avatar,now){
+  const bubble=avatar?.chatBubble;
+  if(!bubble)return;
+
+  const remaining=bubble.expires-now;
+
+  if(remaining<=0){
+    avatar.root.remove(bubble.sprite);
+    bubble.texture.dispose();
+    bubble.material.dispose();
+    avatar.chatBubble=null;
+    return;
+  }
+
+  bubble.material.opacity=remaining<700?remaining/700:1;
+}
+
+function showChatBubbleForPlayer(uid,text){
+  const now=performance.now();
+
+  if(uid===state.uid){
+    if(localAvatar){
+      createChatBubble(localAvatar,text);
+    }else{
+      pendingChatBubbles.set(uid,{text,expires:now+4800});
+    }
+    return;
+  }
+
+  const remote=remotePlayers.get(uid);
+
+  if(remote?.avatar){
+    createChatBubble(remote.avatar,text);
+  }else{
+    pendingChatBubbles.set(uid,{text,expires:now+4800});
+  }
+}
+
+function updateAllChatBubbles(now){
+  updateChatBubble(localAvatar,now);
+  for(const remote of remotePlayers.values())updateChatBubble(remote.avatar,now);
+
+  for(const [uid,item] of pendingChatBubbles){
+    if(item.expires<=now)pendingChatBubbles.delete(uid);
+  }
 }
 
 function avatarArmOffset(slim,legacy){
@@ -1187,11 +1432,7 @@ function createAvatar(name,skinCanvas,slim,legacy){
     createSkinBox(leftLeg,[4,12,4],[0,-6/16,0],skinRects("leftLegOuter",slim,legacy),material,.3);
   }
 
-  const heldBlock=new THREE.Mesh(
-    heldBlockGeometry,
-    blockMaterials.stone
-  );
-
+  const heldBlock=new THREE.Mesh(heldBlockGeometry,blockMaterials.stone);
   heldBlock.position.set(0,-.77,-.18);
   heldBlock.rotation.set(.3,.45,.1);
   heldBlock.visible=false;
@@ -1214,7 +1455,8 @@ function createAvatar(name,skinCanvas,slim,legacy){
     legacy,
     armOffset,
     heldBlock,
-    heldBlockType:null
+    heldBlockType:null,
+    chatBubble:null
   };
 
   applyPoseTransforms(avatar);
@@ -1260,11 +1502,7 @@ function applyPoseTransforms(avatar){
       base[2]+pose.p[2]
     );
 
-    part.scale.set(
-      pose.s[0],
-      pose.s[1],
-      pose.s[2]
-    );
+    part.scale.set(pose.s[0],pose.s[1],pose.s[2]);
   }
 
   if(crouch){
@@ -1361,23 +1599,49 @@ function getBlockMaterials(type){
   return blockMaterials[type]||null;
 }
 
-function updateAvatarHeldBlock(avatar,type){
-  if(!avatar?.heldBlock)return;
+function getBlockShape(type){
+  if(type?.startsWith("custom_")){
+    return normalizeBlockShape(customDefinitions.get(type.slice(7))?.shape);
+  }
+  return defaultBlockShape();
+}
 
+function configureHeldMesh(mesh,type){
   const materials=getBlockMaterials(type);
 
   if(!type||!materials){
-    avatar.heldBlock.visible=false;
-    avatar.heldBlockType=null;
+    mesh.visible=false;
     return;
   }
 
-  avatar.heldBlock.material=Array.isArray(materials)
+  mesh.material=Array.isArray(materials)
     ?materials
     :Array.from({length:6},()=>materials);
 
-  avatar.heldBlock.visible=true;
-  avatar.heldBlockType=type;
+  if(type.startsWith("custom_")){
+    const shape=getBlockShape(type);
+
+    if(mesh.geometry!==heldBlockGeometry)mesh.geometry.dispose();
+
+    mesh.geometry=new THREE.BoxGeometry(...shape.size);
+    mesh.rotation.set(
+      shape.rotation[0]*Math.PI/180,
+      shape.rotation[1]*Math.PI/180,
+      shape.rotation[2]*Math.PI/180
+    );
+  }else{
+    if(mesh.geometry!==heldBlockGeometry)mesh.geometry.dispose();
+    mesh.geometry=heldBlockGeometry;
+    mesh.rotation.set(.3,.45,.1);
+  }
+
+  mesh.visible=true;
+}
+
+function updateAvatarHeldBlock(avatar,type){
+  if(!avatar?.heldBlock)return;
+  configureHeldMesh(avatar.heldBlock,type);
+  avatar.heldBlockType=type||null;
 }
 
 function rebuildFirstPersonHands(){
@@ -1385,6 +1649,12 @@ function rebuildFirstPersonHands(){
 
   if(firstPersonHands){
     camera.remove(firstPersonHands);
+
+    firstPersonHands.traverse(object=>{
+      if(object.isMesh&&object.geometry!==heldBlockGeometry)object.geometry.dispose();
+      if(object.isMesh&&object.material?.map)object.material.map.dispose();
+    });
+
     firstPersonHands=null;
   }
 
@@ -1413,7 +1683,6 @@ function rebuildFirstPersonHands(){
   const armRoot=new THREE.Group();
 
   firstPersonArmRoot=armRoot;
-
   armRoot.position.set(.39,-.02,-.48);
   armRoot.rotation.set(-.2,0,-.2);
   armRoot.renderOrder=999;
@@ -1443,18 +1712,12 @@ function rebuildFirstPersonHands(){
     sleeve.renderOrder=999;
   }
 
-  firstPersonItem=new THREE.Mesh(
-    heldBlockGeometry,
-    blockMaterials.stone
-  );
-
+  firstPersonItem=new THREE.Mesh(heldBlockGeometry,blockMaterials.stone);
   firstPersonItem.position.set(.48,-.47,-.68);
-  firstPersonItem.rotation.set(.35,.5,.45);
   firstPersonItem.renderOrder=1000;
   firstPersonHands.add(firstPersonItem);
 
   camera.add(firstPersonHands);
-
   firstPersonHands.visible=state.viewMode==="first";
   updateHeldItem();
 }
@@ -1462,18 +1725,7 @@ function rebuildFirstPersonHands(){
 function updateHeldItem(){
   if(!firstPersonItem)return;
 
-  const materials=getBlockMaterials(state.selectedBlock);
-
-  if(!state.selectedBlock||!materials){
-    firstPersonItem.visible=false;
-  }else{
-    firstPersonItem.material=Array.isArray(materials)
-      ?materials
-      :Array.from({length:6},()=>materials);
-
-    firstPersonItem.visible=true;
-  }
-
+  configureHeldMesh(firstPersonItem,state.selectedBlock);
   updateAvatarHeldBlock(localAvatar,state.selectedBlock);
   syncPlayer(true);
 }
@@ -1482,6 +1734,11 @@ function makeLocalAvatar(){
   if(localAvatar){
     scene.remove(localAvatar.root);
     localAvatar.texture.dispose();
+
+    if(localAvatar.chatBubble){
+      localAvatar.chatBubble.texture.dispose();
+      localAvatar.chatBubble.material.dispose();
+    }
   }
 
   localAvatar=createAvatar(
@@ -1503,12 +1760,17 @@ function makeLocalAvatar(){
   scene.add(localAvatar.root);
   updateAvatarHeldBlock(localAvatar,state.selectedBlock);
   rebuildFirstPersonHands();
+
+  const pending=pendingChatBubbles.get(state.uid);
+  if(pending&&pending.expires>performance.now()){
+    createChatBubble(localAvatar,pending.text);
+    pendingChatBubbles.delete(state.uid);
+  }
 }
 
 function setLocalSkinPreview(canvas){
   const preview=$("skinPreview");
   const ctx=preview.getContext("2d");
-
   ctx.clearRect(0,0,64,64);
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(canvas,0,0,64,64);
@@ -1518,7 +1780,6 @@ function detectSlimSkin(canvas){
   const ctx=canvas.getContext("2d");
   const pixels=ctx.getImageData(0,0,64,64).data;
   const alphaAt=(x,y)=>pixels[(y*64+x)*4+3];
-
   return alphaAt(54,20)===0||alphaAt(55,20)===0;
 }
 
@@ -1571,13 +1832,8 @@ function applySkinModelMode(mode,updateRemote=true){
   }
 }
 
-$("joinSkinModel").addEventListener("change",event=>{
-  applySkinModelMode(event.target.value);
-});
-
-$("pauseSkinModel").addEventListener("change",event=>{
-  applySkinModelMode(event.target.value);
-});
+$("joinSkinModel").addEventListener("change",event=>applySkinModelMode(event.target.value));
+$("pauseSkinModel").addEventListener("change",event=>applySkinModelMode(event.target.value));
 
 async function imageFromData(data){
   return new Promise((resolve,reject)=>{
@@ -1678,29 +1934,67 @@ function createBlockMesh(x,z,y,type){
 
   if(old){
     scene.remove(old);
+    const index=blockMeshList.indexOf(old);
+    if(index>=0)blockMeshList.splice(index,1);
+    if(old.geometry!==blockGeometry)old.geometry.dispose();
     blockMeshes.delete(key);
   }
 
   let material=getBlockMaterials(type);
+  let geometry=blockGeometry;
+  let shape=defaultBlockShape();
+  let bounds={halfX:.5,halfY:.5,halfZ:.5};
+  let solid=true;
+
+  if(type?.startsWith("custom_")){
+    const definition=customDefinitions.get(type.slice(7));
+
+    if(definition&&material){
+      shape=normalizeBlockShape(definition.shape);
+      geometry=new THREE.BoxGeometry(...shape.size);
+      bounds=getShapeHalfExtents(shape);
+      solid=shape.collision;
+    }else{
+      material=blockMaterials.stone;
+    }
+  }
+
   if(!material)material=blockMaterials.stone;
 
-  const mesh=new THREE.Mesh(blockGeometry,material);
+  const mesh=new THREE.Mesh(geometry,material);
   mesh.position.set(worldX(x),y-.5,worldZ(z));
-  mesh.castShadow=true;
-  mesh.receiveShadow=true;
+
+  if(type?.startsWith("custom_")&&customDefinitions.has(type.slice(7))){
+    mesh.rotation.set(
+      shape.rotation[0]*Math.PI/180,
+      shape.rotation[1]*Math.PI/180,
+      shape.rotation[2]*Math.PI/180
+    );
+  }
+
+  mesh.castShadow=false;
+  mesh.receiveShadow=false;
+  mesh.frustumCulled=true;
   mesh.userData.cell={x,z,y,type};
+  mesh.userData.solid=solid;
+  mesh.userData.bounds=bounds;
 
   scene.add(mesh);
   blockMeshes.set(key,mesh);
+  blockMeshList.push(mesh);
 }
 
 function removeBlockMesh(x,z,y){
   const key=cellKey(x,z,y);
   const mesh=blockMeshes.get(key);
-
   if(!mesh)return;
 
   scene.remove(mesh);
+
+  const index=blockMeshList.indexOf(mesh);
+  if(index>=0)blockMeshList.splice(index,1);
+
+  if(mesh.geometry!==blockGeometry)mesh.geometry.dispose();
   blockMeshes.delete(key);
 }
 
@@ -1709,31 +2003,31 @@ function watchColumn(x,z){
   if(columnListeners.has(id))return;
 
   const columnRef=ref(refs.db,`${WORLD_PATH}/blocks/${x}/${z}`);
-  const stops=[];
 
-  stops.push(onChildAdded(columnRef,snapshot=>{
-    const y=Number(snapshot.key);
-    const value=snapshot.val();
+  const stop=onValue(columnRef,snapshot=>{
+    const present=new Set();
 
-    if(Number.isInteger(y)&&y>=1&&y<=MAX_HEIGHT&&value?.t){
-      createBlockMesh(Number(x),Number(z),y,value.t);
+    snapshot.forEach(child=>{
+      const y=Number(child.key);
+      const value=child.val();
+
+      if(Number.isInteger(y)&&y>=1&&y<=MAX_HEIGHT&&value?.t){
+        present.add(cellKey(Number(x),Number(z),y));
+        createBlockMesh(Number(x),Number(z),y,value.t);
+      }
+    });
+
+    for(const key of [...blockMeshes.keys()]){
+      if(key.startsWith(`${x}_${z}_`)&&!present.has(key)){
+        const parts=key.split("_").map(Number);
+        removeBlockMesh(parts[0],parts[1],parts[2]);
+      }
     }
-  }));
+  },error=>{
+    console.warn("Block column sync failed",x,z,error);
+  });
 
-  stops.push(onChildChanged(columnRef,snapshot=>{
-    const y=Number(snapshot.key);
-    const value=snapshot.val();
-
-    if(Number.isInteger(y)&&y>=1&&y<=MAX_HEIGHT&&value?.t){
-      createBlockMesh(Number(x),Number(z),y,value.t);
-    }
-  }));
-
-  stops.push(onChildRemoved(columnRef,snapshot=>{
-    removeBlockMesh(Number(x),Number(z),Number(snapshot.key));
-  }));
-
-  columnListeners.set(id,()=>stops.forEach(stop=>stop()));
+  columnListeners.set(id,stop);
 }
 
 function unwatchColumn(x,z){
@@ -1743,55 +2037,53 @@ function unwatchColumn(x,z){
   if(stop)stop();
   columnListeners.delete(id);
 
-  for(const [key,mesh] of [...blockMeshes.entries()]){
+  for(const key of [...blockMeshes.keys()]){
     if(key.startsWith(`${x}_${z}_`)){
-      scene.remove(mesh);
-      blockMeshes.delete(key);
+      const parts=key.split("_").map(Number);
+      removeBlockMesh(parts[0],parts[1],parts[2]);
     }
   }
 }
 
-function watchX(x){
-  if(xListeners.has(x))return;
+function updateNearbyBlockSubscriptions(force=false){
+  if(!state.started||!refs.db)return;
 
-  const xRef=ref(refs.db,`${WORLD_PATH}/blocks/${x}`);
-  const stops=[];
+  const centerX=Math.floor(player.x+32);
+  const centerZ=Math.floor(player.z+32);
 
-  stops.push(onChildAdded(xRef,snapshot=>{
-    const z=Number(snapshot.key);
-    if(Number.isInteger(z)&&z>=0&&z<WORLD_SIZE)watchColumn(Number(x),z);
-  }));
+  if(!force&&state.blockStreamCenterX!==null){
+    const dx=Math.abs(centerX-state.blockStreamCenterX);
+    const dz=Math.abs(centerZ-state.blockStreamCenterZ);
+    if(dx<3&&dz<3)return;
+  }
 
-  stops.push(onChildRemoved(xRef,snapshot=>{
-    unwatchColumn(Number(x),Number(snapshot.key));
-  }));
+  state.blockStreamCenterX=centerX;
+  state.blockStreamCenterZ=centerZ;
 
-  xListeners.set(x,()=>stops.forEach(stop=>stop()));
-}
+  const wanted=new Set();
 
-function unwatchX(x){
-  const stop=xListeners.get(x);
-  if(stop)stop();
-  xListeners.delete(x);
+  for(let x=centerX-BLOCK_STREAM_RADIUS;x<=centerX+BLOCK_STREAM_RADIUS;x++){
+    if(x<0||x>=WORLD_SIZE)continue;
+
+    for(let z=centerZ-BLOCK_STREAM_RADIUS;z<=centerZ+BLOCK_STREAM_RADIUS;z++){
+      if(z<0||z>=WORLD_SIZE)continue;
+
+      const id=`${x}_${z}`;
+      wanted.add(id);
+      watchColumn(x,z);
+    }
+  }
 
   for(const id of [...columnListeners.keys()]){
-    if(id.startsWith(`${x}_`)){
-      const z=Number(id.split("_")[1]);
-      unwatchColumn(Number(x),z);
+    if(!wanted.has(id)){
+      const [x,z]=id.split("_").map(Number);
+      unwatchColumn(x,z);
     }
   }
 }
 
 function startBlockSync(){
-  onChildAdded(refs.blocks,snapshot=>{
-    const x=Number(snapshot.key);
-    if(Number.isInteger(x)&&x>=0&&x<WORLD_SIZE)watchX(x);
-  });
-
-  onChildRemoved(refs.blocks,snapshot=>{
-    const x=Number(snapshot.key);
-    if(Number.isInteger(x))unwatchX(x);
-  });
+  updateNearbyBlockSubscriptions(true);
 }
 
 async function canvasFromImageData(data){
@@ -1891,6 +2183,8 @@ async function loadCustomDefinitions(){
           customDefinitions.set(id,{
             name:data.name||"Custom",
             image:data.image,
+            owner:data.owner||"",
+            shape:normalizeBlockShape(data.shape),
             faces:result.faces
           });
 
@@ -1919,6 +2213,22 @@ async function loadCustomDefinitions(){
         customDefinitions.delete(id);
         disposeCustomMaterials(customMaterials.get(id));
         customMaterials.delete(id);
+
+        for(const mesh of [...blockMeshes.values()]){
+          if(mesh.userData.cell.type===`custom_${id}`){
+            const c=mesh.userData.cell;
+            createBlockMesh(c.x,c.z,c.y,c.type);
+          }
+        }
+
+        for(let i=0;i<state.hotbar.length;i++){
+          if(state.hotbar[i]===`custom_${id}`)state.hotbar[i]=null;
+        }
+
+        if(state.selectedBlock===`custom_${id}`){
+          state.selectedBlock=null;
+          updateHeldItem();
+        }
       }
     }
 
@@ -1926,6 +2236,34 @@ async function loadCustomDefinitions(){
     renderHotbar();
     updateHeldItem();
   });
+}
+
+async function deleteCustomBlock(id){
+  const definition=customDefinitions.get(id);
+
+  if(!definition){
+    toast("ブロック情報が見つかりません");
+    return;
+  }
+
+  if(definition.owner!==state.uid){
+    toast("自分が作成したブロックだけ削除できます");
+    return;
+  }
+
+  const confirmed=window.confirm(
+    `「${definition.name}」を削除しますか？\n\nこのブロックの定義が削除されます。ワールドに設置済みのブロックは、定義がない間は石として表示されます。`
+  );
+
+  if(!confirmed)return;
+
+  try{
+    await remove(ref(state.db,`${WORLD_PATH}/customBlocks/${id}`));
+    toast(`${definition.name}を削除しました`);
+  }catch(error){
+    console.error("Custom block delete failed",error);
+    toast(`削除失敗: ${error.code||error.message||"Firebaseエラー"}`);
+  }
 }
 
 function updateRemoteData(remote,data){
@@ -1964,9 +2302,7 @@ function updateRemoteData(remote,data){
     applyPoseTransforms(remote.avatar);
   }
 
-  const nextHeldBlock=typeof data.heldBlock==="string"
-    ?data.heldBlock
-    :null;
+  const nextHeldBlock=typeof data.heldBlock==="string"?data.heldBlock:null;
 
   if(remote.heldBlock!==nextHeldBlock){
     remote.heldBlock=nextHeldBlock;
@@ -2006,6 +2342,11 @@ function rebuildRemoteAvatar(remote){
   scene.add(replacement.root);
   scene.remove(old.root);
   old.texture.dispose();
+
+  if(old.chatBubble){
+    old.chatBubble.texture.dispose();
+    old.chatBubble.material.dispose();
+  }
 
   remote.avatar=replacement;
 }
@@ -2066,6 +2407,12 @@ function addRemotePlayer(id,data){
   scene.add(remote.avatar.root);
   remotePlayers.set(id,remote);
 
+  const pending=pendingChatBubbles.get(id);
+  if(pending&&pending.expires>performance.now()){
+    createChatBubble(remote.avatar,pending.text);
+    pendingChatBubbles.delete(id);
+  }
+
   remote.skinStop=onValue(
     ref(refs.db,`${WORLD_PATH}/skins/${id}`),
     async snapshot=>{
@@ -2086,6 +2433,12 @@ function addRemotePlayer(id,data){
         }
 
         rebuildRemoteAvatar(remote);
+
+        const pendingBubble=pendingChatBubbles.get(id);
+        if(pendingBubble&&pendingBubble.expires>performance.now()){
+          createChatBubble(remote.avatar,pendingBubble.text);
+          pendingChatBubbles.delete(id);
+        }
       }catch(error){
         console.warn("Player skin failed",error);
       }
@@ -2099,9 +2452,15 @@ function removeRemotePlayer(id){
 
   if(remote.skinStop)remote.skinStop();
 
+  if(remote.avatar.chatBubble){
+    remote.avatar.chatBubble.texture.dispose();
+    remote.avatar.chatBubble.material.dispose();
+  }
+
   scene.remove(remote.avatar.root);
   remote.avatar.texture.dispose();
   remotePlayers.delete(id);
+  pendingChatBubbles.delete(id);
 }
 
 function addChatMessage(name,text,isSystem=false){
@@ -2129,11 +2488,15 @@ function appendDatabaseChat(data){
   if(!data||typeof data.text!=="string")return;
   if(typeof data.time==="number"&&Date.now()-data.time>CHAT_LIFETIME)return;
 
-  addChatMessage(
-    String(data.name||"Player").slice(0,16),
-    String(data.text).slice(0,160),
-    data.system===true
-  );
+  const name=String(data.name||"Player").slice(0,16);
+  const text=String(data.text).slice(0,160);
+  const isSystem=data.system===true;
+
+  addChatMessage(name,text,isSystem);
+
+  if(!isSystem&&typeof data.uid==="string"){
+    showChatBubbleForPlayer(data.uid,text);
+  }
 }
 
 function startChatSync(){
@@ -2161,7 +2524,8 @@ async function sendChat(text,isSystem=false){
 
 async function cleanOldChat(){
   try{
-    const snapshot=await get(refs.chat);
+    const recent=query(refs.chat,limitToLast(100));
+    const snapshot=await get(recent);
     const tasks=[];
 
     snapshot.forEach(child=>{
@@ -2416,7 +2780,6 @@ async function connectFirebase(){
     refs.skin=ref(state.db,`${WORLD_PATH}/skins/${state.uid}`);
 
     loadCustomDefinitions();
-    startBlockSync();
     setupPlayers();
     startChatSync();
 
@@ -2464,9 +2827,7 @@ async function startGame(){
           state.skinCanvas=result.canvas;
           state.legacySkin=!!skin.legacy;
           state.detectedSlim=result.legacy?false:detectSlimSkin(result.canvas);
-          state.slim=typeof skin.slim==="boolean"
-            ?skin.slim
-            :state.detectedSlim;
+          state.slim=typeof skin.slim==="boolean"?skin.slim:state.detectedSlim;
           state.skinData=skin;
         }
       }
@@ -2504,7 +2865,10 @@ async function startGame(){
 
   state.lastSent=null;
   state.lastSentPose="";
+  state.blockStreamCenterX=null;
+  state.blockStreamCenterZ=null;
 
+  startBlockSync();
   makeLocalAvatar();
   renderHotbar();
   updateViewUI();
@@ -2604,13 +2968,8 @@ function updateViewUI(){
   $("cameraButton").textContent=`視点切替: ${viewModeName()}`;
   $("mobileViewButton").textContent=viewModeName();
 
-  if(firstPersonHands){
-    firstPersonHands.visible=state.viewMode==="first";
-  }
-
-  if(localAvatar){
-    localAvatar.root.visible=state.viewMode!=="first";
-  }
+  if(firstPersonHands)firstPersonHands.visible=state.viewMode==="first";
+  if(localAvatar)localAvatar.root.visible=state.viewMode!=="first";
 }
 
 function toggleView(){
@@ -2630,12 +2989,7 @@ function updateCamera(){
   if(!camera)return;
 
   if(state.viewMode==="first"){
-    camera.position.set(
-      player.x,
-      player.y+getEyeHeight(),
-      player.z
-    );
-
+    camera.position.set(player.x,player.y+getEyeHeight(),player.z);
     camera.rotation.order="YXZ";
     camera.rotation.set(player.pitch,player.yaw,0,"YXZ");
   }else{
@@ -2666,7 +3020,7 @@ function updateCamera(){
     cameraRaycaster.set(target,rayDirection);
     cameraRaycaster.far=distance;
 
-    const hits=cameraRaycaster.intersectObjects([...blockMeshes.values()],false);
+    const hits=cameraRaycaster.intersectObjects(blockMeshList,false);
     let allowedDistance=distance;
 
     if(hits.length)allowedDistance=Math.max(.4,hits[0].distance-.28);
@@ -2686,25 +3040,46 @@ function updateCamera(){
     localAvatar.root.visible=state.viewMode!=="first";
   }
 
-  if(firstPersonHands){
-    firstPersonHands.visible=state.viewMode==="first";
-  }
+  if(firstPersonHands)firstPersonHands.visible=state.viewMode==="first";
 }
 
-function intersectsCell(px,py,pz,cx,cz,cy,height=getPlayerHeight()){
-  const minX=cx-32;
-  const maxX=minX+1;
-  const minZ=cz-32;
-  const maxZ=minZ+1;
-  const minY=cy-1;
-  const maxY=cy;
+function intersectsBounds(px,py,pz,cx,cy,cz,bounds,height=PLAYER_HEIGHT){
+  return px+PLAYER_RADIUS>cx-bounds.halfX&&
+    px-PLAYER_RADIUS<cx+bounds.halfX&&
+    pz+PLAYER_RADIUS>cz-bounds.halfZ&&
+    pz-PLAYER_RADIUS<cz+bounds.halfZ&&
+    py+height>cy-bounds.halfY&&
+    py<cy+bounds.halfY;
+}
 
-  return px+PLAYER_RADIUS>minX&&
-    px-PLAYER_RADIUS<maxX&&
-    pz+PLAYER_RADIUS>minZ&&
-    pz-PLAYER_RADIUS<maxZ&&
-    py+height>minY&&
-    py<maxY;
+function intersectsBlock(px,py,pz,mesh,height=getPlayerHeight()){
+  if(!mesh)return false;
+  return intersectsBounds(
+    px,py,pz,
+    mesh.position.x,mesh.position.y,mesh.position.z,
+    mesh.userData.bounds||{halfX:.5,halfY:.5,halfZ:.5},
+    height
+  );
+}
+
+function getTypeCollisionBounds(type){
+  const shape=getBlockShape(type);
+  return {
+    shape,
+    bounds:getShapeHalfExtents(shape)
+  };
+}
+
+function intersectsNewBlock(px,py,pz,cell,type,height){
+  const {shape,bounds}=getTypeCollisionBounds(type);
+  if(!shape.collision)return false;
+
+  return intersectsBounds(
+    px,py,pz,
+    worldX(cell.x),cell.y-.5,worldZ(cell.z),
+    bounds,
+    height
+  );
 }
 
 function collidesAt(px,py,pz){
@@ -2721,10 +3096,9 @@ function collidesAt(px,py,pz){
       if(!isInsideWorld(x,z))continue;
 
       for(let y=minY;y<=maxY;y++){
-        if(
-          blockMeshes.has(cellKey(x,z,y))&&
-          intersectsCell(px,py,pz,x,z,y,height)
-        ){
+        const mesh=blockMeshes.get(cellKey(x,z,y));
+
+        if(mesh?.userData.solid&&intersectsBlock(px,py,pz,mesh,height)){
           return true;
         }
       }
@@ -2816,25 +3190,28 @@ function movePlayer(dt){
         if(!isInsideWorld(x,z))continue;
 
         for(let y=lowY;y<=highY;y++){
-          if(!blockMeshes.has(cellKey(x,z,y)))continue;
+          const mesh=blockMeshes.get(cellKey(x,z,y));
+          if(!mesh?.userData.solid)continue;
 
-          if(
-            !intersectsCell(player.x,Math.min(oldY,nextY),player.z,x,z,y,height)&&
-            !intersectsCell(player.x,Math.max(oldY,nextY),player.z,x,z,y,height)
-          )continue;
+          const bounds=mesh.userData.bounds||{halfX:.5,halfY:.5,halfZ:.5};
+          const center=mesh.position;
 
-          const top=y;
-          const bottom=y-1;
+          const horizontal=
+            player.x+PLAYER_RADIUS>center.x-bounds.halfX&&
+            player.x-PLAYER_RADIUS<center.x+bounds.halfX&&
+            player.z+PLAYER_RADIUS>center.z-bounds.halfZ&&
+            player.z-PLAYER_RADIUS<center.z+bounds.halfZ;
+
+          if(!horizontal)continue;
+
+          const top=center.y+bounds.halfY;
+          const bottom=center.y-bounds.halfY;
 
           if(player.vy<=0&&oldY>=top-.001&&nextY<top){
             if(landing===null||top>landing)landing=top;
           }
 
-          if(
-            player.vy>0&&
-            oldY+height<=bottom+.001&&
-            nextY+height>bottom
-          ){
+          if(player.vy>0&&oldY+height<=bottom+.001&&nextY+height>bottom){
             if(ceiling===null||bottom<ceiling)ceiling=bottom;
           }
         }
@@ -2908,9 +3285,7 @@ function getTargetHit(){
   raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
   raycaster.far=6.5;
 
-  const objects=[...blockMeshes.values(),floorMesh];
-  const hits=raycaster.intersectObjects(objects,false);
-
+  const hits=raycaster.intersectObjects([...blockMeshList,floorMesh],false);
   return hits.length?hits[0]:null;
 }
 
@@ -3010,19 +3385,15 @@ async function placeBlock(){
     return;
   }
 
-  if(intersectsCell(
-    player.x,player.y,player.z,
-    cell.x,cell.z,cell.y,
-    getPlayerHeight()
-  )){
-    toast("自分の体と重なる場所には置けません");
+  if(intersectsNewBlock(player.x,player.y,player.z,cell,state.selectedBlock,getPlayerHeight())){
+    toast("当たり判定と重なる場所には置けません");
     return;
   }
 
   for(const remote of remotePlayers.values()){
-    if(intersectsCell(
+    if(intersectsNewBlock(
       remote.targetX,remote.targetY,remote.targetZ,
-      cell.x,cell.z,cell.y,
+      cell,state.selectedBlock,
       remote.sneaking?SNEAK_HEIGHT:PLAYER_HEIGHT
     )){
       toast("プレイヤーと重なる場所には置けません");
@@ -3041,9 +3412,7 @@ async function placeBlock(){
     const result=await runTransaction(
       blockRef,
       current=>{
-        if(current===null){
-          return {t:selectedType,u:state.uid};
-        }
+        if(current===null)return {t:selectedType,u:state.uid};
         return;
       },
       {applyLocally:false}
@@ -3253,6 +3622,9 @@ function renderInventoryBlocks(){
 
   for(const [id,data] of customDefinitions){
     const type=`custom_${id}`;
+    const item=document.createElement("div");
+    item.className="customInventoryItem";
+
     const button=document.createElement("button");
     button.className="inventoryChoice";
 
@@ -3270,7 +3642,21 @@ function renderInventoryBlocks(){
       closeBlockPicker();
     });
 
-    grid.appendChild(button);
+    item.appendChild(button);
+
+    if(data.owner===state.uid){
+      const deleteButton=document.createElement("button");
+      deleteButton.className="deleteCustomBlock";
+      deleteButton.textContent="削除";
+      deleteButton.title="このカスタムブロックを削除";
+      deleteButton.addEventListener("click",event=>{
+        event.stopPropagation();
+        deleteCustomBlock(id);
+      });
+      item.appendChild(deleteButton);
+    }
+
+    grid.appendChild(item);
   }
 }
 
@@ -3509,22 +3895,18 @@ function setSelectedPosePart(part){
   toast(`${PART_NAMES[part]}を選択しました`);
 }
 
-$("posePartSelect").addEventListener("change",event=>{
-  setSelectedPosePart(event.target.value);
-});
+$("posePartSelect").addEventListener("change",event=>setSelectedPosePart(event.target.value));
 
 for(const field of poseFields){
   $(field.id).addEventListener("input",()=>{
     const value=Number($(field.id).value);
-    if(!Number.isFinite(value))return;
-    setPoseField(field,value);
+    if(Number.isFinite(value))setPoseField(field,value);
   });
 
   $(field.number).addEventListener("input",()=>{
     if($(field.number).value==="")return;
     const value=Number($(field.number).value);
-    if(!Number.isFinite(value))return;
-    setPoseField(field,value);
+    if(Number.isFinite(value))setPoseField(field,value);
   });
 
   $(field.number).addEventListener("change",()=>{
@@ -3993,9 +4375,7 @@ function setupMobileControls(){
   lookArea.addEventListener("pointerup",finishLook);
 
   lookArea.addEventListener("pointercancel",event=>{
-    if(state.mobileLookPointer===event.pointerId){
-      state.mobileLookPointer=null;
-    }
+    if(state.mobileLookPointer===event.pointerId)state.mobileLookPointer=null;
   });
 
   $("mobileJump").addEventListener("pointerdown",event=>{
@@ -4171,6 +4551,8 @@ function resetEditorFaces(){
   for(const button of document.querySelectorAll(".editorFaceButton")){
     button.classList.toggle("active",button.dataset.face==="right");
   }
+
+  $("copyFaceTarget").value="right";
 }
 
 function makeEditorAtlasData(){
@@ -4267,10 +4649,203 @@ function useEditorTool(event){
   editorContext.fillRect(x,y,1,1);
 }
 
+function drawShapePreview(){
+  const canvas=$("shapePreview");
+  if(!canvas)return;
+
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#0c1725";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  const shape=fitBlockShape(state.editorShape);
+  const rotation=new THREE.Euler(
+    shape.rotation[0]*Math.PI/180,
+    shape.rotation[1]*Math.PI/180,
+    shape.rotation[2]*Math.PI/180,
+    "XYZ"
+  );
+
+  const half=shape.size.map(value=>value/2);
+  const vertices=[];
+
+  for(const x of [-1,1]){
+    for(const y of [-1,1]){
+      for(const z of [-1,1]){
+        const point=new THREE.Vector3(half[0]*x,half[1]*y,half[2]*z);
+        point.applyEuler(rotation);
+
+        vertices.push({
+          x:point.x,
+          y:point.y,
+          z:point.z
+        });
+      }
+    }
+  }
+
+  const faces=[
+    {ids:[1,5,7,3],color:"#758da4"},
+    {ids:[0,2,6,4],color:"#526c86"},
+    {ids:[2,3,7,6],color:"#a5bfd4"},
+    {ids:[0,4,5,1],color:"#344b63"},
+    {ids:[4,6,7,5],color:"#7f9ab3"},
+    {ids:[0,1,3,2],color:"#536c83"}
+  ];
+
+  const projected=vertices.map(point=>({
+    x:110+(point.x-point.z)*66,
+    y:95-(point.y*75)+(point.x+point.z)*33,
+    depth:point.y+point.z*.1
+  }));
+
+  const sorted=faces.map(face=>({
+    ...face,
+    depth:face.ids.reduce((sum,index)=>sum+projected[index].depth,0)/4
+  })).sort((a,b)=>a.depth-b.depth);
+
+  for(const face of sorted){
+    ctx.beginPath();
+    face.ids.forEach((index,i)=>{
+      const point=projected[index];
+      if(i===0)ctx.moveTo(point.x,point.y);
+      else ctx.lineTo(point.x,point.y);
+    });
+    ctx.closePath();
+    ctx.fillStyle=face.color;
+    ctx.fill();
+    ctx.strokeStyle="#d5e2ed";
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+  }
+
+  ctx.fillStyle="#bcd0df";
+  ctx.font="11px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("1 BLOCK BOUNDS",110,16);
+  ctx.strokeStyle="#48c8a9";
+  ctx.setLineDash([4,4]);
+  ctx.strokeRect(42,30,136,120);
+  ctx.setLineDash([]);
+
+  const bounds=getShapeHalfExtents(shape);
+  $("shapeInfo").textContent=
+    `幅 ${shape.size[0].toFixed(2)} / 高さ ${shape.size[1].toFixed(2)} / 奥行 ${shape.size[2].toFixed(2)} ・当たり判定 ${shape.collision?"ON":"OFF"}`;
+}
+
+function refreshShapeControls(){
+  const shape=fitBlockShape(state.editorShape);
+
+  const values=[
+    ["shapeW","shapeWValue",shape.size[0],2],
+    ["shapeH","shapeHValue",shape.size[1],2],
+    ["shapeD","shapeDValue",shape.size[2],2],
+    ["shapeRX","shapeRXValue",shape.rotation[0],0],
+    ["shapeRY","shapeRYValue",shape.rotation[1],0],
+    ["shapeRZ","shapeRZValue",shape.rotation[2],0]
+  ];
+
+  for(const [id,output,value,digits] of values){
+    $(id).value=String(value);
+    $(output).textContent=digits?value.toFixed(digits):`${Math.round(value)}°`;
+  }
+
+  $("customCollision").checked=shape.collision;
+  drawShapePreview();
+}
+
+function updateShapeFromControls(changedId){
+  const shape=cloneData(state.editorShape);
+
+  if(changedId==="shapeW")shape.size[0]=Number($("shapeW").value);
+  if(changedId==="shapeH")shape.size[1]=Number($("shapeH").value);
+  if(changedId==="shapeD")shape.size[2]=Number($("shapeD").value);
+  if(changedId==="shapeRX")shape.rotation[0]=Number($("shapeRX").value);
+  if(changedId==="shapeRY")shape.rotation[1]=Number($("shapeRY").value);
+  if(changedId==="shapeRZ")shape.rotation[2]=Number($("shapeRZ").value);
+
+  shape.collision=$("customCollision").checked;
+  state.editorShape=fitBlockShape(shape);
+  refreshShapeControls();
+}
+
+for(const id of ["shapeW","shapeH","shapeD","shapeRX","shapeRY","shapeRZ"]){
+  $(id).addEventListener("input",()=>updateShapeFromControls(id));
+}
+
+$("customCollision").addEventListener("change",()=>{
+  state.editorShape.collision=$("customCollision").checked;
+  refreshShapeControls();
+});
+
+$("copyFaceButton").addEventListener("click",()=>{
+  updateEditorFaceStorage();
+
+  const target=$("copyFaceTarget").value;
+  if(!EDITOR_FACE_KEYS.includes(target))return;
+
+  if(target===state.editorFace){
+    toast("コピー元とコピー先が同じ面です");
+    return;
+  }
+
+  const source=state.editorFaceCanvases[state.editorFace];
+  const destination=state.editorFaceCanvases[target];
+  const context=destination.getContext("2d");
+
+  context.clearRect(0,0,16,16);
+  context.imageSmoothingEnabled=false;
+  context.drawImage(source,0,0,16,16);
+
+  toast(`${FACE_NAMES[state.editorFace]}を${FACE_NAMES[target]}にコピーしました`);
+});
+
+$("importFaceImage").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];
+  if(!file)return;
+
+  if(file.type!=="image/png"){
+    toast("PNG画像を選択してください");
+    event.target.value="";
+    return;
+  }
+
+  const url=URL.createObjectURL(file);
+
+  try{
+    const image=new Image();
+
+    await new Promise((resolve,reject)=>{
+      image.onload=resolve;
+      image.onerror=reject;
+      image.src=url;
+    });
+
+    if(image.width!==16||image.height!==16){
+      toast("画像は16×16 PNGにしてください");
+      return;
+    }
+
+    editorContext.clearRect(0,0,16,16);
+    editorContext.imageSmoothingEnabled=false;
+    editorContext.drawImage(image,0,0,16,16);
+    updateEditorFaceStorage();
+
+    toast(`${FACE_NAMES[state.editorFace]}に画像を読み込みました`);
+  }catch(error){
+    console.error(error);
+    toast("画像を読み込めませんでした");
+  }finally{
+    URL.revokeObjectURL(url);
+    event.target.value="";
+  }
+});
+
 editorCanvas=$("pixelCanvas");
 editorContext=editorCanvas.getContext("2d",{willReadFrequently:true});
 editorContext.imageSmoothingEnabled=false;
 resetEditorFaces();
+refreshShapeControls();
 
 editorCanvas.addEventListener("pointerdown",event=>{
   state.drawPointer=true;
@@ -4290,9 +4865,7 @@ editorCanvas.addEventListener("pointerup",()=>state.drawPointer=false);
 editorCanvas.addEventListener("pointercancel",()=>state.drawPointer=false);
 
 for(const button of document.querySelectorAll(".editorFaceButton")){
-  button.addEventListener("click",()=>{
-    selectEditorFace(button.dataset.face);
-  });
+  button.addEventListener("click",()=>selectEditorFace(button.dataset.face));
 }
 
 for(const button of document.querySelectorAll(".toolButton")){
@@ -4348,6 +4921,8 @@ $("newCustom").addEventListener("click",()=>{
   $("editor").classList.remove("hidden");
   $("customName").value="";
   resetEditorFaces();
+  state.editorShape=defaultBlockShape();
+  refreshShapeControls();
   state.tool="brush";
 
   for(const item of document.querySelectorAll(".toolButton")){
@@ -4383,7 +4958,8 @@ $("saveCustom").addEventListener("click",async()=>{
     await set(newRef,{
       name,
       image,
-      owner:state.uid
+      owner:state.uid,
+      shape:fitBlockShape(state.editorShape)
     });
 
     chooseBlock(`custom_${id}`);
@@ -4408,14 +4984,12 @@ function updateFirstPersonAnimation(){
     Math.abs(Math.cos(time*10))*.018*moving+
     (sneak?-.025:0);
 
-  firstPersonHands.rotation.z=
-    swing*.035;
+  firstPersonHands.rotation.z=swing*.035;
 
   firstPersonArmRoot.rotation.x=
     -.2+swing*.24+(sneak?-.12:0);
 
-  firstPersonArmRoot.rotation.z=
-    -.2+swing*.055;
+  firstPersonArmRoot.rotation.z=-.2+swing*.055;
 }
 
 function animate(now){
@@ -4456,7 +5030,15 @@ function animate(now){
     updateFirstPersonAnimation();
     updateCamera();
     updateRemotePlayers(dt);
+    updateAllChatBubbles(now);
     syncPlayer();
+
+    if(now-state.blockStreamTime>500){
+      state.blockStreamTime=now;
+      updateNearbyBlockSubscriptions();
+    }
+  }else{
+    updateAllChatBubbles(now);
   }
 
   renderer.render(scene,camera);
