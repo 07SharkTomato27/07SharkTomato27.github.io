@@ -45,7 +45,7 @@ select.input{cursor:pointer}
 #chatForm{display:none;gap:5px;margin-top:5px}
 #chatForm.open{display:flex}
 #chatInput{flex:1;min-width:0;border:1px solid #ffffff55;border-radius:6px;background:#101d2c;color:white;padding:10px;outline:none;touch-action:auto}
-#chatSend{background:#48c8a9;color:#09261f;font-weight:bold}
+#chatSend{background:#48c8a9;color:#09261f}
 #pausePanel{width:min(760px,96vw)}
 .pauseHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
 .pauseHead strong{font-size:21px}
@@ -66,7 +66,6 @@ select.input{cursor:pointer}
 #blockPicker{position:fixed;right:2vw;bottom:2vh;width:min(880px,96vw);max-height:94vh;overflow-y:auto;z-index:15;pointer-events:auto;background:#152335f7;border:1px solid #60748a;border-radius:12px;padding:18px;box-shadow:0 12px 40px #0009;text-shadow:none}
 .inventoryHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .inventoryHead strong{font-size:19px}
-.inventoryHead button{padding:7px 10px}
 #inventoryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:14px}
 .inventoryChoice{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;background:#263b50;border:1px solid #52677e;padding:10px}
 .inventoryChoice canvas{width:42px;height:42px;flex:none;image-rendering:pixelated}
@@ -87,7 +86,7 @@ select.input{cursor:pointer}
 .editorFooter{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 .editorFooter input{flex:1;min-width:160px}
 .editorInstructions{font-size:12px;line-height:1.7;color:#b7cadd;margin-top:8px}
-#poseEditor{position:fixed;right:12px;top:78px;width:min(470px,calc(100vw - 24px));max-height:calc(100vh - 95px);overflow-y:auto;background:#111f30f5;border:1px solid #6b8097;border-radius:12px;padding:18px;z-index:16;pointer-events:auto;text-shadow:none;box-shadow:0 12px 35px #0008}
+#poseEditor{position:fixed;right:12px;top:78px;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 95px);overflow-y:auto;background:#111f30f5;border:1px solid #6b8097;border-radius:12px;padding:18px;z-index:16;pointer-events:auto;text-shadow:none;box-shadow:0 12px 35px #0008}
 #poseListButton{position:absolute;right:12px;top:58px;z-index:10;pointer-events:auto}
 #poseQuickList{position:absolute;right:12px;top:101px;width:min(300px,calc(100vw - 24px));max-height:45vh;overflow:auto;background:#152335f5;border:1px solid #60748a;border-radius:10px;padding:10px;z-index:16;pointer-events:auto;text-shadow:none}
 .poseQuickItem{display:flex;gap:8px;margin:5px 0;width:100%;text-align:left;align-items:center;padding:10px}
@@ -97,12 +96,13 @@ select.input{cursor:pointer}
 .poseHead strong{font-size:19px}
 .poseGroup{margin:13px 0;padding:13px;background:#1c3045;border:1px solid #40536b;border-radius:8px}
 .poseGroupTitle{font-size:14px;font-weight:bold;margin-bottom:9px;color:#b8e5dc}
-.poseControl{display:grid;grid-template-columns:75px 1fr 48px;gap:8px;align-items:center;margin:9px 0;font-size:12px}
-.poseControl input{min-width:0}
-.poseControl output{text-align:right;color:#d5e4f3;font-variant-numeric:tabular-nums}
+.poseControl{display:grid;grid-template-columns:75px minmax(50px,1fr) 88px;gap:8px;align-items:center;margin:10px 0;font-size:12px}
+.poseControl input[type=range]{min-width:0}
+.poseNumber{width:88px;min-width:0;padding:7px 5px;border:1px solid #60748a;border-radius:5px;background:#0c1725;color:#fff;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.poseNumber:focus{outline:1px solid #48c8a9;border-color:#48c8a9}
+.poseSelect{width:100%;padding:10px;border:1px solid #52647a;border-radius:6px;background:#0c1725;color:white;margin-top:7px}
 .poseButtons{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .poseButtons button{flex:1;min-width:105px;font-size:12px;padding:9px}
-.poseSelect{width:100%;padding:10px;border:1px solid #52647a;border-radius:6px;background:#0c1725;color:white;margin-top:7px}
 .poseNote{font-size:12px;color:#a8bfd5;line-height:1.6}
 #mobileControls{display:none;position:absolute;inset:0;z-index:5;pointer-events:none;text-shadow:none}
 #moveStick{position:absolute;left:22px;bottom:30px;width:120px;height:120px;border-radius:50%;background:#101b2d77;border:2px solid #ffffff66;pointer-events:auto;touch-action:none}
@@ -169,7 +169,7 @@ select.input{cursor:pointer}
       <option value="classic">Classic（太い腕）</option>
       <option value="slim">Slim（細い腕）</option>
     </select>
-    <div class="muted" id="joinSkinInfo">64×64 PNGに対応。自動判定のほか、Classic／Slimを手動指定できます。</div>
+    <div class="muted" id="joinSkinInfo">64×64 PNG対応。自動判定のほか、Classic／Slimを手動指定できます。</div>
     <button class="primary wide" id="joinButton" disabled>Firebase接続中...</button>
     <div id="joinStatus">接続しています...</div>
   </div>
@@ -278,10 +278,7 @@ select.input{cursor:pointer}
 
     <div id="editor" class="hidden">
       <div class="sectionTitle">カスタムブロックエディター</div>
-      <div class="editorInstructions">
-        立方体の6面をそれぞれ16×16ピクセルで編集できます。編集したい面を選択し、左のキャンバスに描いてください。保存すると、その模様が実際のブロックに反映されます。
-      </div>
-
+      <div class="editorInstructions">立方体の6面をそれぞれ16×16ピクセルで編集できます。編集したい面を選び、キャンバスに描いてください。保存すると、その模様が実際のブロックに反映されます。</div>
       <div id="editorFaces">
         <button class="editorFaceButton active" data-face="right">右面</button>
         <button class="editorFaceButton" data-face="left">左面</button>
@@ -290,26 +287,21 @@ select.input{cursor:pointer}
         <button class="editorFaceButton" data-face="front">前面</button>
         <button class="editorFaceButton" data-face="back">背面</button>
       </div>
-
       <div class="editorLayout">
         <canvas id="pixelCanvas" width="16" height="16"></canvas>
-
         <div class="editorTools">
           <div class="muted">描画ツール</div>
           <button class="toolButton active" data-tool="brush">ブラシ</button>
           <button class="toolButton" data-tool="eraser">消しゴム</button>
           <button class="toolButton" data-tool="picker">スポイト</button>
           <button class="toolButton" data-tool="bucket">バケツ塗り</button>
-
           <label class="label" for="toolColor">描画色</label>
           <input type="color" id="toolColor" value="#55aa44">
           <div class="palette" id="colorPalette"></div>
-
           <button id="clearPixels">この面を全消去</button>
           <button id="fillPixels">この面を全体塗り</button>
         </div>
       </div>
-
       <div class="editorFooter">
         <input class="input" id="customName" maxlength="20" placeholder="ブロック名">
         <button id="saveCustom" class="primary">保存して追加</button>
@@ -323,9 +315,7 @@ select.input{cursor:pointer}
       <strong>ポーズエディター</strong>
       <button id="closePoseEditor">終了</button>
     </div>
-
-    <div class="poseNote">キャラクターの部位を画面上でクリックするか、下の一覧から選択してください。移動・回転・大きさを調整すると、現在のポーズがリアルタイムで変化します。他のプレイヤーにも現在のポーズが同期されます。</div>
-
+    <div class="poseNote">キャラクターの部位をクリックするか、下の一覧から選択してください。スライダーは通常範囲、右側の数値欄は直接入力用です。数値欄にはスライダーの範囲を超える値も入力できます。ポーズは他のプレイヤーにも同期されます。</div>
     <label class="label" for="posePartSelect">編集する部位</label>
     <select id="posePartSelect" class="poseSelect">
       <option value="head">頭</option>
@@ -338,23 +328,23 @@ select.input{cursor:pointer}
 
     <div class="poseGroup">
       <div class="poseGroupTitle">移動</div>
-      <div class="poseControl"><label for="posePX">X</label><input id="posePX" type="range" min="-1" max="1" step=".01"><output id="posePXValue">0</output></div>
-      <div class="poseControl"><label for="posePY">Y</label><input id="posePY" type="range" min="-1" max="1" step=".01"><output id="posePYValue">0</output></div>
-      <div class="poseControl"><label for="posePZ">Z</label><input id="posePZ" type="range" min="-1" max="1" step=".01"><output id="posePZValue">0</output></div>
+      <div class="poseControl"><label for="posePX">X</label><input id="posePX" type="range" min="-1" max="1" step=".01"><input class="poseNumber" id="posePXValue" type="number" step="any"></div>
+      <div class="poseControl"><label for="posePY">Y</label><input id="posePY" type="range" min="-1" max="1" step=".01"><input class="poseNumber" id="posePYValue" type="number" step="any"></div>
+      <div class="poseControl"><label for="posePZ">Z</label><input id="posePZ" type="range" min="-1" max="1" step=".01"><input class="poseNumber" id="posePZValue" type="number" step="any"></div>
     </div>
 
     <div class="poseGroup">
-      <div class="poseGroupTitle">回転</div>
-      <div class="poseControl"><label for="poseRX">X</label><input id="poseRX" type="range" min="-180" max="180" step="1"><output id="poseRXValue">0</output></div>
-      <div class="poseControl"><label for="poseRY">Y</label><input id="poseRY" type="range" min="-180" max="180" step="1"><output id="poseRYValue">0</output></div>
-      <div class="poseControl"><label for="poseRZ">Z</label><input id="poseRZ" type="range" min="-180" max="180" step="1"><output id="poseRZValue">0</output></div>
+      <div class="poseGroupTitle">回転（度）</div>
+      <div class="poseControl"><label for="poseRX">X</label><input id="poseRX" type="range" min="-180" max="180" step="1"><input class="poseNumber" id="poseRXValue" type="number" step="any"></div>
+      <div class="poseControl"><label for="poseRY">Y</label><input id="poseRY" type="range" min="-180" max="180" step="1"><input class="poseNumber" id="poseRYValue" type="number" step="any"></div>
+      <div class="poseControl"><label for="poseRZ">Z</label><input id="poseRZ" type="range" min="-180" max="180" step="1"><input class="poseNumber" id="poseRZValue" type="number" step="any"></div>
     </div>
 
     <div class="poseGroup">
       <div class="poseGroupTitle">拡大・縮小</div>
-      <div class="poseControl"><label for="poseSX">幅 X</label><input id="poseSX" type="range" min=".2" max="2.5" step=".05"><output id="poseSXValue">1</output></div>
-      <div class="poseControl"><label for="poseSY">高さ Y</label><input id="poseSY" type="range" min=".2" max="2.5" step=".05"><output id="poseSYValue">1</output></div>
-      <div class="poseControl"><label for="poseSZ">奥行 Z</label><input id="poseSZ" type="range" min=".2" max="2.5" step=".05"><output id="poseSZValue">1</output></div>
+      <div class="poseControl"><label for="poseSX">幅 X</label><input id="poseSX" type="range" min=".2" max="2.5" step=".05"><input class="poseNumber" id="poseSXValue" type="number" step="any"></div>
+      <div class="poseControl"><label for="poseSY">高さ Y</label><input id="poseSY" type="range" min=".2" max="2.5" step=".05"><input class="poseNumber" id="poseSYValue" type="number" step="any"></div>
+      <div class="poseControl"><label for="poseSZ">奥行 Z</label><input id="poseSZ" type="range" min=".2" max="2.5" step=".05"><input class="poseNumber" id="poseSZValue" type="number" step="any"></div>
     </div>
 
     <div class="poseGroup">
@@ -403,7 +393,6 @@ select.input{cursor:pointer}
   </div>
 
   <div id="lookArea"></div>
-
   <div id="mobileControls">
     <div id="moveStick"><div id="stickKnob"></div></div>
     <button class="mobileButton" id="mobileMenuButton">メニュー</button>
@@ -477,11 +466,7 @@ const EDITOR_FACE_KEYS=["right","left","top","bottom","front","back"];
 function makeDefaultPose(){
   const result={};
   for(const key of PART_KEYS){
-    result[key]={
-      p:[0,0,0],
-      r:[0,0,0],
-      s:[1,1,1]
-    };
+    result[key]={p:[0,0,0],r:[0,0,0],s:[1,1,1]};
   }
   return result;
 }
@@ -492,12 +477,10 @@ function cloneData(value){
 
 function normalizePose(value){
   const base=makeDefaultPose();
-
   if(!value||typeof value!=="object")return base;
 
   for(const key of PART_KEYS){
     const source=value[key];
-
     if(!source||typeof source!=="object")continue;
 
     for(let i=0;i<3;i++){
@@ -505,9 +488,9 @@ function normalizePose(value){
       const r=Number(source.r?.[i]);
       const s=Number(source.s?.[i]);
 
-      if(Number.isFinite(p))base[key].p[i]=THREE.MathUtils.clamp(p,-1,1);
-      if(Number.isFinite(r))base[key].r[i]=THREE.MathUtils.clamp(r,-Math.PI,Math.PI);
-      if(Number.isFinite(s))base[key].s[i]=THREE.MathUtils.clamp(s,.2,2.5);
+      if(Number.isFinite(p))base[key].p[i]=THREE.MathUtils.clamp(p,-10000,10000);
+      if(Number.isFinite(r))base[key].r[i]=THREE.MathUtils.clamp(r,-100000,100000);
+      if(Number.isFinite(s))base[key].s[i]=THREE.MathUtils.clamp(s,-10000,10000);
     }
   }
 
@@ -590,13 +573,10 @@ const state={
 if(!Array.isArray(state.hotbar)||state.hotbar.length!==9){
   state.hotbar=["grass","dirt","stone","wood","sand",null,null,null,null];
 }
-
 if(!Array.isArray(state.savedPoses))state.savedPoses=[];
 if(!Array.isArray(state.savedAnimations))state.savedAnimations=[];
-
 state.hotbar=state.hotbar.slice(0,9);
 state.selectedBlock=state.hotbar[0]||null;
-state.currentPose=normalizePose(state.currentPose);
 
 const refs={
   db:null,
@@ -630,8 +610,10 @@ let floorMesh;
 let spawnPad;
 let blockGeometry;
 let blockMaterials={};
+let heldBlockGeometry;
 let localAvatar=null;
 let firstPersonHands=null;
+let firstPersonArmRoot=null;
 let firstPersonItem=null;
 let editorCanvas;
 let editorContext;
@@ -712,7 +694,6 @@ function makeTexture(base,accent,seed,mode="normal"){
   ctx.fillRect(0,0,16,16);
 
   let value=seed;
-
   const rand=()=>{
     value=(value*9301+49297)%233280;
     return value/233280;
@@ -808,6 +789,7 @@ function initializeThree(){
   createBlockMaterials();
 
   blockGeometry=new THREE.BoxGeometry(1,1,1);
+  heldBlockGeometry=new THREE.BoxGeometry(.27,.27,.27);
 
   floorMesh=new THREE.Mesh(
     new THREE.BoxGeometry(64,1,64),
@@ -887,6 +869,7 @@ function initializeThree(){
   document.addEventListener("pointerlockchange",()=>{
     if(document.pointerLockElement!==renderer.domElement){
       keys.clear();
+      updateSneakVisuals();
     }else{
       state.mouseDrag=false;
     }
@@ -895,13 +878,11 @@ function initializeThree(){
   window.addEventListener("resize",resizeRenderer);
 
   setupMobileControls();
-
   requestAnimationFrame(animate);
 }
 
 function resizeRenderer(){
   if(!camera||!renderer)return;
-
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
@@ -994,7 +975,6 @@ function skinRects(name,slim,legacy){
   if(name==="headOuter")return headOuter;
   if(name==="body")return body;
   if(name==="bodyOuter")return bodyOuter;
-
   if(name==="rightArm")return slim&&!legacy?rightArmSlim:rightArmClassic;
 
   if(name==="leftArm"){
@@ -1019,7 +999,6 @@ function skinRects(name,slim,legacy){
 
   if(name==="rightLegOuter")return rightLegOuter;
   if(name==="leftLegOuter")return leftLegOuter;
-
   return head;
 }
 
@@ -1039,11 +1018,7 @@ function setSkinUV(geometry,rectangles,flipTop=false){
         v=1-v;
       }
 
-      uv.setXY(
-        index,
-        (r.x+u*r.w)/64,
-        1-(r.y+(1-v)*r.h)/64
-      );
+      uv.setXY(index,(r.x+u*r.w)/64,1-(r.y+(1-v)*r.h)/64);
     }
   }
 
@@ -1094,7 +1069,6 @@ function createNameTag(name){
 
   const tag={canvas,ctx,texture,sprite};
   drawNameTag(tag,name);
-
   return tag;
 }
 
@@ -1109,6 +1083,11 @@ function drawNameTag(tag,name){
   tag.ctx.fillStyle="#fff";
   tag.ctx.fillText(name,128,32,244);
   tag.texture.needsUpdate=true;
+}
+
+function avatarArmOffset(slim,legacy){
+  if(legacy)return 6/16;
+  return slim?5.42/16:6/16;
 }
 
 function createAvatar(name,skinCanvas,slim,legacy){
@@ -1129,180 +1108,117 @@ function createAvatar(name,skinCanvas,slim,legacy){
   });
 
   const parts={};
+  const upperBody=new THREE.Group();
+  upperBody.position.set(0,.75,0);
+  root.add(upperBody);
 
   const head=new THREE.Group();
   head.userData.posePart="head";
-  head.position.set(0,24/16,0);
-  root.add(head);
+  head.position.set(0,.75,0);
+  upperBody.add(head);
   parts.head=head;
 
-  createSkinBox(
-    head,
-    [8,8,8],
-    [0,4/16,0],
-    skinRects("head",slim,legacy),
-    material,
-    0,
-    true
-  );
+  createSkinBox(head,[8,8,8],[0,4/16,0],skinRects("head",slim,legacy),material,0,true);
 
   if(!legacy){
-    createSkinBox(
-      head,
-      [8,8,8],
-      [0,4/16,0],
-      skinRects("headOuter",slim,legacy),
-      material,
-      .55,
-      true
-    );
+    createSkinBox(head,[8,8,8],[0,4/16,0],skinRects("headOuter",slim,legacy),material,.55,true);
   }
 
   const body=new THREE.Group();
   body.userData.posePart="body";
-  body.position.set(0,18/16,0);
-  root.add(body);
+  body.position.set(0,6/16,0);
+  upperBody.add(body);
   parts.body=body;
 
-  createSkinBox(
-    body,
-    [8,12,4],
-    [0,0,0],
-    skinRects("body",slim,legacy),
-    material
-  );
+  createSkinBox(body,[8,12,4],[0,0,0],skinRects("body",slim,legacy),material);
 
   if(!legacy){
-    createSkinBox(
-      body,
-      [8,12,4],
-      [0,0,0],
-      skinRects("bodyOuter",slim,legacy),
-      material,
-      .35
-    );
+    createSkinBox(body,[8,12,4],[0,0,0],skinRects("bodyOuter",slim,legacy),material,.35);
   }
 
   const armWidth=slim&&!legacy?3:4;
-  const armOffset=(4+armWidth/2)/16;
+  const armOffset=avatarArmOffset(slim,legacy);
 
   const rightArm=new THREE.Group();
   rightArm.userData.posePart="rightArm";
-  rightArm.position.set(armOffset,24/16,0);
-  root.add(rightArm);
+  rightArm.position.set(armOffset,.75,0);
+  upperBody.add(rightArm);
   parts.rightArm=rightArm;
 
-  createSkinBox(
-    rightArm,
-    [armWidth,12,4],
-    [0,-6/16,0],
-    skinRects("rightArm",slim,legacy),
-    material
-  );
+  createSkinBox(rightArm,[armWidth,12,4],[0,-6/16,0],skinRects("rightArm",slim,legacy),material);
 
   if(!legacy){
-    createSkinBox(
-      rightArm,
-      [armWidth,12,4],
-      [0,-6/16,0],
-      skinRects("rightArmOuter",slim,legacy),
-      material,
-      .35
-    );
+    createSkinBox(rightArm,[armWidth,12,4],[0,-6/16,0],skinRects("rightArmOuter",slim,legacy),material,.35);
   }
 
   const leftArm=new THREE.Group();
   leftArm.userData.posePart="leftArm";
-  leftArm.position.set(-armOffset,24/16,0);
-  root.add(leftArm);
+  leftArm.position.set(-armOffset,.75,0);
+  upperBody.add(leftArm);
   parts.leftArm=leftArm;
 
-  createSkinBox(
-    leftArm,
-    [armWidth,12,4],
-    [0,-6/16,0],
-    skinRects("leftArm",slim,legacy),
-    material
-  );
+  createSkinBox(leftArm,[armWidth,12,4],[0,-6/16,0],skinRects("leftArm",slim,legacy),material);
 
   if(!legacy){
-    createSkinBox(
-      leftArm,
-      [armWidth,12,4],
-      [0,-6/16,0],
-      skinRects("leftArmOuter",slim,legacy),
-      material,
-      .35
-    );
+    createSkinBox(leftArm,[armWidth,12,4],[0,-6/16,0],skinRects("leftArmOuter",slim,legacy),material,.35);
   }
 
   const rightLeg=new THREE.Group();
   rightLeg.userData.posePart="rightLeg";
-  rightLeg.position.set(2/16,12/16,0);
+  rightLeg.position.set(2/16,.75,0);
   root.add(rightLeg);
   parts.rightLeg=rightLeg;
 
-  createSkinBox(
-    rightLeg,
-    [4,12,4],
-    [0,-6/16,0],
-    skinRects("rightLeg",slim,legacy),
-    material
-  );
+  createSkinBox(rightLeg,[4,12,4],[0,-6/16,0],skinRects("rightLeg",slim,legacy),material);
 
   if(!legacy){
-    createSkinBox(
-      rightLeg,
-      [4,12,4],
-      [0,-6/16,0],
-      skinRects("rightLegOuter",slim,legacy),
-      material,
-      .3
-    );
+    createSkinBox(rightLeg,[4,12,4],[0,-6/16,0],skinRects("rightLegOuter",slim,legacy),material,.3);
   }
 
   const leftLeg=new THREE.Group();
   leftLeg.userData.posePart="leftLeg";
-  leftLeg.position.set(-2/16,12/16,0);
+  leftLeg.position.set(-2/16,.75,0);
   root.add(leftLeg);
   parts.leftLeg=leftLeg;
 
-  createSkinBox(
-    leftLeg,
-    [4,12,4],
-    [0,-6/16,0],
-    skinRects("leftLeg",slim,legacy),
-    material
-  );
+  createSkinBox(leftLeg,[4,12,4],[0,-6/16,0],skinRects("leftLeg",slim,legacy),material);
 
   if(!legacy){
-    createSkinBox(
-      leftLeg,
-      [4,12,4],
-      [0,-6/16,0],
-      skinRects("leftLegOuter",slim,legacy),
-      material,
-      .3
-    );
+    createSkinBox(leftLeg,[4,12,4],[0,-6/16,0],skinRects("leftLegOuter",slim,legacy),material,.3);
   }
+
+  const heldBlock=new THREE.Mesh(
+    heldBlockGeometry,
+    blockMaterials.stone
+  );
+
+  heldBlock.position.set(0,-.77,-.18);
+  heldBlock.rotation.set(.3,.45,.1);
+  heldBlock.visible=false;
+  rightArm.add(heldBlock);
 
   const tag=createNameTag(name);
   root.add(tag.sprite);
 
   const avatar={
     root,
+    upperBody,
     parts,
     tag,
     texture,
     pose:makeDefaultPose(),
     moving:0,
     sneaking:false,
-    walkTime:0
+    walkTime:0,
+    slim,
+    legacy,
+    armOffset,
+    heldBlock,
+    heldBlockType:null
   };
 
   applyPoseTransforms(avatar);
   setAvatarLook(avatar,0,0,0);
-
   return avatar;
 }
 
@@ -1311,6 +1227,18 @@ function applyPoseTransforms(avatar){
 
   const crouch=avatar.sneaking;
 
+  avatar.upperBody.position.set(
+    0,
+    crouch?.69:.75,
+    crouch?-.055:0
+  );
+
+  avatar.upperBody.rotation.set(
+    crouch?-.36:0,
+    0,
+    0
+  );
+
   for(const key of PART_KEYS){
     const part=avatar.parts[key];
     const pose=avatar.pose[key];
@@ -1318,26 +1246,17 @@ function applyPoseTransforms(avatar){
     if(!part||!pose)continue;
 
     const base={
-      head:[0,24/16,0],
-      body:[0,18/16,0],
-      rightArm:[(4+((avatar.slim&&!avatar.legacy)?1.5:2))/16,24/16,0],
-      leftArm:[-(4+((avatar.slim&&!avatar.legacy)?1.5:2))/16,24/16,0],
-      rightLeg:[2/16,12/16,0],
-      leftLeg:[-2/16,12/16,0]
+      head:[0,.75,0],
+      body:[0,6/16,0],
+      rightArm:[avatar.armOffset,.75,0],
+      leftArm:[-avatar.armOffset,.75,0],
+      rightLeg:[2/16,.75,0],
+      leftLeg:[-2/16,.75,0]
     }[key];
-
-    let crouchY=0;
-
-    if(crouch){
-      if(key==="head")crouchY=-.19;
-      if(key==="body")crouchY=-.09;
-      if(key==="rightArm"||key==="leftArm")crouchY=-.08;
-      if(key==="rightLeg"||key==="leftLeg")crouchY=-.04;
-    }
 
     part.position.set(
       base[0]+pose.p[0],
-      base[1]+pose.p[1]+crouchY,
+      base[1]+pose.p[1],
       base[2]+pose.p[2]
     );
 
@@ -1346,6 +1265,11 @@ function applyPoseTransforms(avatar){
       pose.s[1],
       pose.s[2]
     );
+  }
+
+  if(crouch){
+    avatar.parts.rightLeg.rotation.x=avatar.pose.rightLeg.r[0]-.06;
+    avatar.parts.leftLeg.rotation.x=avatar.pose.leftLeg.r[0]-.06;
   }
 }
 
@@ -1358,35 +1282,40 @@ function setAvatarLook(avatar,yaw,bodyYaw,pitch){
   const crouch=avatar.sneaking;
 
   avatar.parts.head.rotation.set(
-    pose.head.r[0]+pitch+(crouch?.12:0),
+    pose.head.r[0]+pitch+(crouch?.04:0),
     pose.head.r[1],
     pose.head.r[2]
   );
 
   avatar.parts.body.rotation.set(
-    pose.body.r[0]-(crouch?.32:0),
+    pose.body.r[0],
     pose.body.r[1],
     pose.body.r[2]
   );
 
-  const armBend=crouch?-.22:0;
-  const legBend=crouch?.12:0;
+  avatar.parts.rightArm.rotation.set(
+    pose.rightArm.r[0]+(crouch?-.18:0),
+    pose.rightArm.r[1],
+    pose.rightArm.r[2]
+  );
 
-  for(const key of ["rightArm","leftArm"]){
-    avatar.parts[key].rotation.set(
-      pose[key].r[0]+armBend,
-      pose[key].r[1],
-      pose[key].r[2]
-    );
-  }
+  avatar.parts.leftArm.rotation.set(
+    pose.leftArm.r[0]+(crouch?-.18:0),
+    pose.leftArm.r[1],
+    pose.leftArm.r[2]
+  );
 
-  for(const key of ["rightLeg","leftLeg"]){
-    avatar.parts[key].rotation.set(
-      pose[key].r[0]+legBend,
-      pose[key].r[1],
-      pose[key].r[2]
-    );
-  }
+  avatar.parts.rightLeg.rotation.set(
+    pose.rightLeg.r[0]+(crouch?-.06:0),
+    pose.rightLeg.r[1],
+    pose.rightLeg.r[2]
+  );
+
+  avatar.parts.leftLeg.rotation.set(
+    pose.leftLeg.r[0]+(crouch?-.06:0),
+    pose.leftLeg.r[1],
+    pose.leftLeg.r[2]
+  );
 }
 
 function animateAvatar(avatar,time,moving){
@@ -1394,32 +1323,61 @@ function animateAvatar(avatar,time,moving){
 
   const walk=Math.sin(time*10)*Math.min(1,moving)*.65;
   const crouch=avatar.sneaking;
-  const armBend=crouch?-.22:0;
-  const legBend=crouch?.12:0;
+  const armBase=crouch?-.18:0;
+  const legBase=crouch?-.06:0;
 
   avatar.parts.rightArm.rotation.set(
-    avatar.pose.rightArm.r[0]+armBend+walk,
+    avatar.pose.rightArm.r[0]+armBase+walk,
     avatar.pose.rightArm.r[1],
     avatar.pose.rightArm.r[2]
   );
 
   avatar.parts.leftArm.rotation.set(
-    avatar.pose.leftArm.r[0]+armBend-walk,
+    avatar.pose.leftArm.r[0]+armBase-walk,
     avatar.pose.leftArm.r[1],
     avatar.pose.leftArm.r[2]
   );
 
   avatar.parts.rightLeg.rotation.set(
-    avatar.pose.rightLeg.r[0]+legBend-walk,
+    avatar.pose.rightLeg.r[0]+legBase-walk,
     avatar.pose.rightLeg.r[1],
     avatar.pose.rightLeg.r[2]
   );
 
   avatar.parts.leftLeg.rotation.set(
-    avatar.pose.leftLeg.r[0]+legBend+walk,
+    avatar.pose.leftLeg.r[0]+legBase+walk,
     avatar.pose.leftLeg.r[1],
     avatar.pose.leftLeg.r[2]
   );
+}
+
+function getBlockMaterials(type){
+  if(!type)return null;
+
+  if(type.startsWith("custom_")){
+    return customMaterials.get(type.slice(7))||null;
+  }
+
+  return blockMaterials[type]||null;
+}
+
+function updateAvatarHeldBlock(avatar,type){
+  if(!avatar?.heldBlock)return;
+
+  const materials=getBlockMaterials(type);
+
+  if(!type||!materials){
+    avatar.heldBlock.visible=false;
+    avatar.heldBlockType=null;
+    return;
+  }
+
+  avatar.heldBlock.material=Array.isArray(materials)
+    ?materials
+    :Array.from({length:6},()=>materials);
+
+  avatar.heldBlock.visible=true;
+  avatar.heldBlockType=type;
 }
 
 function rebuildFirstPersonHands(){
@@ -1430,15 +1388,13 @@ function rebuildFirstPersonHands(){
     firstPersonHands=null;
   }
 
+  firstPersonArmRoot=null;
   firstPersonItem=null;
 
   firstPersonHands=new THREE.Group();
   firstPersonHands.renderOrder=999;
 
-  const texture=new THREE.CanvasTexture(
-    state.skinCanvas||createDefaultSkin()
-  );
-
+  const texture=new THREE.CanvasTexture(state.skinCanvas||createDefaultSkin());
   texture.colorSpace=THREE.SRGBColorSpace;
   texture.magFilter=THREE.NearestFilter;
   texture.minFilter=THREE.NearestFilter;
@@ -1455,6 +1411,8 @@ function rebuildFirstPersonHands(){
 
   const armWidth=state.slim&&!state.legacySkin?3:4;
   const armRoot=new THREE.Group();
+
+  firstPersonArmRoot=armRoot;
 
   armRoot.position.set(.39,-.02,-.48);
   armRoot.rotation.set(-.2,0,-.2);
@@ -1486,17 +1444,15 @@ function rebuildFirstPersonHands(){
   }
 
   firstPersonItem=new THREE.Mesh(
-    new THREE.BoxGeometry(.25,.25,.25),
-    blockMaterials.stone[0].clone()
+    heldBlockGeometry,
+    blockMaterials.stone
   );
 
   firstPersonItem.position.set(.48,-.47,-.68);
   firstPersonItem.rotation.set(.35,.5,.45);
   firstPersonItem.renderOrder=1000;
-  firstPersonItem.material.depthTest=false;
-  firstPersonItem.material.depthWrite=false;
-
   firstPersonHands.add(firstPersonItem);
+
   camera.add(firstPersonHands);
 
   firstPersonHands.visible=state.viewMode==="first";
@@ -1506,32 +1462,20 @@ function rebuildFirstPersonHands(){
 function updateHeldItem(){
   if(!firstPersonItem)return;
 
-  const type=state.selectedBlock;
+  const materials=getBlockMaterials(state.selectedBlock);
 
-  if(!type){
+  if(!state.selectedBlock||!materials){
     firstPersonItem.visible=false;
-    return;
+  }else{
+    firstPersonItem.material=Array.isArray(materials)
+      ?materials
+      :Array.from({length:6},()=>materials);
+
+    firstPersonItem.visible=true;
   }
 
-  let material=blockMaterials[type];
-
-  if(type.startsWith("custom_")){
-    material=customMaterials.get(type.slice(7));
-  }
-
-  if(!material)material=blockMaterials.stone[0];
-
-  const materials=Array.isArray(material)
-    ?material
-    :Array.from({length:6},()=>material);
-
-  firstPersonItem.material=materials;
-  firstPersonItem.visible=true;
-
-  for(const item of materials){
-    item.depthTest=false;
-    item.depthWrite=false;
-  }
+  updateAvatarHeldBlock(localAvatar,state.selectedBlock);
+  syncPlayer(true);
 }
 
 function makeLocalAvatar(){
@@ -1557,7 +1501,7 @@ function makeLocalAvatar(){
   localAvatar.root.visible=state.viewMode!=="first";
 
   scene.add(localAvatar.root);
-
+  updateAvatarHeldBlock(localAvatar,state.selectedBlock);
   rebuildFirstPersonHands();
 }
 
@@ -1596,7 +1540,6 @@ function applySkinModelMode(mode,updateRemote=true){
   if(!["auto","classic","slim"].includes(mode))return;
 
   state.skinModelMode=mode;
-
   $("joinSkinModel").value=mode;
   $("pauseSkinModel").value=mode;
 
@@ -1623,11 +1566,7 @@ function applySkinModelMode(mode,updateRemote=true){
 
   if(updateRemote&&state.started){
     update(refs.player,{slim:state.slim}).catch(console.warn);
-
-    if(state.skinData){
-      set(refs.skin,state.skinData).catch(console.warn);
-    }
-
+    if(state.skinData)set(refs.skin,state.skinData).catch(console.warn);
     if(changed)makeLocalAvatar();
   }
 }
@@ -1654,10 +1593,7 @@ async function imageFromData(data){
       ctx.imageSmoothingEnabled=false;
       ctx.drawImage(image,0,0,64,image.height===32?32:64);
 
-      resolve({
-        canvas,
-        legacy:image.height===32
-      });
+      resolve({canvas,legacy:image.height===32});
     };
 
     image.onerror=reject;
@@ -1700,12 +1636,11 @@ async function processSkinFile(file){
     state.legacySkin=image.height===32;
     state.skinCanvas=canvas;
 
-    const mode=state.skinModelMode;
     state.slim=state.legacySkin
       ?false
-      :mode==="slim"
+      :state.skinModelMode==="slim"
       ?true
-      :mode==="classic"
+      :state.skinModelMode==="classic"
       ?false
       :state.detectedSlim;
 
@@ -1746,12 +1681,7 @@ function createBlockMesh(x,z,y,type){
     blockMeshes.delete(key);
   }
 
-  let material=blockMaterials[type];
-
-  if(typeof type==="string"&&type.startsWith("custom_")){
-    material=customMaterials.get(type.slice(7))||blockMaterials.stone;
-  }
-
+  let material=getBlockMaterials(type);
   if(!material)material=blockMaterials.stone;
 
   const mesh=new THREE.Mesh(blockGeometry,material);
@@ -1776,7 +1706,6 @@ function removeBlockMesh(x,z,y){
 
 function watchColumn(x,z){
   const id=`${x}_${z}`;
-
   if(columnListeners.has(id))return;
 
   const columnRef=ref(refs.db,`${WORLD_PATH}/blocks/${x}/${z}`);
@@ -1812,7 +1741,6 @@ function unwatchColumn(x,z){
   const stop=columnListeners.get(id);
 
   if(stop)stop();
-
   columnListeners.delete(id);
 
   for(const [key,mesh] of [...blockMeshes.entries()]){
@@ -1830,7 +1758,8 @@ function watchX(x){
   const stops=[];
 
   stops.push(onChildAdded(xRef,snapshot=>{
-    watchColumn(Number(x),Number(snapshot.key));
+    const z=Number(snapshot.key);
+    if(Number.isInteger(z)&&z>=0&&z<WORLD_SIZE)watchColumn(Number(x),z);
   }));
 
   stops.push(onChildRemoved(xRef,snapshot=>{
@@ -1842,9 +1771,7 @@ function watchX(x){
 
 function unwatchX(x){
   const stop=xListeners.get(x);
-
   if(stop)stop();
-
   xListeners.delete(x);
 
   for(const id of [...columnListeners.keys()]){
@@ -1929,6 +1856,7 @@ async function makeCustomBlockData(data){
 
 function disposeCustomMaterials(materials){
   if(!materials)return;
+
   const list=Array.isArray(materials)?materials:[materials];
 
   for(const material of list){
@@ -1971,6 +1899,12 @@ async function loadCustomDefinitions(){
               const c=mesh.userData.cell;
               createBlockMesh(c.x,c.z,c.y,c.type);
             }
+          }
+
+          if(localAvatar)updateAvatarHeldBlock(localAvatar,state.selectedBlock);
+
+          for(const remote of remotePlayers.values()){
+            updateAvatarHeldBlock(remote.avatar,remote.heldBlock);
           }
         }catch(error){
           console.warn("Custom block load failed",error);
@@ -2018,7 +1952,6 @@ function updateRemoteData(remote,data){
   if(remote.poseText!==poseText){
     remote.pose=nextPose;
     remote.poseText=poseText;
-
     remote.avatar.pose=cloneData(nextPose);
     applyPoseTransforms(remote.avatar);
   }
@@ -2031,16 +1964,24 @@ function updateRemoteData(remote,data){
     applyPoseTransforms(remote.avatar);
   }
 
+  const nextHeldBlock=typeof data.heldBlock==="string"
+    ?data.heldBlock
+    :null;
+
+  if(remote.heldBlock!==nextHeldBlock){
+    remote.heldBlock=nextHeldBlock;
+    updateAvatarHeldBlock(remote.avatar,remote.heldBlock);
+  }
+
   drawNameTag(remote.avatar.tag,remote.name);
 }
 
 function rebuildRemoteAvatar(remote){
   const old=remote.avatar;
-  const canvas=remote.skinCanvas||createDefaultSkin();
 
   const replacement=createAvatar(
     remote.name,
-    canvas,
+    remote.skinCanvas||createDefaultSkin(),
     remote.slim,
     remote.legacy
   );
@@ -2049,6 +1990,7 @@ function rebuildRemoteAvatar(remote){
   replacement.sneaking=!!remote.sneaking;
 
   applyPoseTransforms(replacement);
+  updateAvatarHeldBlock(replacement,remote.heldBlock);
 
   replacement.root.position.set(remote.x,remote.y,remote.z);
 
@@ -2094,6 +2036,7 @@ function addRemotePlayer(id,data){
     sneaking:!!data.sneak,
     pose:normalizePose(data.pose),
     poseText:JSON.stringify(normalizePose(data.pose)),
+    heldBlock:typeof data.heldBlock==="string"?data.heldBlock:null,
     skinStop:null,
     avatar:null
   };
@@ -2109,6 +2052,7 @@ function addRemotePlayer(id,data){
   remote.avatar.sneaking=remote.sneaking;
 
   applyPoseTransforms(remote.avatar);
+  updateAvatarHeldBlock(remote.avatar,remote.heldBlock);
 
   remote.avatar.root.position.set(remote.x,remote.y,remote.z);
 
@@ -2126,12 +2070,10 @@ function addRemotePlayer(id,data){
     ref(refs.db,`${WORLD_PATH}/skins/${id}`),
     async snapshot=>{
       const skin=snapshot.val();
-
       if(!skin?.image)return;
 
       try{
         const result=await imageFromData(skin.image);
-
         if(!remotePlayers.has(id))return;
 
         remote.skinCanvas=result.canvas;
@@ -2153,14 +2095,12 @@ function addRemotePlayer(id,data){
 
 function removeRemotePlayer(id){
   const remote=remotePlayers.get(id);
-
   if(!remote)return;
 
   if(remote.skinStop)remote.skinStop();
 
   scene.remove(remote.avatar.root);
   remote.avatar.texture.dispose();
-
   remotePlayers.delete(id);
 }
 
@@ -2187,7 +2127,6 @@ function addChatMessage(name,text,isSystem=false){
 
 function appendDatabaseChat(data){
   if(!data||typeof data.text!=="string")return;
-
   if(typeof data.time==="number"&&Date.now()-data.time>CHAT_LIFETIME)return;
 
   addChatMessage(
@@ -2204,7 +2143,6 @@ function startChatSync(){
 
 async function sendChat(text,isSystem=false){
   const value=String(text||"").trim().slice(0,160);
-
   if(!value||!state.uid)return;
 
   try{
@@ -2288,10 +2226,7 @@ function setupPlayers(){
     }
 
     knownPlayers.clear();
-
-    for(const id of currentIds){
-      knownPlayers.add(id);
-    }
+    for(const id of currentIds)knownPlayers.add(id);
 
     $("onlineCount").textContent=`オンライン: ${count}`;
   },error=>{
@@ -2331,9 +2266,7 @@ async function reserveUniqueName(requested){
       if(result.committed){
         refs.nameLock=lockRef;
         state.name=candidate;
-
         await onDisconnect(lockRef).remove();
-
         return candidate;
       }
     }catch(error){
@@ -2374,7 +2307,6 @@ async function changePlayerName(requested){
 
   $("pauseName").value=newName;
   $("joinName").value=newName;
-
   localStorage.setItem("voxel-player-name",newName);
 
   if(localAvatar)drawNameTag(localAvatar.tag,newName);
@@ -2390,6 +2322,79 @@ async function changePlayerName(requested){
   toast(`名前を ${newName} に変更しました`);
 }
 
+function makePlayerPayload(){
+  return {
+    name:state.name,
+    x:Number(player.x.toFixed(3)),
+    y:Number(player.y.toFixed(3)),
+    z:Number(player.z.toFixed(3)),
+    yaw:Number(player.yaw.toFixed(3)),
+    pitch:Number(player.pitch.toFixed(3)),
+    bodyYaw:Number(player.bodyYaw.toFixed(3)),
+    slim:state.slim,
+    sneak:getSneaking(),
+    pose:cloneData(state.currentPose),
+    heldBlock:state.selectedBlock||null
+  };
+}
+
+function syncPlayer(force=false){
+  if(!refs.player)return;
+
+  const now=performance.now();
+  const current=makePlayerPayload();
+  const poseText=JSON.stringify(current.pose);
+
+  let moved=false;
+  let sneakChanged=false;
+  let poseChanged=poseText!==state.lastSentPose;
+  let heldChanged=false;
+
+  if(!state.lastSent){
+    moved=true;
+    sneakChanged=true;
+    poseChanged=true;
+    heldChanged=true;
+  }else{
+    moved=
+      Math.abs(current.x-state.lastSent.x)>.015||
+      Math.abs(current.y-state.lastSent.y)>.015||
+      Math.abs(current.z-state.lastSent.z)>.015||
+      Math.abs(angleDifference(current.yaw,state.lastSent.yaw))>.018||
+      Math.abs(current.pitch-state.lastSent.pitch)>.018||
+      Math.abs(angleDifference(current.bodyYaw,state.lastSent.bodyYaw))>.018;
+
+    sneakChanged=current.sneak!==state.lastSent.sneak;
+    heldChanged=current.heldBlock!==state.lastSent.heldBlock;
+  }
+
+  if(!force&&!moved&&!sneakChanged&&!poseChanged&&!heldChanged&&now-state.networkTime<1500)return;
+
+  if(
+    !force&&
+    poseChanged&&
+    !moved&&
+    !sneakChanged&&
+    !heldChanged&&
+    now-state.poseNetworkTime<120
+  ){
+    return;
+  }
+
+  state.lastSent={
+    ...current,
+    pose:cloneData(current.pose)
+  };
+
+  state.lastSentPose=poseText;
+  state.networkTime=now;
+  if(poseChanged)state.poseNetworkTime=now;
+
+  update(refs.player,current).catch(error=>{
+    console.warn("Player sync failed",error);
+  });
+}
+
 async function connectFirebase(){
   try{
     state.app=initializeApp(firebaseConfig);
@@ -2399,7 +2404,6 @@ async function connectFirebase(){
     refs.db=state.db;
 
     await signInAnonymously(state.auth);
-
     state.uid=state.auth.currentUser.uid;
 
     refs.players=ref(state.db,`${WORLD_PATH}/players`);
@@ -2429,75 +2433,6 @@ async function connectFirebase(){
   }
 }
 
-function makePlayerPayload(){
-  return {
-    name:state.name,
-    x:Number(player.x.toFixed(3)),
-    y:Number(player.y.toFixed(3)),
-    z:Number(player.z.toFixed(3)),
-    yaw:Number(player.yaw.toFixed(3)),
-    pitch:Number(player.pitch.toFixed(3)),
-    bodyYaw:Number(player.bodyYaw.toFixed(3)),
-    slim:state.slim,
-    sneak:getSneaking(),
-    pose:cloneData(state.currentPose)
-  };
-}
-
-function syncPlayer(force=false){
-  if(!refs.player)return;
-
-  const now=performance.now();
-  const current=makePlayerPayload();
-  const poseText=JSON.stringify(current.pose);
-
-  let moved=false;
-  let sneakChanged=false;
-  let poseChanged=poseText!==state.lastSentPose;
-
-  if(!state.lastSent){
-    moved=true;
-    sneakChanged=true;
-    poseChanged=true;
-  }else{
-    moved=
-      Math.abs(current.x-state.lastSent.x)>.015||
-      Math.abs(current.y-state.lastSent.y)>.015||
-      Math.abs(current.z-state.lastSent.z)>.015||
-      Math.abs(angleDifference(current.yaw,state.lastSent.yaw))>.018||
-      Math.abs(current.pitch-state.lastSent.pitch)>.018||
-      Math.abs(angleDifference(current.bodyYaw,state.lastSent.bodyYaw))>.018;
-
-    sneakChanged=current.sneak!==state.lastSent.sneak;
-  }
-
-  if(!force&&!moved&&!sneakChanged&&!poseChanged&&now-state.networkTime<1500)return;
-
-  if(
-    !force&&
-    poseChanged&&
-    !moved&&
-    !sneakChanged&&
-    now-state.poseNetworkTime<150
-  ){
-    return;
-  }
-
-  state.lastSent={
-    ...current,
-    pose:cloneData(current.pose)
-  };
-
-  state.lastSentPose=poseText;
-  state.networkTime=now;
-
-  if(poseChanged)state.poseNetworkTime=now;
-
-  update(refs.player,current).catch(error=>{
-    console.warn("Player sync failed",error);
-  });
-}
-
 async function startGame(){
   if(!state.uid||state.started)return;
 
@@ -2514,7 +2449,6 @@ async function startGame(){
 
   $("joinName").value=state.name;
   $("pauseName").value=state.name;
-
   localStorage.setItem("voxel-player-name",state.name);
 
   if(!state.skinCanvas){
@@ -2572,7 +2506,6 @@ async function startGame(){
   state.lastSentPose="";
 
   makeLocalAvatar();
-
   renderHotbar();
   updateViewUI();
   updateCamera();
@@ -2607,7 +2540,6 @@ async function startGame(){
   }
 
   syncPlayer(true);
-
   await sendChat(`${state.name} が参加しました`,true);
 
   setTimeout(cleanOldChat,1000);
@@ -2653,13 +2585,8 @@ function handleMouseMove(event){
 function handleMouseDown(event){
   if(!state.started||state.paused||state.chatOpen||state.inventoryOpen||state.poseMode)return;
 
-  if(event.button===0){
-    breakBlock();
-  }
-
-  if(event.button===2){
-    placeBlock();
-  }
+  if(event.button===0)breakBlock();
+  if(event.button===2)placeBlock();
 
   if(document.pointerLockElement!==renderer.domElement){
     requestGamePointer();
@@ -2694,7 +2621,6 @@ function toggleView(){
 
   updateViewUI();
   updateCamera();
-
   toast(`${viewModeName()}視点`);
 }
 
@@ -2740,14 +2666,10 @@ function updateCamera(){
     cameraRaycaster.set(target,rayDirection);
     cameraRaycaster.far=distance;
 
-    const worldObjects=[...blockMeshes.values()];
-    const hits=cameraRaycaster.intersectObjects(worldObjects,false);
-
+    const hits=cameraRaycaster.intersectObjects([...blockMeshes.values()],false);
     let allowedDistance=distance;
 
-    if(hits.length){
-      allowedDistance=Math.max(.4,hits[0].distance-.28);
-    }
+    if(hits.length)allowedDistance=Math.max(.4,hits[0].distance-.28);
 
     camera.position.copy(
       target.clone().addScaledVector(rayDirection,allowedDistance)
@@ -2760,14 +2682,7 @@ function updateCamera(){
   if(localAvatar){
     localAvatar.root.position.set(player.x,player.y,player.z);
     localAvatar.sneaking=getSneaking();
-
-    setAvatarLook(
-      localAvatar,
-      player.yaw,
-      player.bodyYaw,
-      player.pitch
-    );
-
+    setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
     localAvatar.root.visible=state.viewMode!=="first";
   }
 
@@ -2857,16 +2772,10 @@ function movePlayer(dt){
   player.sneaking=sneak;
 
   const nextX=player.x+moveX*speed*dt;
-
-  if(!collidesAt(nextX,player.y,player.z)){
-    player.x=nextX;
-  }
+  if(!collidesAt(nextX,player.y,player.z))player.x=nextX;
 
   const nextZ=player.z+moveZ*speed*dt;
-
-  if(!collidesAt(player.x,player.y,nextZ)){
-    player.z=nextZ;
-  }
+  if(!collidesAt(player.x,player.y,nextZ))player.z=nextZ;
 
   if(keys.has("Space")&&player.onGround){
     player.vy=8.2;
@@ -2879,7 +2788,6 @@ function movePlayer(dt){
   player.vy=Math.max(-35,player.vy-22*dt);
 
   let nextY=oldY+player.vy*dt;
-
   player.onGround=false;
 
   const onFloor=
@@ -2898,10 +2806,7 @@ function movePlayer(dt){
     const minZ=Math.floor(player.z-PLAYER_RADIUS+32);
     const maxZ=Math.floor(player.z+PLAYER_RADIUS+32);
     const lowY=Math.max(1,Math.floor(Math.min(oldY,nextY))-1);
-    const highY=Math.min(
-      MAX_HEIGHT,
-      Math.ceil(Math.max(oldY,nextY)+height)+1
-    );
+    const highY=Math.min(MAX_HEIGHT,Math.ceil(Math.max(oldY,nextY)+height)+1);
 
     let landing=null;
     let ceiling=null;
@@ -2916,9 +2821,7 @@ function movePlayer(dt){
           if(
             !intersectsCell(player.x,Math.min(oldY,nextY),player.z,x,z,y,height)&&
             !intersectsCell(player.x,Math.max(oldY,nextY),player.z,x,z,y,height)
-          ){
-            continue;
-          }
+          )continue;
 
           const top=y;
           const bottom=y-1;
@@ -3021,16 +2924,13 @@ function getPlacementCell(hit){
   }
 
   const cell=hit.object.userData.cell;
-
   if(!cell||!hit.face)return null;
 
   hit.object.updateMatrixWorld(true);
 
-  const normalMatrix=new THREE.Matrix3().getNormalMatrix(
-    hit.object.matrixWorld
-  );
-
+  const normalMatrix=new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld);
   const normal=hit.face.normal.clone();
+
   normal.applyMatrix3(normalMatrix).normalize();
 
   return {
@@ -3042,11 +2942,9 @@ function getPlacementCell(hit){
 
 async function breakBlock(){
   const hit=getTargetHit();
-
   if(!hit||hit.object.userData.ground)return;
 
   const cell=hit.object.userData.cell;
-
   if(!cell)return;
 
   if(isProtected(cell.x,cell.z)){
@@ -3055,18 +2953,11 @@ async function breakBlock(){
   }
 
   const key=cellKey(cell.x,cell.z,cell.y);
-
   if(blockOperations.has(key))return;
   blockOperations.add(key);
 
   try{
-    await remove(
-      ref(
-        state.db,
-        `${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`
-      )
-    );
-
+    await remove(ref(state.db,`${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`));
     removeBlockMesh(cell.x,cell.z,cell.y);
   }catch(error){
     console.error("Block removal failed",error);
@@ -3088,14 +2979,12 @@ async function placeBlock(){
   }
 
   const hit=getTargetHit();
-
   if(!hit){
     toast("ブロックを置く場所を見てください");
     return;
   }
 
   const cell=getPlacementCell(hit);
-
   if(!cell){
     toast("設置位置を取得できませんでした");
     return;
@@ -3142,15 +3031,10 @@ async function placeBlock(){
   }
 
   const key=cellKey(cell.x,cell.z,cell.y);
-
   if(blockOperations.has(key))return;
   blockOperations.add(key);
 
-  const blockRef=ref(
-    state.db,
-    `${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`
-  );
-
+  const blockRef=ref(state.db,`${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`);
   const selectedType=state.selectedBlock;
 
   try{
@@ -3158,19 +3042,15 @@ async function placeBlock(){
       blockRef,
       current=>{
         if(current===null){
-          return {
-            t:selectedType,
-            u:state.uid
-          };
+          return {t:selectedType,u:state.uid};
         }
-
         return;
       },
       {applyLocally:false}
     );
 
     if(!result.committed){
-      toast("設置できませんでした。別のブロックが既にあります");
+      toast("設置できません。そこには既にブロックがあります");
     }else{
       createBlockMesh(cell.x,cell.z,cell.y,selectedType);
       toast(`${selectedBlockName()}を設置しました`);
@@ -3182,7 +3062,7 @@ async function placeBlock(){
     const message=String(error?.message||"");
 
     if(code.includes("PERMISSION_DENIED")||message.toLowerCase().includes("permission")){
-      toast("Firebaseに拒否されました。blocksの書き込みルールを確認してください");
+      toast("Firebase拒否: blocksのY座標ルールを確認してください");
     }else{
       toast(`設置失敗: ${code||message||"Firebaseエラー"}`);
     }
@@ -3245,11 +3125,7 @@ function drawBlockIcon(canvas,type){
 
     if(faceCanvas){
       ctx.drawImage(
-        faceCanvas,
-        0,
-        0,
-        faceCanvas.width,
-        faceCanvas.height,
+        faceCanvas,0,0,faceCanvas.width,faceCanvas.height,
         Math.min(...points.map(p=>p[0])),
         Math.min(...points.map(p=>p[1])),
         Math.max(...points.map(p=>p[0]))-Math.min(...points.map(p=>p[0])),
@@ -3268,24 +3144,18 @@ function drawBlockIcon(canvas,type){
   }
 
   const topPoints=[
-    [cx,topY],
-    [cx+halfW,topY+topH],
-    [cx,sideY],
-    [cx-halfW,topY+topH]
+    [cx,topY],[cx+halfW,topY+topH],
+    [cx,sideY],[cx-halfW,topY+topH]
   ];
 
   const leftPoints=[
-    [cx-halfW,topY+topH],
-    [cx,sideY],
-    [cx,bottomY],
-    [cx-halfW,bottomY-topH]
+    [cx-halfW,topY+topH],[cx,sideY],
+    [cx,bottomY],[cx-halfW,bottomY-topH]
   ];
 
   const rightPoints=[
-    [cx,sideY],
-    [cx+halfW,topY+topH],
-    [cx+halfW,bottomY-topH],
-    [cx,bottomY]
+    [cx,sideY],[cx+halfW,topY+topH],
+    [cx+halfW,bottomY-topH],[cx,bottomY]
   ];
 
   if(custom?.faces){
@@ -3312,9 +3182,7 @@ function renderHotbar(){
     const type=state.hotbar[i]||null;
     const button=document.createElement("button");
 
-    button.className="hotbarSlot"+(
-      i===state.hotbarIndex?" selected":""
-    );
+    button.className="hotbarSlot"+(i===state.hotbarIndex?" selected":"");
 
     const number=document.createElement("span");
     number.className="slotNumber";
@@ -3329,10 +3197,7 @@ function renderHotbar(){
       button.appendChild(canvas);
     }
 
-    button.addEventListener("click",()=>{
-      selectHotbar(i);
-    });
-
+    button.addEventListener("click",()=>selectHotbar(i));
     container.appendChild(button);
   }
 
@@ -3361,7 +3226,6 @@ function chooseBlock(type){
 
 function renderInventoryBlocks(){
   const grid=$("inventoryGrid");
-
   if(!grid)return;
 
   grid.replaceChildren();
@@ -3379,7 +3243,6 @@ function renderInventoryBlocks(){
     name.textContent=info.name;
 
     button.append(canvas,name);
-
     button.addEventListener("click",()=>{
       chooseBlock(type);
       closeBlockPicker();
@@ -3402,7 +3265,6 @@ function renderInventoryBlocks(){
     name.textContent=data.name;
 
     button.append(canvas,name);
-
     button.addEventListener("click",()=>{
       chooseBlock(type);
       closeBlockPicker();
@@ -3419,21 +3281,16 @@ function openBlockPicker(){
   keys.clear();
 
   $("blockPicker").classList.remove("hidden");
-
   renderInventoryBlocks();
 
-  if(document.pointerLockElement){
-    document.exitPointerLock();
-  }
+  if(document.pointerLockElement)document.exitPointerLock();
 }
 
 function closeBlockPicker(){
   state.inventoryOpen=false;
   $("blockPicker").classList.add("hidden");
 
-  if(state.started&&!state.paused&&!state.poseMode){
-    requestGamePointer();
-  }
+  if(state.started&&!state.paused&&!state.poseMode)requestGamePointer();
 }
 
 $("blockListButton").addEventListener("click",openBlockPicker);
@@ -3456,10 +3313,7 @@ function openChat(){
   state.chatOpen=true;
   $("chatForm").classList.add("open");
 
-  if(document.pointerLockElement){
-    document.exitPointerLock();
-  }
-
+  if(document.pointerLockElement)document.exitPointerLock();
   $("chatInput").focus();
 }
 
@@ -3490,6 +3344,21 @@ $("chatInput").addEventListener("keydown",event=>{
   }
 });
 
+function updateSneakVisuals(){
+  const sneak=getSneaking();
+
+  if(localAvatar){
+    localAvatar.sneaking=sneak;
+    applyPoseTransforms(localAvatar);
+    setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
+  }
+
+  $("mobileSneak").textContent=sneak?"しゃがみ ON":"しゃがむ OFF";
+  $("mobileSneak").classList.toggle("active",sneak);
+
+  syncPlayer();
+}
+
 function openPause(){
   if(!state.started||state.poseMode)return;
 
@@ -3502,15 +3371,13 @@ function openPause(){
   $("pauseScreen").classList.remove("hidden");
   $("pauseName").value=state.name;
 
-  if(document.pointerLockElement){
-    document.exitPointerLock();
-  }
+  if(document.pointerLockElement)document.exitPointerLock();
 
   keys.clear();
-
   state.touchMoveX=0;
   state.touchMoveY=0;
   state.touchSneak=false;
+  updateSneakVisuals();
 }
 
 function closePause(){
@@ -3538,7 +3405,6 @@ $("resetSkin").addEventListener("click",async()=>{
   state.legacySkin=false;
 
   setLocalSkinPreview(state.skinCanvas);
-
   $("skinTypeLabel").textContent="デフォルトスキン";
   $("skinFormatLabel").textContent="白いデフォルトスキン";
 
@@ -3570,13 +3436,7 @@ function applyCurrentPose(){
   localAvatar.sneaking=getSneaking();
 
   applyPoseTransforms(localAvatar);
-
-  setAvatarLook(
-    localAvatar,
-    player.yaw,
-    player.bodyYaw,
-    player.pitch
-  );
+  setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
 
   syncPlayer();
 }
@@ -3586,15 +3446,15 @@ function selectedPoseData(){
 }
 
 const poseFields=[
-  {id:"posePX",group:"p",index:0,output:"posePXValue"},
-  {id:"posePY",group:"p",index:1,output:"posePYValue"},
-  {id:"posePZ",group:"p",index:2,output:"posePZValue"},
-  {id:"poseRX",group:"r",index:0,output:"poseRXValue"},
-  {id:"poseRY",group:"r",index:1,output:"poseRYValue"},
-  {id:"poseRZ",group:"r",index:2,output:"poseRZValue"},
-  {id:"poseSX",group:"s",index:0,output:"poseSXValue"},
-  {id:"poseSY",group:"s",index:1,output:"poseSYValue"},
-  {id:"poseSZ",group:"s",index:2,output:"poseSZValue"}
+  {id:"posePX",number:"posePXValue",group:"p",index:0},
+  {id:"posePY",number:"posePYValue",group:"p",index:1},
+  {id:"posePZ",number:"posePZValue",group:"p",index:2},
+  {id:"poseRX",number:"poseRXValue",group:"r",index:0},
+  {id:"poseRY",number:"poseRYValue",group:"r",index:1},
+  {id:"poseRZ",number:"poseRZValue",group:"r",index:2},
+  {id:"poseSX",number:"poseSXValue",group:"s",index:0},
+  {id:"poseSY",number:"poseSYValue",group:"s",index:1},
+  {id:"poseSZ",number:"poseSZValue",group:"s",index:2}
 ];
 
 function refreshPoseControls(){
@@ -3605,21 +3465,47 @@ function refreshPoseControls(){
       ?data[field.group][field.index]*180/Math.PI
       :data[field.group][field.index];
 
-    $(field.id).value=String(value);
-    $(field.output).textContent=Number(value).toFixed(2);
+    const slider=$(field.id);
+    const number=$(field.number);
+
+    const min=Number(slider.min);
+    const max=Number(slider.max);
+
+    slider.value=String(THREE.MathUtils.clamp(value,min,max));
+    number.value=String(Number(value.toFixed(4)));
   }
 
   $("posePartSelect").value=state.selectedPosePart;
 }
 
+function setPoseField(field,value){
+  if(!Number.isFinite(value))return;
+
+  value=THREE.MathUtils.clamp(value,-10000,10000);
+
+  const data=selectedPoseData();
+
+  if(field.group==="r"){
+    data[field.group][field.index]=value*Math.PI/180;
+  }else{
+    data[field.group][field.index]=value;
+  }
+
+  $(field.number).value=String(value);
+
+  const slider=$(field.id);
+  slider.value=String(
+    THREE.MathUtils.clamp(value,Number(slider.min),Number(slider.max))
+  );
+
+  applyCurrentPose();
+}
+
 function setSelectedPosePart(part){
   if(!PART_KEYS.includes(part))return;
-
   state.selectedPosePart=part;
   $("posePartSelect").value=part;
-
   refreshPoseControls();
-
   toast(`${PART_NAMES[part]}を選択しました`);
 }
 
@@ -3629,17 +3515,32 @@ $("posePartSelect").addEventListener("change",event=>{
 
 for(const field of poseFields){
   $(field.id).addEventListener("input",()=>{
-    const data=selectedPoseData();
-    let value=Number($(field.id).value);
+    const value=Number($(field.id).value);
+    if(!Number.isFinite(value))return;
+    setPoseField(field,value);
+  });
 
-    if(field.group==="r"){
-      value=value*Math.PI/180;
+  $(field.number).addEventListener("input",()=>{
+    if($(field.number).value==="")return;
+    const value=Number($(field.number).value);
+    if(!Number.isFinite(value))return;
+    setPoseField(field,value);
+  });
+
+  $(field.number).addEventListener("change",()=>{
+    if($(field.number).value===""){
+      refreshPoseControls();
+      return;
     }
 
-    data[field.group][field.index]=value;
-    $(field.output).textContent=Number($(field.id).value).toFixed(2);
+    const value=Number($(field.number).value);
 
-    applyCurrentPose();
+    if(!Number.isFinite(value)){
+      refreshPoseControls();
+      return;
+    }
+
+    setPoseField(field,value);
   });
 }
 
@@ -3654,7 +3555,6 @@ function selectPosePartFromClick(event){
   );
 
   raycaster.setFromCamera(pointer,camera);
-
   const hits=raycaster.intersectObject(localAvatar.root,true);
 
   if(!hits.length)return;
@@ -3752,51 +3652,39 @@ function renderSavedAnimations(){
 $("savePose").addEventListener("click",()=>{
   const name=$("poseNameInput").value.trim()||"ポーズ";
 
-  const pose={
+  state.savedPoses.push({
     id:crypto.randomUUID(),
     name,
     data:cloneData(state.currentPose)
-  };
-
-  state.savedPoses.push(pose);
+  });
 
   saveStorage("voxel-saved-poses",state.savedPoses);
   renderSavedPoses();
-
   toast(`${name}を保存しました`);
 });
 
 $("loadPose").addEventListener("click",()=>{
-  const id=$("savedPoseSelect").value;
-  const pose=state.savedPoses.find(item=>item.id===id);
-
+  const pose=state.savedPoses.find(item=>item.id===$("savedPoseSelect").value);
   if(!pose)return;
 
   state.currentPose=normalizePose(pose.data);
-
   applyCurrentPose();
   refreshPoseControls();
-
   toast(`${pose.name}を読み込みました`);
 });
 
 $("deletePose").addEventListener("click",()=>{
   const id=$("savedPoseSelect").value;
-
   state.savedPoses=state.savedPoses.filter(item=>item.id!==id);
-
   saveStorage("voxel-saved-poses",state.savedPoses);
   renderSavedPoses();
-
   toast("ポーズを削除しました");
 });
 
 $("resetPose").addEventListener("click",()=>{
   state.currentPose=makeDefaultPose();
-
   applyCurrentPose();
   refreshPoseControls();
-
   toast("ポーズをリセットしました");
 });
 
@@ -3809,7 +3697,6 @@ function addAnimationFrame(){
   });
 
   $("frameInfo").textContent=`コマ: ${state.animationFrames.length}`;
-
   toast(`${state.animationFrames.length}コマ目を追加しました`);
 }
 
@@ -3853,15 +3740,12 @@ function updateAnimation(dt){
   const duration=Math.max(1,current.duration);
   const progress=Math.min(1,state.animationElapsed/duration);
 
-  state.currentPose=interpolatePose(
-    current.pose,
-    next.pose,
-    progress
-  );
+  state.currentPose=interpolatePose(current.pose,next.pose,progress);
 
   if(localAvatar){
     localAvatar.pose=cloneData(state.currentPose);
     applyPoseTransforms(localAvatar);
+    setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
   }
 
   if(state.animationElapsed>=duration){
@@ -3879,7 +3763,6 @@ function playAnimation(){
   state.animationIndex=0;
   state.animationElapsed=0;
   state.animationPlaying=true;
-
   toast("アニメーションを再生します");
 }
 
@@ -3889,6 +3772,7 @@ function stopAnimation(){
 }
 
 $("playAnimation").addEventListener("click",playAnimation);
+
 $("stopAnimation").addEventListener("click",()=>{
   stopAnimation();
   toast("アニメーションを停止しました");
@@ -3902,24 +3786,19 @@ $("saveAnimation").addEventListener("click",()=>{
 
   const name=$("animationName").value.trim()||"アニメーション";
 
-  const animation={
+  state.savedAnimations.push({
     id:crypto.randomUUID(),
     name,
     frames:cloneData(state.animationFrames)
-  };
-
-  state.savedAnimations.push(animation);
+  });
 
   saveStorage("voxel-saved-animations",state.savedAnimations);
   renderSavedAnimations();
-
   toast(`${name}を保存しました`);
 });
 
 $("loadAnimation").addEventListener("click",()=>{
-  const id=$("savedAnimationSelect").value;
-  const animation=state.savedAnimations.find(item=>item.id===id);
-
+  const animation=state.savedAnimations.find(item=>item.id===$("savedAnimationSelect").value);
   if(!animation)return;
 
   stopAnimation();
@@ -3948,7 +3827,6 @@ $("deleteAnimation").addEventListener("click",()=>{
 
   saveStorage("voxel-saved-animations",state.savedAnimations);
   renderSavedAnimations();
-
   toast("アニメーションを削除しました");
 });
 
@@ -3965,12 +3843,9 @@ function openPoseMode(){
   $("poseEditor").classList.remove("hidden");
 
   keys.clear();
-
   state.viewMode="thirdBack";
 
-  if(document.pointerLockElement){
-    document.exitPointerLock();
-  }
+  if(document.pointerLockElement)document.exitPointerLock();
 
   updateViewUI();
   updateCamera();
@@ -3986,16 +3861,12 @@ function closePoseMode(){
   $("poseEditor").classList.add("hidden");
 
   stopAnimation();
-
   state.viewMode=state.posePreviousView||"first";
 
   updateViewUI();
   updateCamera();
 
-  if(state.started&&!state.paused){
-    requestGamePointer();
-  }
-
+  if(state.started&&!state.paused)requestGamePointer();
   syncPlayer(true);
 }
 
@@ -4014,7 +3885,6 @@ function setupMobileControls(){
 
   function updateStick(event){
     const rect=stick.getBoundingClientRect();
-
     const centerX=rect.left+rect.width/2;
     const centerY=rect.top+rect.height/2;
     const maxDistance=rect.width*.34;
@@ -4031,7 +3901,6 @@ function setupMobileControls(){
 
     state.touchMoveX=dx/maxDistance;
     state.touchMoveY=-dy/maxDistance;
-
     knob.style.transform=`translate(${dx}px,${dy}px)`;
   }
 
@@ -4049,7 +3918,6 @@ function setupMobileControls(){
     state.mobileStickPointer=event.pointerId;
     stick.setPointerCapture(event.pointerId);
     updateStick(event);
-
     event.preventDefault();
   });
 
@@ -4066,7 +3934,6 @@ function setupMobileControls(){
   stick.addEventListener("pointercancel",resetStick);
 
   const lookArea=$("lookArea");
-
   let touchStartX=0;
   let touchStartY=0;
   let touchMoved=false;
@@ -4079,7 +3946,6 @@ function setupMobileControls(){
     state.mobileLookPointer=event.pointerId;
     state.mobileLookX=event.clientX;
     state.mobileLookY=event.clientY;
-
     touchStartX=event.clientX;
     touchStartY=event.clientY;
     touchMoved=false;
@@ -4119,11 +3985,8 @@ function setupMobileControls(){
     );
 
     if(!touchMoved&&moved<10){
-      if(state.mobileActionMode==="break"){
-        breakBlock();
-      }else{
-        placeBlock();
-      }
+      if(state.mobileActionMode==="break")breakBlock();
+      else placeBlock();
     }
   }
 
@@ -4137,50 +4000,25 @@ function setupMobileControls(){
 
   $("mobileJump").addEventListener("pointerdown",event=>{
     event.preventDefault();
-
-    if(state.started&&!state.paused&&!state.inventoryOpen){
-      keys.add("Space");
-    }
+    if(state.started&&!state.paused&&!state.inventoryOpen)keys.add("Space");
   });
 
-  $("mobileJump").addEventListener("pointerup",()=>{
-    keys.delete("Space");
-  });
-
-  $("mobileJump").addEventListener("pointercancel",()=>{
-    keys.delete("Space");
-  });
+  $("mobileJump").addEventListener("pointerup",()=>keys.delete("Space"));
+  $("mobileJump").addEventListener("pointercancel",()=>keys.delete("Space"));
 
   $("mobileSneak").addEventListener("click",()=>{
     state.touchSneak=!state.touchSneak;
-
-    $("mobileSneak").textContent=state.touchSneak
-      ?"しゃがみ ON"
-      :"しゃがむ OFF";
-
-    $("mobileSneak").classList.toggle("active",state.touchSneak);
-
-    if(localAvatar){
-      localAvatar.sneaking=getSneaking();
-      applyPoseTransforms(localAvatar);
-    }
-
-    syncPlayer();
+    updateSneakVisuals();
   });
 
   $("mobileMode").addEventListener("click",()=>{
-    state.mobileActionMode=state.mobileActionMode==="break"
-      ?"place"
-      :"break";
+    state.mobileActionMode=state.mobileActionMode==="break"?"place":"break";
 
     $("mobileMode").textContent=state.mobileActionMode==="break"
       ?"破壊モード"
       :"設置モード";
 
-    $("mobileMode").classList.toggle(
-      "active",
-      state.mobileActionMode==="place"
-    );
+    $("mobileMode").classList.toggle("active",state.mobileActionMode==="place");
 
     toast(state.mobileActionMode==="break"
       ?"画面をタップして破壊"
@@ -4215,12 +4053,8 @@ document.addEventListener("keydown",event=>{
 
     if(state.started){
       event.preventDefault();
-
-      if(state.paused){
-        closePause();
-      }else{
-        openPause();
-      }
+      if(state.paused)closePause();
+      else openPause();
     }
 
     return;
@@ -4250,11 +4084,19 @@ document.addEventListener("keydown",event=>{
   ].includes(event.code)){
     event.preventDefault();
     keys.add(event.code);
+
+    if(event.code==="ShiftLeft"||event.code==="ShiftRight"){
+      updateSneakVisuals();
+    }
   }
 });
 
 document.addEventListener("keyup",event=>{
   keys.delete(event.code);
+
+  if(event.code==="ShiftLeft"||event.code==="ShiftRight"){
+    updateSneakVisuals();
+  }
 });
 
 document.addEventListener("wheel",event=>{
@@ -4275,29 +4117,20 @@ window.addEventListener("blur",()=>{
   state.touchMoveY=0;
   state.mouseDrag=false;
 
-  $("mobileSneak").textContent="しゃがむ OFF";
-  $("mobileSneak").classList.remove("active");
+  updateSneakVisuals();
 });
 
 function editorCell(event){
   const rect=editorCanvas.getBoundingClientRect();
 
-  const x=Math.max(
-    0,
-    Math.min(15,Math.floor((event.clientX-rect.left)/rect.width*16))
-  );
-
-  const y=Math.max(
-    0,
-    Math.min(15,Math.floor((event.clientY-rect.top)/rect.height*16))
-  );
+  const x=Math.max(0,Math.min(15,Math.floor((event.clientX-rect.left)/rect.width*16)));
+  const y=Math.max(0,Math.min(15,Math.floor((event.clientY-rect.top)/rect.height*16)));
 
   return {x,y};
 }
 
 function updateEditorFaceStorage(){
   const stored=state.editorFaceCanvases[state.editorFace];
-
   if(!stored||!editorCanvas)return;
 
   const ctx=stored.getContext("2d");
@@ -4313,7 +4146,6 @@ function selectEditorFace(face){
   state.editorFace=face;
 
   const stored=state.editorFaceCanvases[face];
-
   editorContext.clearRect(0,0,16,16);
   editorContext.drawImage(stored,0,0,16,16);
 
@@ -4397,10 +4229,7 @@ function floodFillPixels(x,y){
     pixels[index+2]=replacement[2];
     pixels[index+3]=replacement[3];
 
-    stack.push([px+1,py]);
-    stack.push([px-1,py]);
-    stack.push([px,py+1]);
-    stack.push([px,py-1]);
+    stack.push([px+1,py],[px-1,py],[px,py+1],[px,py-1]);
   }
 
   editorContext.putImageData(image,0,0);
@@ -4441,7 +4270,6 @@ function useEditorTool(event){
 editorCanvas=$("pixelCanvas");
 editorContext=editorCanvas.getContext("2d",{willReadFrequently:true});
 editorContext.imageSmoothingEnabled=false;
-
 resetEditorFaces();
 
 editorCanvas.addEventListener("pointerdown",event=>{
@@ -4549,10 +4377,7 @@ $("saveCustom").addEventListener("click",async()=>{
       return;
     }
 
-    const newRef=push(
-      ref(state.db,`${WORLD_PATH}/customBlocks`)
-    );
-
+    const newRef=push(ref(state.db,`${WORLD_PATH}/customBlocks`));
     const id=newRef.key;
 
     await set(newRef,{
@@ -4563,7 +4388,6 @@ $("saveCustom").addEventListener("click",async()=>{
 
     chooseBlock(`custom_${id}`);
     $("editor").classList.add("hidden");
-
     toast("カスタムブロックを保存しました");
   }catch(error){
     console.error(error);
@@ -4571,14 +4395,33 @@ $("saveCustom").addEventListener("click",async()=>{
   }
 });
 
+function updateFirstPersonAnimation(){
+  if(!firstPersonHands||!firstPersonArmRoot)return;
+
+  const moving=Math.min(1,player.moving);
+  const time=state.movementTime;
+  const sneak=getSneaking();
+
+  const swing=Math.sin(time*10)*moving;
+
+  firstPersonHands.position.y=
+    Math.abs(Math.cos(time*10))*.018*moving+
+    (sneak?-.025:0);
+
+  firstPersonHands.rotation.z=
+    swing*.035;
+
+  firstPersonArmRoot.rotation.x=
+    -.2+swing*.24+(sneak?-.12:0);
+
+  firstPersonArmRoot.rotation.z=
+    -.2+swing*.055;
+}
+
 function animate(now){
   requestAnimationFrame(animate);
 
-  const dt=Math.min(
-    .05,
-    Math.max(0,(now-state.lastFrame)/1000)
-  );
-
+  const dt=Math.min(.05,Math.max(0,(now-state.lastFrame)/1000));
   state.lastFrame=now;
 
   if(state.started&&!state.paused&&!state.inventoryOpen){
@@ -4588,7 +4431,6 @@ function animate(now){
     }
 
     state.movementTime+=dt;
-
     updateAnimation(dt);
 
     if(localAvatar){
@@ -4611,12 +4453,7 @@ function animate(now){
       );
     }
 
-    if(firstPersonHands){
-      firstPersonHands.rotation.x=player.moving>0
-        ?Math.sin(state.movementTime*10)*.035
-        :0;
-    }
-
+    updateFirstPersonAnimation();
     updateCamera();
     updateRemotePlayers(dt);
     syncPlayer();
