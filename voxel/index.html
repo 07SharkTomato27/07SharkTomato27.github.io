@@ -645,8 +645,11 @@ const state={
   skinData:null,
   skinCanvas:null,
   selectedBlock:"grass",
-  hotbar:readStorage("voxel-hotbar",["grass","dirt","stone","wood","sand",null,null,null,null]),
+  hotbar:readStorage("voxel-hotbar",["grass","dirt","stone","wood","sand","bat",null,null,null]),
   hotbarIndex:0,
+  hitEvent:null,
+  batSwingUntil:0,
+  ragdollNetworkTime:0,
   movementTime:0,
   networkTime:0,
   poseNetworkTime:0,
@@ -686,7 +689,7 @@ const state={
 };
 
 if(!Array.isArray(state.hotbar)||state.hotbar.length!==9){
-  state.hotbar=["grass","dirt","stone","wood","sand",null,null,null,null];
+  state.hotbar=["grass","dirt","stone","wood","sand","bat",null,null,null];
 }
 if(!Array.isArray(state.savedPoses))state.savedPoses=[];
 if(!Array.isArray(state.savedAnimations))state.savedAnimations=[];
@@ -753,7 +756,8 @@ const blockInfo={
   dirt:{name:"土ブロック",color:"#875630"},
   stone:{name:"石ブロック",color:"#898989"},
   wood:{name:"木材",color:"#a87743"},
-  sand:{name:"砂ブロック",color:"#d8c17b"}
+  sand:{name:"砂ブロック",color:"#d8c17b"},
+  bat:{name:"木製バット",color:"#9a6738"}
 };
 
 function toast(message){
@@ -1049,23 +1053,33 @@ function skinRects(name,slim,legacy){
   ];
 
   const rightArmSlim=[
-    R(40,20,4,12),R(47,20,3,12),R(44,16,3,4),
-    R(47,16,3,4),R(50,20,3,12),R(44,20,3,12)
+    R(40,20,4,12),R(47,20,4,12),R(44,16,3,4),
+    R(47,16,3,4),R(51,20,3,12),R(44,20,3,12)
   ];
 
   const leftArmSlim=[
-    R(32,52,4,12),R(39,52,3,12),R(36,48,3,4),
-    R(39,48,3,4),R(42,52,3,12),R(36,52,3,12)
+    R(32,52,4,12),R(39,52,4,12),R(36,48,3,4),
+    R(39,48,3,4),R(43,52,3,12),R(36,52,3,12)
   ];
 
-  const rightArmOuter=[
+  const rightArmOuterClassic=[
     R(40,36,4,12),R(48,36,4,12),R(44,32,4,4),
     R(48,32,4,4),R(52,36,4,12),R(44,36,4,12)
   ];
 
-  const leftArmOuter=[
+  const leftArmOuterClassic=[
     R(48,52,4,12),R(56,52,4,12),R(52,48,4,4),
     R(56,48,4,4),R(60,52,4,12),R(52,52,4,12)
+  ];
+
+  const rightArmOuterSlim=[
+    R(40,36,4,12),R(47,36,4,12),R(44,32,3,4),
+    R(47,32,3,4),R(51,36,3,12),R(44,36,3,12)
+  ];
+
+  const leftArmOuterSlim=[
+    R(48,52,4,12),R(55,52,4,12),R(52,48,3,4),
+    R(55,48,3,4),R(59,52,3,12),R(52,52,3,12)
   ];
 
   const rightLeg=[
@@ -1093,7 +1107,6 @@ function skinRects(name,slim,legacy){
   if(name==="body")return body;
   if(name==="bodyOuter")return bodyOuter;
   if(name==="rightArm")return slim&&!legacy?rightArmSlim:rightArmClassic;
-
   if(name==="leftArm"){
     if(legacy){
       const a=rightArmClassic;
@@ -1101,11 +1114,9 @@ function skinRects(name,slim,legacy){
     }
     return slim?leftArmSlim:leftArmClassic;
   }
-
-  if(name==="rightArmOuter")return rightArmOuter;
-  if(name==="leftArmOuter")return leftArmOuter;
+  if(name==="rightArmOuter")return slim&&!legacy?rightArmOuterSlim:rightArmOuterClassic;
+  if(name==="leftArmOuter")return slim&&!legacy?leftArmOuterSlim:leftArmOuterClassic;
   if(name==="rightLeg")return rightLeg;
-
   if(name==="leftLeg"){
     if(legacy){
       const a=rightLeg;
@@ -1113,7 +1124,6 @@ function skinRects(name,slim,legacy){
     }
     return leftLeg;
   }
-
   if(name==="rightLegOuter")return rightLegOuter;
   if(name==="leftLegOuter")return leftLegOuter;
   return head;
@@ -1156,6 +1166,7 @@ function createSkinBox(parent,dimensions,position,rectangles,material,extra=0,fl
   mesh.castShadow=false;
   mesh.receiveShadow=false;
   mesh.userData.posePart=parent.userData.posePart||null;
+  mesh.userData.hitboxPart=parent.userData.posePart||null;
   parent.add(mesh);
 
   return mesh;
@@ -1331,8 +1342,7 @@ function updateAllChatBubbles(now){
 }
 
 function avatarArmOffset(slim,legacy){
-  if(legacy)return 6/16;
-  return slim?5.42/16:6/16;
+  return 5/16;
 }
 
 function createAvatar(name,skinCanvas,slim,legacy){
@@ -1354,86 +1364,60 @@ function createAvatar(name,skinCanvas,slim,legacy){
 
   const parts={};
   const upperBody=new THREE.Group();
-  upperBody.position.set(0,.75,0);
+  upperBody.position.set(0,24/16,0);
   root.add(upperBody);
 
   const head=new THREE.Group();
   head.userData.posePart="head";
-  head.position.set(0,.75,0);
   upperBody.add(head);
   parts.head=head;
-
   createSkinBox(head,[8,8,8],[0,4/16,0],skinRects("head",slim,legacy),material,0,true);
-
-  if(!legacy){
-    createSkinBox(head,[8,8,8],[0,4/16,0],skinRects("headOuter",slim,legacy),material,.55,true);
-  }
+  if(!legacy)createSkinBox(head,[8,8,8],[0,4/16,0],skinRects("headOuter",slim,legacy),material,.55,true);
 
   const body=new THREE.Group();
   body.userData.posePart="body";
-  body.position.set(0,6/16,0);
   upperBody.add(body);
   parts.body=body;
-
-  createSkinBox(body,[8,12,4],[0,0,0],skinRects("body",slim,legacy),material);
-
-  if(!legacy){
-    createSkinBox(body,[8,12,4],[0,0,0],skinRects("bodyOuter",slim,legacy),material,.35);
-  }
+  createSkinBox(body,[8,12,4],[0,-6/16,0],skinRects("body",slim,legacy),material);
+  if(!legacy)createSkinBox(body,[8,12,4],[0,-6/16,0],skinRects("bodyOuter",slim,legacy),material,.35);
 
   const armWidth=slim&&!legacy?3:4;
   const armOffset=avatarArmOffset(slim,legacy);
 
   const rightArm=new THREE.Group();
   rightArm.userData.posePart="rightArm";
-  rightArm.position.set(armOffset,.75,0);
+  rightArm.position.set(armOffset,-2/16,0);
   upperBody.add(rightArm);
   parts.rightArm=rightArm;
-
   createSkinBox(rightArm,[armWidth,12,4],[0,-6/16,0],skinRects("rightArm",slim,legacy),material);
-
-  if(!legacy){
-    createSkinBox(rightArm,[armWidth,12,4],[0,-6/16,0],skinRects("rightArmOuter",slim,legacy),material,.35);
-  }
+  if(!legacy)createSkinBox(rightArm,[armWidth,12,4],[0,-6/16,0],skinRects("rightArmOuter",slim,legacy),material,.35);
 
   const leftArm=new THREE.Group();
   leftArm.userData.posePart="leftArm";
-  leftArm.position.set(-armOffset,.75,0);
+  leftArm.position.set(-armOffset,-2/16,0);
   upperBody.add(leftArm);
   parts.leftArm=leftArm;
-
   createSkinBox(leftArm,[armWidth,12,4],[0,-6/16,0],skinRects("leftArm",slim,legacy),material);
-
-  if(!legacy){
-    createSkinBox(leftArm,[armWidth,12,4],[0,-6/16,0],skinRects("leftArmOuter",slim,legacy),material,.35);
-  }
+  if(!legacy)createSkinBox(leftArm,[armWidth,12,4],[0,-6/16,0],skinRects("leftArmOuter",slim,legacy),material,.35);
 
   const rightLeg=new THREE.Group();
   rightLeg.userData.posePart="rightLeg";
-  rightLeg.position.set(2/16,.75,0);
+  rightLeg.position.set(1.9/16,12/16,0);
   root.add(rightLeg);
   parts.rightLeg=rightLeg;
-
   createSkinBox(rightLeg,[4,12,4],[0,-6/16,0],skinRects("rightLeg",slim,legacy),material);
-
-  if(!legacy){
-    createSkinBox(rightLeg,[4,12,4],[0,-6/16,0],skinRects("rightLegOuter",slim,legacy),material,.3);
-  }
+  if(!legacy)createSkinBox(rightLeg,[4,12,4],[0,-6/16,0],skinRects("rightLegOuter",slim,legacy),material,.3);
 
   const leftLeg=new THREE.Group();
   leftLeg.userData.posePart="leftLeg";
-  leftLeg.position.set(-2/16,.75,0);
+  leftLeg.position.set(-1.9/16,12/16,0);
   root.add(leftLeg);
   parts.leftLeg=leftLeg;
-
   createSkinBox(leftLeg,[4,12,4],[0,-6/16,0],skinRects("leftLeg",slim,legacy),material);
-
-  if(!legacy){
-    createSkinBox(leftLeg,[4,12,4],[0,-6/16,0],skinRects("leftLegOuter",slim,legacy),material,.3);
-  }
+  if(!legacy)createSkinBox(leftLeg,[4,12,4],[0,-6/16,0],skinRects("leftLegOuter",slim,legacy),material,.3);
 
   const heldBlock=new THREE.Mesh(heldBlockGeometry,blockMaterials.stone);
-  heldBlock.position.set(0,-.77,-.18);
+  heldBlock.position.set(0,-.58,-.2);
   heldBlock.rotation.set(.3,.45,.1);
   heldBlock.visible=false;
   rightArm.add(heldBlock);
@@ -1456,9 +1440,15 @@ function createAvatar(name,skinCanvas,slim,legacy){
     armOffset,
     heldBlock,
     heldBlockType:null,
-    chatBubble:null
+    chatBubble:null,
+    ragdoll:null,
+    uid:null,
+    batSwingUntil:0
   };
 
+  root.traverse(object=>{
+    if(object.isMesh&&object.userData.hitboxPart)object.userData.avatarRef=avatar;
+  });
   applyPoseTransforms(avatar);
   setAvatarLook(avatar,0,0,0);
   return avatar;
@@ -1468,46 +1458,29 @@ function applyPoseTransforms(avatar){
   if(!avatar)return;
 
   const crouch=avatar.sneaking;
+  avatar.upperBody.position.set(0,24/16-(crouch?1/16:0),crouch?-.055:0);
+  avatar.upperBody.rotation.set(crouch?-.36:0,0,0);
 
-  avatar.upperBody.position.set(
-    0,
-    crouch?.69:.75,
-    crouch?-.055:0
-  );
-
-  avatar.upperBody.rotation.set(
-    crouch?-.36:0,
-    0,
-    0
-  );
+  const base={
+    head:[0,0,0],
+    body:[0,0,0],
+    rightArm:[avatar.armOffset,-2/16,0],
+    leftArm:[-avatar.armOffset,-2/16,0],
+    rightLeg:[1.9/16,0,0],
+    leftLeg:[-1.9/16,0,0]
+  };
 
   for(const key of PART_KEYS){
     const part=avatar.parts[key];
     const pose=avatar.pose[key];
-
     if(!part||!pose)continue;
-
-    const base={
-      head:[0,.75,0],
-      body:[0,6/16,0],
-      rightArm:[avatar.armOffset,.75,0],
-      leftArm:[-avatar.armOffset,.75,0],
-      rightLeg:[2/16,.75,0],
-      leftLeg:[-2/16,.75,0]
-    }[key];
-
+    const offset=base[key];
     part.position.set(
-      base[0]+pose.p[0],
-      base[1]+pose.p[1],
-      base[2]+pose.p[2]
+      offset[0]+pose.p[0],
+      offset[1]+pose.p[1],
+      offset[2]+pose.p[2]
     );
-
     part.scale.set(pose.s[0],pose.s[1],pose.s[2]);
-  }
-
-  if(crouch){
-    avatar.parts.rightLeg.rotation.x=avatar.pose.rightLeg.r[0]-.06;
-    avatar.parts.leftLeg.rotation.x=avatar.pose.leftLeg.r[0]-.06;
   }
 }
 
@@ -1557,15 +1530,19 @@ function setAvatarLook(avatar,yaw,bodyYaw,pitch){
 }
 
 function animateAvatar(avatar,time,moving){
-  if(!avatar)return;
+  if(!avatar||avatar.ragdoll?.active)return;
 
   const walk=Math.sin(time*10)*Math.min(1,moving)*.65;
+  const batProgress=avatar.batSwingUntil>performance.now()
+    ?(avatar.batSwingUntil-performance.now())/420
+    :0;
+  const batSwing=batProgress>0?Math.sin((1-batProgress)*Math.PI)*-1.25:0;
   const crouch=avatar.sneaking;
   const armBase=crouch?-.18:0;
   const legBase=crouch?-.06:0;
 
   avatar.parts.rightArm.rotation.set(
-    avatar.pose.rightArm.r[0]+armBase+walk,
+    avatar.pose.rightArm.r[0]+armBase+walk+batSwing,
     avatar.pose.rightArm.r[1],
     avatar.pose.rightArm.r[2]
   );
@@ -1608,6 +1585,30 @@ function getBlockShape(type){
 
 function configureHeldMesh(mesh,type){
   const materials=getBlockMaterials(type);
+
+  if(type==="bat"){
+    if(mesh.geometry!==heldBlockGeometry&&mesh.geometry!==mesh.userData.batGeometry)mesh.geometry.dispose();
+    if(mesh.userData.batGeometry)mesh.userData.batGeometry.dispose();
+    mesh.geometry=new THREE.CylinderGeometry(.065,.028,.7,7,1,false);
+    mesh.userData.batGeometry=mesh.geometry;
+    const batMaterial=new THREE.MeshLambertMaterial({color:0x936033});
+    if(mesh.userData.batMaterial)mesh.userData.batMaterial.dispose();
+    mesh.material=batMaterial;
+    mesh.userData.batMaterial=batMaterial;
+    mesh.rotation.set(.18,.05,-.38);
+    mesh.visible=true;
+    return;
+  }
+
+  if(mesh.userData.batMaterial){
+    mesh.userData.batMaterial.dispose();
+    mesh.userData.batMaterial=null;
+  }
+  if(mesh.userData.batGeometry){
+    mesh.userData.batGeometry.dispose();
+    mesh.userData.batGeometry=null;
+    mesh.geometry=heldBlockGeometry;
+  }
 
   if(!type||!materials){
     mesh.visible=false;
@@ -1652,6 +1653,7 @@ function rebuildFirstPersonHands(){
 
     firstPersonHands.traverse(object=>{
       if(object.isMesh&&object.geometry!==heldBlockGeometry)object.geometry.dispose();
+      if(object.isMesh&&object.userData.batMaterial)object.userData.batMaterial.dispose();
       if(object.isMesh&&object.material?.map)object.material.map.dispose();
     });
 
@@ -1747,6 +1749,7 @@ function makeLocalAvatar(){
     state.slim,
     state.legacySkin
   );
+  localAvatar.uid=state.uid;
 
   localAvatar.pose=cloneData(state.currentPose);
   localAvatar.sneaking=getSneaking();
@@ -1755,7 +1758,7 @@ function makeLocalAvatar(){
   setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
 
   localAvatar.root.position.set(player.x,player.y,player.z);
-  localAvatar.root.visible=state.viewMode!=="first";
+  localAvatar.root.visible=state.viewMode!=="first"||!!localAvatar.ragdoll?.active;
 
   scene.add(localAvatar.root);
   updateAvatarHeldBlock(localAvatar,state.selectedBlock);
@@ -2291,7 +2294,7 @@ function updateRemoteData(remote,data){
     remote.pose=nextPose;
     remote.poseText=poseText;
     remote.avatar.pose=cloneData(nextPose);
-    applyPoseTransforms(remote.avatar);
+    if(!remote.avatar.ragdoll?.active)applyPoseTransforms(remote.avatar);
   }
 
   const nextSneak=!!data.sneak;
@@ -2299,7 +2302,7 @@ function updateRemoteData(remote,data){
   if(remote.sneaking!==nextSneak){
     remote.sneaking=nextSneak;
     remote.avatar.sneaking=nextSneak;
-    applyPoseTransforms(remote.avatar);
+    if(!remote.avatar.ragdoll?.active)applyPoseTransforms(remote.avatar);
   }
 
   const nextHeldBlock=typeof data.heldBlock==="string"?data.heldBlock:null;
@@ -2309,6 +2312,8 @@ function updateRemoteData(remote,data){
     updateAvatarHeldBlock(remote.avatar,remote.heldBlock);
   }
 
+  applyRemoteRagdollData(remote,data.ragdoll);
+  processRemoteHitEvent(remote,data.hitEvent);
   drawNameTag(remote.avatar.tag,remote.name);
 }
 
@@ -2322,12 +2327,12 @@ function rebuildRemoteAvatar(remote){
     remote.legacy
   );
 
+  replacement.uid=remote.id;
   replacement.pose=cloneData(remote.pose||makeDefaultPose());
   replacement.sneaking=!!remote.sneaking;
 
   applyPoseTransforms(replacement);
   updateAvatarHeldBlock(replacement,remote.heldBlock);
-
   replacement.root.position.set(remote.x,remote.y,remote.z);
 
   setAvatarLook(
@@ -2339,6 +2344,7 @@ function rebuildRemoteAvatar(remote){
 
   replacement.root.visible=old.root.visible;
 
+  remote.avatar=replacement;
   scene.add(replacement.root);
   scene.remove(old.root);
   old.texture.dispose();
@@ -2348,7 +2354,7 @@ function rebuildRemoteAvatar(remote){
     old.chatBubble.material.dispose();
   }
 
-  remote.avatar=replacement;
+  if(remote.ragdollData?.active)applyRemoteRagdollData(remote,remote.ragdollData);
 }
 
 function addRemotePlayer(id,data){
@@ -2378,6 +2384,8 @@ function addRemotePlayer(id,data){
     pose:normalizePose(data.pose),
     poseText:JSON.stringify(normalizePose(data.pose)),
     heldBlock:typeof data.heldBlock==="string"?data.heldBlock:null,
+    ragdollData:null,
+    lastHitEventId:"",
     skinStop:null,
     avatar:null
   };
@@ -2388,6 +2396,7 @@ function addRemotePlayer(id,data){
     remote.slim,
     false
   );
+  remote.avatar.uid=id;
 
   remote.avatar.pose=cloneData(remote.pose);
   remote.avatar.sneaking=remote.sneaking;
@@ -2406,6 +2415,8 @@ function addRemotePlayer(id,data){
 
   scene.add(remote.avatar.root);
   remotePlayers.set(id,remote);
+  applyRemoteRagdollData(remote,data.ragdoll);
+  processRemoteHitEvent(remote,data.hitEvent);
 
   const pending=pendingChatBubbles.get(id);
   if(pending&&pending.expires>performance.now()){
@@ -2686,6 +2697,447 @@ async function changePlayerName(requested){
   toast(`名前を ${newName} に変更しました`);
 }
 
+const RAGDOLL_DURATION=2.65;
+const RAGDOLL_SYNC_INTERVAL=85;
+
+function getAvatarHitboxes(avatar){
+  if(!avatar?.parts)return [];
+  avatar.root.updateWorldMatrix(true,true);
+  const result=[];
+  for(const key of PART_KEYS){
+    const part=avatar.parts[key];
+    if(!part)continue;
+    const bounds=new THREE.Box3();
+    let found=false;
+    part.traverse(object=>{
+      if(!object.isMesh||object.userData.hitboxPart!==key)return;
+      object.updateWorldMatrix(true,false);
+      const box=new THREE.Box3().setFromObject(object);
+      if(!box.isEmpty()){
+        bounds.union(box);
+        found=true;
+      }
+    });
+    if(found)result.push({part:key,box:bounds});
+  }
+  return result;
+}
+
+function overlapVolume(a,b){
+  const x=Math.min(a.max.x,b.max.x)-Math.max(a.min.x,b.min.x);
+  const y=Math.min(a.max.y,b.max.y)-Math.max(a.min.y,b.min.y);
+  const z=Math.min(a.max.z,b.max.z)-Math.max(a.min.z,b.min.z);
+  return x>0&&y>0&&z>0?x*y*z:0;
+}
+
+function avatarOverlapScore(a,b){
+  const boxesA=getAvatarHitboxes(a);
+  const boxesB=getAvatarHitboxes(b);
+  let score=0;
+  for(const hitA of boxesA){
+    for(const hitB of boxesB)score+=overlapVolume(hitA.box,hitB.box);
+  }
+  return score;
+}
+
+function avatarOverlapScoreAt(avatar,x,y,z,target){
+  if(!avatar||!target)return 0;
+  const old=avatar.root.position.clone();
+  avatar.root.position.set(x,y,z);
+  avatar.root.updateWorldMatrix(true,true);
+  const score=avatarOverlapScore(avatar,target);
+  avatar.root.position.copy(old);
+  avatar.root.updateWorldMatrix(true,true);
+  return score;
+}
+
+function findClearPlayerSpawn(){
+  const centerX=.5;
+  const centerZ=.5;
+  const candidates=[[centerX,centerZ]];
+
+  for(let ring=1;ring<=36;ring++){
+    const radius=ring*.72;
+    const count=Math.max(12,Math.ceil(Math.PI*2*radius/.62));
+    for(let i=0;i<count;i++){
+      const angle=i/count*Math.PI*2;
+      candidates.push([
+        centerX+Math.cos(angle)*radius,
+        centerZ+Math.sin(angle)*radius
+      ]);
+    }
+  }
+
+  for(const [x,z] of candidates){
+    if(x<-31.2||x>32.2||z<-31.2||z>32.2)continue;
+    if(collidesAt(x,0,z))continue;
+    let blocked=false;
+    for(const remote of remotePlayers.values()){
+      if(avatarOverlapScoreAt(localAvatar,x,0,z,remote.avatar)>.00001){
+        blocked=true;
+        break;
+      }
+    }
+    if(!blocked)return {x,y:0,z};
+  }
+
+  return {x:centerX+28,y:0,z:centerZ+28};
+}
+
+function collidesWithPlayersAt(x,y,z){
+  if(!localAvatar)return false;
+  for(const remote of remotePlayers.values()){
+    if(remote.avatar.ragdoll?.active)continue;
+    const current=avatarOverlapScoreAt(localAvatar,player.x,player.y,player.z,remote.avatar);
+    const next=avatarOverlapScoreAt(localAvatar,x,y,z,remote.avatar);
+    if(next>.00001&&next>current+.000001)return true;
+  }
+  return false;
+}
+
+function getPlayerHitMeshes(){
+  const meshes=[];
+  for(const remote of remotePlayers.values()){
+    if(remote.avatar?.root){
+      remote.avatar.root.traverse(object=>{
+        if(object.isMesh&&object.userData.hitboxPart)meshes.push(object);
+      });
+    }
+  }
+  return meshes;
+}
+
+function createHitId(){
+  return `${Date.now()}_${Math.random().toString(36).slice(2,9)}`;
+}
+
+function publishHitEvent(targetUid,impulse,kind="bat"){
+  state.hitEvent={
+    id:createHitId(),
+    target:String(targetUid),
+    impulse:impulse.map(value=>Number(THREE.MathUtils.clamp(value,-18,18).toFixed(3))),
+    kind,
+    at:Date.now()
+  };
+}
+
+function startRagdoll(avatar,impulse=[0,5,0]){
+  if(!avatar||avatar.ragdoll?.active)return false;
+  const force=Array.isArray(impulse)?impulse:[0,5,0];
+  const vx=THREE.MathUtils.clamp(Number(force[0])||0,-18,18);
+  const vy=THREE.MathUtils.clamp(Number(force[1])||0,-18,18);
+  const vz=THREE.MathUtils.clamp(Number(force[2])||0,-18,18);
+  const angular={
+    head:[2.2,-1.1,1.7],
+    body:[-1.8,1.25,2.1],
+    rightArm:[5.2,2.4,-3.5],
+    leftArm:[-4.6,-2.7,3.8],
+    rightLeg:[3.5,-1.8,2.6],
+    leftLeg:[-3.2,1.9,-2.8]
+  };
+  const parts={};
+  for(const key of PART_KEYS){
+    const part=avatar.parts[key];
+    parts[key]=part.rotation.toArray().slice(0,3);
+  }
+  avatar.ragdoll={
+    active:true,
+    local:avatar===localAvatar,
+    age:0,
+    id:createHitId(),
+    vx,
+    vy,
+    vz,
+    angular:cloneData(angular),
+    hitPlayers:new Set(),
+    parts
+  };
+  avatar.root.visible=true;
+  avatar.root.updateWorldMatrix(true,true);
+  if(avatar===localAvatar){
+    player.x=avatar.root.position.x;
+    player.y=avatar.root.position.y;
+    player.z=avatar.root.position.z;
+    player.vy=0;
+    state.ragdollNetworkTime=0;
+    syncPlayer(true);
+  }
+  return true;
+}
+
+function endRagdoll(avatar,send=true){
+  if(!avatar?.ragdoll)return;
+  const wasLocal=avatar===localAvatar;
+  avatar.ragdoll=null;
+  if(wasLocal){
+    player.vy=0;
+    player.onGround=true;
+    avatar.root.visible=state.viewMode!=="first";
+    applyPoseTransforms(avatar);
+    setAvatarLook(avatar,player.yaw,player.bodyYaw,player.pitch);
+    if(send)syncPlayer(true);
+  }else{
+    applyPoseTransforms(avatar);
+    setAvatarLook(avatar,avatar.root.rotation.y,avatar.root.rotation.y,0);
+  }
+}
+
+function applyRemoteRagdollData(remote,data){
+  if(!remote?.avatar)return;
+  if(data?.active){
+    const velocity=Array.isArray(data.velocity)?data.velocity:[0,4,0];
+    if(!remote.avatar.ragdoll?.active)startRagdoll(remote.avatar,velocity);
+    remote.avatar.ragdoll.local=false;
+    remote.avatar.ragdoll.remote=true;
+    remote.ragdollData=data;
+    if(data.parts&&typeof data.parts==="object"){
+      for(const key of PART_KEYS){
+        const rotation=data.parts[key];
+        if(Array.isArray(rotation)&&rotation.length>=3){
+          remote.avatar.parts[key].rotation.set(
+            Number(rotation[0])||0,
+            Number(rotation[1])||0,
+            Number(rotation[2])||0
+          );
+        }
+      }
+    }
+  }else{
+    const hadAuthoritativeRagdoll=!!remote.ragdollData?.active;
+    remote.ragdollData=null;
+    if(hadAuthoritativeRagdoll&&remote.avatar.ragdoll)endRagdoll(remote.avatar,false);
+  }
+}
+
+function processRemoteHitEvent(remote,event){
+  if(!remote||!event||typeof event.id!=="string")return;
+  if(remote.lastHitEventId===event.id)return;
+  const at=Number(event.at)||0;
+  if(!at||Date.now()-at>8000||at-Date.now()>3000){
+    remote.lastHitEventId=event.id;
+    return;
+  }
+  if(event.kind==="bat")remote.avatar.batSwingUntil=performance.now()+420;
+  const targetUid=String(event.target||"");
+  if(!targetUid)return;
+  const target=targetUid===state.uid?localAvatar:remotePlayers.get(targetUid)?.avatar;
+  if(!target)return;
+  remote.lastHitEventId=event.id;
+  const impulse=Array.isArray(event.impulse)?event.impulse:[0,5,0];
+  startRagdoll(target,impulse);
+}
+
+function attackPlayerWithBat(){
+  if(!camera||!state.selectedBlock||state.selectedBlock!=="bat")return false;
+  const now=performance.now();
+  if(now<state.batSwingUntil)return true;
+  raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+  raycaster.near=0;
+  raycaster.far=4.2;
+  const meshes=getPlayerHitMeshes();
+  const hit=raycaster.intersectObjects(meshes,false).find(item=>
+    item.object.userData.hitboxPart&&item.object.parent&&item.object.visible!==false
+  );
+  const blockHit=raycaster.intersectObjects(blockMeshList,false)[0];
+  state.batSwingUntil=now+420;
+  if(localAvatar)localAvatar.batSwingUntil=state.batSwingUntil;
+  if(!hit||blockHit&&blockHit.distance<hit.distance){
+    toast("バットが届く範囲にプレイヤーがいません");
+    return true;
+  }
+  const targetAvatar=hit.object.userData.hitboxPart?findAvatarForMesh(hit.object):null;
+  if(!targetAvatar||targetAvatar.uid===state.uid){
+    toast("攻撃対象が見つかりません");
+    return true;
+  }
+  const direction=camera.getWorldDirection(new THREE.Vector3()).normalize();
+  const impulse=[direction.x*8.5,direction.y*5.5+4.2,direction.z*8.5];
+  publishHitEvent(targetAvatar.uid,impulse,"bat");
+  startRagdoll(targetAvatar,impulse);
+  syncPlayer(true);
+  toast(`${targetAvatar.tag?.ctx?"プレイヤー":"相手"}をバットで攻撃しました`);
+  return true;
+}
+
+function findAvatarForMesh(mesh){
+  let object=mesh;
+  while(object){
+    if(object.userData?.avatarRef)return object.userData.avatarRef;
+    object=object.parent;
+  }
+  return null;
+}
+
+function performPrimaryAction(){
+  if(state.selectedBlock==="bat")return attackPlayerWithBat();
+  breakBlock();
+  return true;
+}
+
+function resolveRagdollWorld(avatar,ragdoll){
+  avatar.root.updateWorldMatrix(true,true);
+  let boxes=getAvatarHitboxes(avatar);
+  let lowest=Infinity;
+  for(const item of boxes)lowest=Math.min(lowest,item.box.min.y);
+  if(lowest<0){
+    avatar.root.position.y-=lowest;
+    if(ragdoll.vy<0)ragdoll.vy=-ragdoll.vy*.24;
+    ragdoll.vx*=.78;
+    ragdoll.vz*=.78;
+    if(Math.abs(ragdoll.vy)<.65)ragdoll.vy=0;
+    avatar.root.updateWorldMatrix(true,true);
+  }
+
+  boxes=getAvatarHitboxes(avatar);
+  for(const mesh of blockMeshList){
+    if(!mesh?.userData?.solid)continue;
+    if(Math.abs(mesh.position.x-avatar.root.position.x)>2.4||
+       Math.abs(mesh.position.y-avatar.root.position.y)>2.6||
+       Math.abs(mesh.position.z-avatar.root.position.z)>2.4)continue;
+    const bounds=mesh.userData.bounds||{halfX:.5,halfY:.5,halfZ:.5};
+    const center=mesh.position;
+    const blockBox=new THREE.Box3(
+      new THREE.Vector3(center.x-bounds.halfX,center.y-bounds.halfY,center.z-bounds.halfZ),
+      new THREE.Vector3(center.x+bounds.halfX,center.y+bounds.halfY,center.z+bounds.halfZ)
+    );
+    let resolved=false;
+    for(const item of boxes){
+      const box=item.box;
+      if(!box.intersectsBox(blockBox))continue;
+      const ox=Math.min(box.max.x,blockBox.max.x)-Math.max(box.min.x,blockBox.min.x);
+      const oy=Math.min(box.max.y,blockBox.max.y)-Math.max(box.min.y,blockBox.min.y);
+      const oz=Math.min(box.max.z,blockBox.max.z)-Math.max(box.min.z,blockBox.min.z);
+      if(oy<=ox&&oy<=oz){
+        const direction=box.getCenter(new THREE.Vector3()).y>=blockBox.getCenter(new THREE.Vector3()).y?1:-1;
+        avatar.root.position.y+=oy*direction;
+        if(ragdoll.vy*direction<0)ragdoll.vy=-ragdoll.vy*.18;
+      }else if(ox<=oz){
+        const direction=box.getCenter(new THREE.Vector3()).x>=blockBox.getCenter(new THREE.Vector3()).x?1:-1;
+        avatar.root.position.x+=ox*direction;
+        ragdoll.vx=-ragdoll.vx*.28;
+      }else{
+        const direction=box.getCenter(new THREE.Vector3()).z>=blockBox.getCenter(new THREE.Vector3()).z?1:-1;
+        avatar.root.position.z+=oz*direction;
+        ragdoll.vz=-ragdoll.vz*.28;
+      }
+      resolved=true;
+      break;
+    }
+    if(resolved)avatar.root.updateWorldMatrix(true,true);
+    boxes=getAvatarHitboxes(avatar);
+  }
+}
+
+function checkRagdollPlayerCollisions(source){
+  if(!source?.ragdoll?.active)return;
+  const sourceBoxes=getAvatarHitboxes(source);
+  if(!sourceBoxes.length)return;
+  for(const candidate of [localAvatar,...[...remotePlayers.values()].map(item=>item.avatar)]){
+    if(!candidate||candidate===source||candidate.ragdoll?.active)continue;
+    const candidateBoxes=getAvatarHitboxes(candidate);
+    let collided=false;
+    for(const a of sourceBoxes){
+      for(const b of candidateBoxes){
+        if(overlapVolume(a.box,b.box)>.00003){
+          collided=true;
+          break;
+        }
+      }
+      if(collided)break;
+    }
+    if(!collided)continue;
+    const id=candidate.uid||"unknown";
+    if(source.ragdoll.hitPlayers.has(id))continue;
+    source.ragdoll.hitPlayers.add(id);
+    const direction=new THREE.Vector3().subVectors(candidate.root.position,source.root.position);
+    if(direction.lengthSq()<.0001)direction.set(1,0,0);
+    direction.normalize();
+    const speed=Math.min(12,Math.hypot(source.ragdoll.vx,source.ragdoll.vy,source.ragdoll.vz)*.72+4.5);
+    const impulse=[direction.x*speed,Math.max(2.8,Math.abs(source.ragdoll.vy)*.24+2.8),direction.z*speed];
+    if(source===localAvatar&&candidate.uid){
+      publishHitEvent(candidate.uid,impulse,"ragdoll");
+    }
+    startRagdoll(candidate,impulse);
+    if(source===localAvatar)syncPlayer(true);
+  }
+}
+
+function updateRagdollAvatar(avatar,dt){
+  const ragdoll=avatar?.ragdoll;
+  if(!ragdoll?.active||!ragdoll.local)return;
+  ragdoll.age+=dt;
+  ragdoll.vy-=18.5*dt;
+  const drag=Math.exp(-.55*dt);
+  ragdoll.vx*=drag;
+  ragdoll.vz*=drag;
+  avatar.root.position.x+=ragdoll.vx*dt;
+  avatar.root.position.y+=ragdoll.vy*dt;
+  avatar.root.position.z+=ragdoll.vz*dt;
+
+  for(const key of PART_KEYS){
+    const part=avatar.parts[key];
+    const angular=ragdoll.angular[key];
+    part.rotation.x+=angular[0]*dt;
+    part.rotation.y+=angular[1]*dt;
+    part.rotation.z+=angular[2]*dt;
+    for(let i=0;i<3;i++)angular[i]*=Math.exp(-1.35*dt);
+  }
+
+  resolveRagdollWorld(avatar,ragdoll);
+  player.x=avatar.root.position.x;
+  player.y=avatar.root.position.y;
+  player.z=avatar.root.position.z;
+  player.vy=ragdoll.vy;
+  avatar.root.updateWorldMatrix(true,true);
+  checkRagdollPlayerCollisions(avatar);
+
+  if(ragdoll.age>=RAGDOLL_DURATION){
+    endRagdoll(avatar,true);
+    return;
+  }
+
+  const speed=Math.hypot(ragdoll.vx,ragdoll.vy,ragdoll.vz);
+  if(speed<.42&&ragdoll.age>1.2&&avatar.root.position.y<=.08){
+    ragdoll.age=RAGDOLL_DURATION;
+  }
+}
+
+function updateRemoteRagdoll(remote,dt){
+  const avatar=remote.avatar;
+  const ragdoll=avatar?.ragdoll;
+  if(!ragdoll?.active)return;
+  if(remote.ragdollData?.active){
+    const parts=remote.ragdollData.parts||{};
+    for(const key of PART_KEYS){
+      const rotation=parts[key];
+      if(Array.isArray(rotation)&&rotation.length>=3){
+        avatar.parts[key].rotation.set(
+          Number(rotation[0])||0,
+          Number(rotation[1])||0,
+          Number(rotation[2])||0
+        );
+      }
+    }
+  }else if(!ragdoll.local){
+    ragdoll.age+=dt;
+    for(const key of PART_KEYS){
+      const angular=ragdoll.angular[key];
+      avatar.parts[key].rotation.x+=angular[0]*dt;
+      avatar.parts[key].rotation.y+=angular[1]*dt;
+      avatar.parts[key].rotation.z+=angular[2]*dt;
+      for(let i=0;i<3;i++)angular[i]*=Math.exp(-1.35*dt);
+    }
+    if(ragdoll.age>=RAGDOLL_DURATION)endRagdoll(avatar,false);
+  }
+}
+
+function updateAllRagdollCollisions(){
+  if(localAvatar?.ragdoll?.active)checkRagdollPlayerCollisions(localAvatar);
+  for(const remote of remotePlayers.values()){
+    if(remote.avatar?.ragdoll?.active)checkRagdollPlayerCollisions(remote.avatar);
+  }
+}
+
 function makePlayerPayload(){
   return {
     name:state.name,
@@ -2698,7 +3150,16 @@ function makePlayerPayload(){
     slim:state.slim,
     sneak:getSneaking(),
     pose:cloneData(state.currentPose),
-    heldBlock:state.selectedBlock||null
+    heldBlock:state.selectedBlock||null,
+    hitEvent:state.hitEvent,
+    ragdoll:localAvatar?.ragdoll?.active?{
+      active:true,
+      id:localAvatar.ragdoll.id,
+      velocity:[localAvatar.ragdoll.vx,localAvatar.ragdoll.vy,localAvatar.ragdoll.vz],
+      parts:Object.fromEntries(PART_KEYS.map(key=>[
+        key,localAvatar.parts[key].rotation.toArray().slice(0,3)
+      ]))
+    }:null
   };
 }
 
@@ -2708,17 +3169,22 @@ function syncPlayer(force=false){
   const now=performance.now();
   const current=makePlayerPayload();
   const poseText=JSON.stringify(current.pose);
+  const ragdollText=JSON.stringify(current.ragdoll);
+  const hitEventId=current.hitEvent?.id||"";
 
   let moved=false;
   let sneakChanged=false;
   let poseChanged=poseText!==state.lastSentPose;
   let heldChanged=false;
+  let ragdollChanged=ragdollText!==(state.lastSentRagdoll||"null");
+  let hitEventChanged=hitEventId!==(state.lastSentHitEvent||"");
 
   if(!state.lastSent){
     moved=true;
     sneakChanged=true;
     poseChanged=true;
     heldChanged=true;
+    ragdollChanged=true;
   }else{
     moved=
       Math.abs(current.x-state.lastSent.x)>.015||
@@ -2732,7 +3198,11 @@ function syncPlayer(force=false){
     heldChanged=current.heldBlock!==state.lastSent.heldBlock;
   }
 
-  if(!force&&!moved&&!sneakChanged&&!poseChanged&&!heldChanged&&now-state.networkTime<1500)return;
+  if(!force&&localAvatar?.ragdoll?.active&&now-state.ragdollNetworkTime<RAGDOLL_SYNC_INTERVAL){
+    return;
+  }
+
+  if(!force&&!moved&&!sneakChanged&&!poseChanged&&!heldChanged&&!ragdollChanged&&!hitEventChanged&&now-state.networkTime<1500)return;
 
   if(
     !force&&
@@ -2740,6 +3210,8 @@ function syncPlayer(force=false){
     !moved&&
     !sneakChanged&&
     !heldChanged&&
+    !ragdollChanged&&
+    !hitEventChanged&&
     now-state.poseNetworkTime<120
   ){
     return;
@@ -2747,12 +3219,17 @@ function syncPlayer(force=false){
 
   state.lastSent={
     ...current,
-    pose:cloneData(current.pose)
+    pose:cloneData(current.pose),
+    ragdoll:cloneData(current.ragdoll),
+    hitEvent:cloneData(current.hitEvent)
   };
 
   state.lastSentPose=poseText;
+  state.lastSentRagdoll=ragdollText;
+  state.lastSentHitEvent=hitEventId;
   state.networkTime=now;
   if(poseChanged)state.poseNetworkTime=now;
+  if(localAvatar?.ragdoll?.active)state.ragdollNetworkTime=now;
 
   update(refs.player,current).catch(error=>{
     console.warn("Player sync failed",error);
@@ -2870,6 +3347,11 @@ async function startGame(){
 
   startBlockSync();
   makeLocalAvatar();
+  const spawn=findClearPlayerSpawn();
+  player.x=spawn.x;
+  player.y=spawn.y;
+  player.z=spawn.z;
+  localAvatar.root.position.set(player.x,player.y,player.z);
   renderHotbar();
   updateViewUI();
   updateCamera();
@@ -2949,7 +3431,7 @@ function handleMouseMove(event){
 function handleMouseDown(event){
   if(!state.started||state.paused||state.chatOpen||state.inventoryOpen||state.poseMode)return;
 
-  if(event.button===0)breakBlock();
+  if(event.button===0)performPrimaryAction();
   if(event.button===2)placeBlock();
 
   if(document.pointerLockElement!==renderer.domElement){
@@ -2968,8 +3450,8 @@ function updateViewUI(){
   $("cameraButton").textContent=`視点切替: ${viewModeName()}`;
   $("mobileViewButton").textContent=viewModeName();
 
-  if(firstPersonHands)firstPersonHands.visible=state.viewMode==="first";
-  if(localAvatar)localAvatar.root.visible=state.viewMode!=="first";
+  if(firstPersonHands)firstPersonHands.visible=state.viewMode==="first"&&!localAvatar?.ragdoll?.active;
+  if(localAvatar)localAvatar.root.visible=state.viewMode!=="first"||!!localAvatar.ragdoll?.active;
 }
 
 function toggleView(){
@@ -2988,7 +3470,7 @@ $("cameraButton").addEventListener("click",toggleView);
 function updateCamera(){
   if(!camera)return;
 
-  if(state.viewMode==="first"){
+  if(state.viewMode==="first"&&!localAvatar?.ragdoll?.active){
     camera.position.set(player.x,player.y+getEyeHeight(),player.z);
     camera.rotation.order="YXZ";
     camera.rotation.set(player.pitch,player.yaw,0,"YXZ");
@@ -3010,7 +3492,7 @@ function updateCamera(){
       -Math.cos(player.yaw)*cosPitch
     );
 
-    const direction=state.viewMode==="thirdBack"
+    const direction=state.viewMode==="thirdBack"||state.viewMode==="first"
       ?forward.clone().negate()
       :forward.clone();
 
@@ -3036,11 +3518,11 @@ function updateCamera(){
   if(localAvatar){
     localAvatar.root.position.set(player.x,player.y,player.z);
     localAvatar.sneaking=getSneaking();
-    setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
-    localAvatar.root.visible=state.viewMode!=="first";
+    if(!localAvatar.ragdoll?.active)setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
+    localAvatar.root.visible=state.viewMode!=="first"||!!localAvatar.ragdoll?.active;
   }
 
-  if(firstPersonHands)firstPersonHands.visible=state.viewMode==="first";
+  if(firstPersonHands)firstPersonHands.visible=state.viewMode==="first"&&!localAvatar?.ragdoll?.active;
 }
 
 function intersectsBounds(px,py,pz,cx,cy,cz,bounds,height=PLAYER_HEIGHT){
@@ -3146,10 +3628,10 @@ function movePlayer(dt){
   player.sneaking=sneak;
 
   const nextX=player.x+moveX*speed*dt;
-  if(!collidesAt(nextX,player.y,player.z))player.x=nextX;
+  if(!collidesAt(nextX,player.y,player.z)&&!collidesWithPlayersAt(nextX,player.y,player.z))player.x=nextX;
 
   const nextZ=player.z+moveZ*speed*dt;
-  if(!collidesAt(player.x,player.y,nextZ))player.z=nextZ;
+  if(!collidesAt(player.x,player.y,nextZ)&&!collidesWithPlayersAt(player.x,player.y,nextZ))player.z=nextZ;
 
   if(keys.has("Space")&&player.onGround){
     player.vy=8.2;
@@ -3228,12 +3710,19 @@ function movePlayer(dt){
     }
   }
 
+  if(collidesWithPlayersAt(player.x,nextY,player.z)){
+    nextY=oldY;
+    if(player.vy<=0)player.onGround=true;
+    player.vy=0;
+  }
+
   player.y=nextY;
 
   if(player.y<-18){
-    player.x=.5;
-    player.y=0;
-    player.z=.5;
+    const spawn=findClearPlayerSpawn();
+    player.x=spawn.x;
+    player.y=spawn.y;
+    player.z=spawn.z;
     player.vy=0;
     player.yaw=0;
     player.pitch=0;
@@ -3266,19 +3755,17 @@ function updateRemotePlayers(dt){
     );
 
     remote.walkTime+=dt;
-
     remote.avatar.root.position.set(remote.x,remote.y,remote.z);
     remote.avatar.sneaking=remote.sneaking;
-
-    setAvatarLook(
-      remote.avatar,
-      remote.yaw,
-      remote.bodyYaw,
-      remote.pitch
-    );
-
-    animateAvatar(remote.avatar,remote.walkTime,remote.moving);
+    remote.avatar.root.rotation.y=remote.bodyYaw;
+    if(remote.avatar.ragdoll?.active){
+      updateRemoteRagdoll(remote,dt);
+    }else{
+      setAvatarLook(remote.avatar,remote.yaw,remote.bodyYaw,remote.pitch);
+      animateAvatar(remote.avatar,remote.walkTime,remote.moving);
+    }
   }
+  updateAllRagdollCollisions();
 }
 
 function getTargetHit(){
@@ -3343,6 +3830,11 @@ async function breakBlock(){
 }
 
 async function placeBlock(){
+  if(state.selectedBlock==="bat"){
+    toast("バットはプレイヤーへの攻撃に使います");
+    return;
+  }
+
   if(!state.selectedBlock){
     toast("何も持っていません");
     return;
@@ -3470,6 +3962,24 @@ function drawBlockIcon(canvas,type){
   const bottomY=h-5;
   const halfW=w*.39;
   const topH=Math.round(h*.22);
+
+  if(type==="bat"){
+    ctx.clearRect(0,0,w,h);
+    ctx.save();
+    ctx.translate(w*.52,h*.52);
+    ctx.rotate(-.48);
+    ctx.fillStyle="#a77843";
+    ctx.fillRect(-5,-23,10,46);
+    ctx.fillStyle="#d8b07a";
+    ctx.fillRect(-4,-22,3,34);
+    ctx.fillStyle="#68401f";
+    ctx.fillRect(-6,16,12,7);
+    ctx.strokeStyle="#342316";
+    ctx.lineWidth=2;
+    ctx.strokeRect(-5,-23,10,46);
+    ctx.restore();
+    return;
+  }
 
   const custom=type?.startsWith("custom_")
     ?customDefinitions.get(type.slice(7))
@@ -4367,7 +4877,7 @@ function setupMobileControls(){
     );
 
     if(!touchMoved&&moved<10){
-      if(state.mobileActionMode==="break")breakBlock();
+      if(state.mobileActionMode==="break")performPrimaryAction();
       else placeBlock();
     }
   }
@@ -4986,8 +5496,12 @@ function updateFirstPersonAnimation(){
 
   firstPersonHands.rotation.z=swing*.035;
 
+  const batProgress=state.batSwingUntil>performance.now()
+    ?(state.batSwingUntil-performance.now())/420
+    :0;
+  const batSwing=batProgress>0?Math.sin((1-batProgress)*Math.PI)*-1.45:0;
   firstPersonArmRoot.rotation.x=
-    -.2+swing*.24+(sneak?-.12:0);
+    -.2+swing*.24+(sneak?-.12:0)+batSwing;
 
   firstPersonArmRoot.rotation.z=-.2+swing*.055;
 }
@@ -4999,37 +5513,43 @@ function animate(now){
   state.lastFrame=now;
 
   if(state.started&&!state.paused&&!state.inventoryOpen){
-    if(!state.poseMode){
+    if(localAvatar?.ragdoll?.active){
+      updateRagdollAvatar(localAvatar,dt);
+    }else if(!state.poseMode){
       movePlayer(dt);
       updateLocalBody();
     }
 
     state.movementTime+=dt;
-    updateAnimation(dt);
+    if(!localAvatar?.ragdoll?.active)updateAnimation(dt);
 
     if(localAvatar){
       localAvatar.root.position.set(player.x,player.y,player.z);
       localAvatar.sneaking=getSneaking();
 
-      applyPoseTransforms(localAvatar);
-
-      setAvatarLook(
-        localAvatar,
-        player.yaw,
-        player.bodyYaw,
-        player.pitch
-      );
-
-      animateAvatar(
-        localAvatar,
-        state.movementTime,
-        state.poseMode?0:player.moving
-      );
+      if(!localAvatar.ragdoll?.active){
+        applyPoseTransforms(localAvatar);
+        setAvatarLook(
+          localAvatar,
+          player.yaw,
+          player.bodyYaw,
+          player.pitch
+        );
+        animateAvatar(
+          localAvatar,
+          state.movementTime,
+          state.poseMode?0:player.moving
+        );
+      }else{
+        localAvatar.root.rotation.y=player.bodyYaw;
+        localAvatar.root.visible=true;
+      }
     }
 
     updateFirstPersonAnimation();
     updateCamera();
     updateRemotePlayers(dt);
+    if(localAvatar?.ragdoll?.active&&firstPersonHands)firstPersonHands.visible=false;
     updateAllChatBubbles(now);
     syncPlayer();
 
