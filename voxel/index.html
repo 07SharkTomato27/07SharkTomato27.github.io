@@ -1053,12 +1053,12 @@ function skinRects(name,slim,legacy){
   ];
 
   const rightArmSlim=[
-    R(40,20,4,12),R(47,20,4,12),R(44,16,3,4),
+    R(40,20,3,12),R(47,20,3,12),R(44,16,3,4),
     R(47,16,3,4),R(51,20,3,12),R(44,20,3,12)
   ];
 
   const leftArmSlim=[
-    R(32,52,4,12),R(39,52,4,12),R(36,48,3,4),
+    R(32,52,3,12),R(39,52,3,12),R(36,48,3,4),
     R(39,48,3,4),R(43,52,3,12),R(36,52,3,12)
   ];
 
@@ -1073,12 +1073,12 @@ function skinRects(name,slim,legacy){
   ];
 
   const rightArmOuterSlim=[
-    R(40,36,4,12),R(47,36,4,12),R(44,32,3,4),
+    R(40,36,3,12),R(47,36,3,12),R(44,32,3,4),
     R(47,32,3,4),R(51,36,3,12),R(44,36,3,12)
   ];
 
   const leftArmOuterSlim=[
-    R(48,52,4,12),R(55,52,4,12),R(52,48,3,4),
+    R(48,52,3,12),R(55,52,3,12),R(52,48,3,4),
     R(55,48,3,4),R(59,52,3,12),R(52,52,3,12)
   ];
 
@@ -1129,37 +1129,36 @@ function skinRects(name,slim,legacy){
   return head;
 }
 
-function setSkinUV(geometry,rectangles,flipTop=false){
+function setSkinUV(geometry,rectangles,faceOrientation={}){
   const uv=geometry.attributes.uv;
 
   for(let face=0;face<6;face++){
-    const r=rectangles[face];
+    const rect=rectangles[face];
+    const orientation=faceOrientation[face]||{};
 
     for(let i=0;i<4;i++){
       const index=face*4+i;
-      let u=uv.getX(index);
-      let v=uv.getY(index);
-
-      if(flipTop&&face===2){
-        u=1-u;
-        v=1-v;
-      }
-
-      uv.setXY(index,(r.x+u*r.w)/64,1-(r.y+(1-v)*r.h)/64);
+      const baseU=uv.getX(index);
+      const baseV=uv.getY(index);
+      const pixelU=orientation.flipU?1-baseU:baseU;
+      const pixelV=orientation.flipV?baseV:1-baseV;
+      const u=(rect.x+pixelU*rect.w)/64;
+      const v=1-(rect.y+pixelV*rect.h)/64;
+      uv.setXY(index,u,v);
     }
   }
 
   uv.needsUpdate=true;
 }
 
-function createSkinBox(parent,dimensions,position,rectangles,material,extra=0,flipTop=false){
+function createSkinBox(parent,dimensions,position,rectangles,material,extra=0,faceOrientation={}){
   const geometry=new THREE.BoxGeometry(
     (dimensions[0]+extra)/16,
     (dimensions[1]+extra)/16,
     (dimensions[2]+extra)/16
   );
 
-  setSkinUV(geometry,rectangles,flipTop);
+  setSkinUV(geometry,rectangles,faceOrientation);
 
   const mesh=new THREE.Mesh(geometry,material);
   mesh.position.set(position[0],position[1],position[2]);
@@ -1168,6 +1167,15 @@ function createSkinBox(parent,dimensions,position,rectangles,material,extra=0,fl
   mesh.userData.posePart=parent.userData.posePart||null;
   mesh.userData.hitboxPart=parent.userData.posePart||null;
   parent.add(mesh);
+
+  if(!parent.userData.physicsHalfSize){
+    parent.userData.physicsHalfSize=[
+      dimensions[0]/32,
+      dimensions[1]/32,
+      dimensions[2]/32
+    ];
+    parent.userData.physicsCenterOffset=position.slice(0,3);
+  }
 
   return mesh;
 }
@@ -1371,22 +1379,22 @@ function createAvatar(name,skinCanvas,slim,legacy){
   head.userData.posePart="head";
   upperBody.add(head);
   parts.head=head;
-  createSkinBox(head,[8,8,8],[0,4/16,0],skinRects("head",slim,legacy),material,0,true);
-  if(!legacy)createSkinBox(head,[8,8,8],[0,4/16,0],skinRects("headOuter",slim,legacy),material,.55,true);
+  createSkinBox(head,[8,8,8],[0,4/16,0],skinRects("head",slim,legacy),material,0,{2:{flipU:true,flipV:true},3:{flipU:true}});
+  if(!legacy)createSkinBox(head,[8,8,8],[0,4/16,0],skinRects("headOuter",slim,legacy),material,.55,{2:{flipU:true,flipV:true},3:{flipU:true}});
 
   const body=new THREE.Group();
   body.userData.posePart="body";
   upperBody.add(body);
   parts.body=body;
-  createSkinBox(body,[8,12,4],[0,-6/16,0],skinRects("body",slim,legacy),material);
-  if(!legacy)createSkinBox(body,[8,12,4],[0,-6/16,0],skinRects("bodyOuter",slim,legacy),material,.35);
+  createSkinBox(body,[8,12,4],[0,-6/16,0],skinRects("body",slim,legacy),material,0,{2:{flipV:true}});
+  if(!legacy)createSkinBox(body,[8,12,4],[0,-6/16,0],skinRects("bodyOuter",slim,legacy),material,.35,{2:{flipV:true}});
 
   const armWidth=slim&&!legacy?3:4;
   const armOffset=avatarArmOffset(slim,legacy);
 
   const rightArm=new THREE.Group();
   rightArm.userData.posePart="rightArm";
-  rightArm.position.set(armOffset,-2/16,0);
+  rightArm.position.set(-armOffset,-2/16,0);
   upperBody.add(rightArm);
   parts.rightArm=rightArm;
   createSkinBox(rightArm,[armWidth,12,4],[0,-6/16,0],skinRects("rightArm",slim,legacy),material);
@@ -1394,7 +1402,7 @@ function createAvatar(name,skinCanvas,slim,legacy){
 
   const leftArm=new THREE.Group();
   leftArm.userData.posePart="leftArm";
-  leftArm.position.set(-armOffset,-2/16,0);
+  leftArm.position.set(armOffset,-2/16,0);
   upperBody.add(leftArm);
   parts.leftArm=leftArm;
   createSkinBox(leftArm,[armWidth,12,4],[0,-6/16,0],skinRects("leftArm",slim,legacy),material);
@@ -1402,7 +1410,7 @@ function createAvatar(name,skinCanvas,slim,legacy){
 
   const rightLeg=new THREE.Group();
   rightLeg.userData.posePart="rightLeg";
-  rightLeg.position.set(1.9/16,12/16,0);
+  rightLeg.position.set(-1.9/16,12/16,0);
   root.add(rightLeg);
   parts.rightLeg=rightLeg;
   createSkinBox(rightLeg,[4,12,4],[0,-6/16,0],skinRects("rightLeg",slim,legacy),material);
@@ -1410,7 +1418,7 @@ function createAvatar(name,skinCanvas,slim,legacy){
 
   const leftLeg=new THREE.Group();
   leftLeg.userData.posePart="leftLeg";
-  leftLeg.position.set(-1.9/16,12/16,0);
+  leftLeg.position.set(1.9/16,12/16,0);
   root.add(leftLeg);
   parts.leftLeg=leftLeg;
   createSkinBox(leftLeg,[4,12,4],[0,-6/16,0],skinRects("leftLeg",slim,legacy),material);
@@ -1464,10 +1472,10 @@ function applyPoseTransforms(avatar){
   const base={
     head:[0,0,0],
     body:[0,0,0],
-    rightArm:[avatar.armOffset,-2/16,0],
-    leftArm:[-avatar.armOffset,-2/16,0],
-    rightLeg:[1.9/16,0,0],
-    leftLeg:[-1.9/16,0,0]
+    rightArm:[-avatar.armOffset,-2/16,0],
+    leftArm:[avatar.armOffset,-2/16,0],
+    rightLeg:[-1.9/16,12/16,0],
+    leftLeg:[1.9/16,12/16,0]
   };
 
   for(const key of PART_KEYS){
@@ -2697,8 +2705,24 @@ async function changePlayerName(requested){
   toast(`名前を ${newName} に変更しました`);
 }
 
-const RAGDOLL_DURATION=2.65;
-const RAGDOLL_SYNC_INTERVAL=85;
+const RAGDOLL_SYNC_INTERVAL=70;
+const RAGDOLL_GRAVITY=19.6;
+const RAGDOLL_JOINTS=[
+  ["body","head"],
+  ["body","rightArm"],
+  ["body","leftArm"],
+  ["body","rightLeg"],
+  ["body","leftLeg"]
+];
+const RAGDOLL_MASS={head:.8,body:2.4,rightArm:.62,leftArm:.62,rightLeg:.95,leftLeg:.95};
+const RAGDOLL_PART_CENTER={
+  head:[0,4/16,0],
+  body:[0,-6/16,0],
+  rightArm:[0,-6/16,0],
+  leftArm:[0,-6/16,0],
+  rightLeg:[0,-6/16,0],
+  leftLeg:[0,-6/16,0]
+};
 
 function getAvatarHitboxes(avatar){
   if(!avatar?.parts)return [];
@@ -2755,39 +2779,29 @@ function findClearPlayerSpawn(){
   const centerX=.5;
   const centerZ=.5;
   const candidates=[[centerX,centerZ]];
-
   for(let ring=1;ring<=36;ring++){
     const radius=ring*.72;
     const count=Math.max(12,Math.ceil(Math.PI*2*radius/.62));
     for(let i=0;i<count;i++){
       const angle=i/count*Math.PI*2;
-      candidates.push([
-        centerX+Math.cos(angle)*radius,
-        centerZ+Math.sin(angle)*radius
-      ]);
+      candidates.push([centerX+Math.cos(angle)*radius,centerZ+Math.sin(angle)*radius]);
     }
   }
-
   for(const [x,z] of candidates){
     if(x<-31.2||x>32.2||z<-31.2||z>32.2)continue;
     if(collidesAt(x,0,z))continue;
     let blocked=false;
     for(const remote of remotePlayers.values()){
-      if(avatarOverlapScoreAt(localAvatar,x,0,z,remote.avatar)>.00001){
-        blocked=true;
-        break;
-      }
+      if(avatarOverlapScoreAt(localAvatar,x,0,z,remote.avatar)>.00001){blocked=true;break;}
     }
     if(!blocked)return {x,y:0,z};
   }
-
   return {x:centerX+28,y:0,z:centerZ+28};
 }
 
 function collidesWithPlayersAt(x,y,z){
   if(!localAvatar)return false;
   for(const remote of remotePlayers.values()){
-    if(remote.avatar.ragdoll?.active)continue;
     const current=avatarOverlapScoreAt(localAvatar,player.x,player.y,player.z,remote.avatar);
     const next=avatarOverlapScoreAt(localAvatar,x,y,z,remote.avatar);
     if(next>.00001&&next>current+.000001)return true;
@@ -2811,72 +2825,427 @@ function createHitId(){
   return `${Date.now()}_${Math.random().toString(36).slice(2,9)}`;
 }
 
-function publishHitEvent(targetUid,impulse,kind="bat"){
+function publishHitEvent(targetUid,impulse,kind="bat",hitPoint=null){
   state.hitEvent={
     id:createHitId(),
     target:String(targetUid),
-    impulse:impulse.map(value=>Number(THREE.MathUtils.clamp(value,-18,18).toFixed(3))),
+    impulse:impulse.map(value=>Number(THREE.MathUtils.clamp(value,-24,24).toFixed(4))),
     kind,
+    hitPoint:Array.isArray(hitPoint)?hitPoint.map(value=>Number(Number(value).toFixed(4))):hitPoint?.toArray?.().map(value=>Number(value.toFixed(4)))||null,
     at:Date.now()
   };
 }
 
-function startRagdoll(avatar,impulse=[0,5,0]){
-  if(!avatar||avatar.ragdoll?.active)return false;
-  const force=Array.isArray(impulse)?impulse:[0,5,0];
-  const vx=THREE.MathUtils.clamp(Number(force[0])||0,-18,18);
-  const vy=THREE.MathUtils.clamp(Number(force[1])||0,-18,18);
-  const vz=THREE.MathUtils.clamp(Number(force[2])||0,-18,18);
-  const angular={
-    head:[2.2,-1.1,1.7],
-    body:[-1.8,1.25,2.1],
-    rightArm:[5.2,2.4,-3.5],
-    leftArm:[-4.6,-2.7,3.8],
-    rightLeg:[3.5,-1.8,2.6],
-    leftLeg:[-3.2,1.9,-2.8]
-  };
-  const parts={};
+function clampVectorLength(vector,maxLength){
+  if(vector.length()>maxLength)vector.setLength(maxLength);
+  return vector;
+}
+
+function createRagdollBodies(avatar,impulse,hitPoint){
+  avatar.root.updateWorldMatrix(true,true);
+  const force=new THREE.Vector3().fromArray(impulse);
+  const point=hitPoint?new THREE.Vector3().fromArray(hitPoint):null;
+  const initial={};
+  let weightedCenter=new THREE.Vector3();
+  let totalMass=0;
+
   for(const key of PART_KEYS){
     const part=avatar.parts[key];
-    parts[key]=part.rotation.toArray().slice(0,3);
+    const position=part.getWorldPosition(new THREE.Vector3());
+    const quaternion=part.getWorldQuaternion(new THREE.Quaternion()).normalize();
+    const mass=RAGDOLL_MASS[key]||1;
+    const centerOffset=(RAGDOLL_PART_CENTER[key]||[0,0,0]).map((value,index)=>
+      value*(part.scale.getComponent(index)||1)*avatar.root.scale.getComponent(index)
+    );
+    const center=position.clone().add(new THREE.Vector3(...centerOffset).applyQuaternion(quaternion));
+    initial[key]={part,position,center,quaternion,mass};
+    weightedCenter.addScaledVector(center,mass);
+    totalMass+=mass;
   }
-  avatar.ragdoll={
-    active:true,
-    local:avatar===localAvatar,
-    age:0,
-    id:createHitId(),
-    vx,
-    vy,
-    vz,
-    angular:cloneData(angular),
-    hitPlayers:new Set(),
-    parts
+  weightedCenter.multiplyScalar(1/Math.max(totalMass,.001));
+
+  const impactPoint=point||weightedCenter.clone().add(new THREE.Vector3(0,.15,0));
+  const torque=new THREE.Vector3().subVectors(impactPoint,weightedCenter).cross(force);
+  const globalSpin=clampVectorLength(torque.multiplyScalar(.72),8.5);
+  const bodies={};
+
+  for(const key of PART_KEYS){
+    const item=initial[key];
+    const part=item.part;
+    const half=(part.userData.physicsHalfSize||[.25,.375,.125]).map((value,index)=>{
+      const partScale=Math.abs(part.scale.getComponent(index)||1);
+      const rootScale=Math.abs(avatar.root.scale.getComponent(index)||1);
+      const raw=Math.abs(value*partScale*rootScale);
+      const skinSeamInset=(1/32)*partScale*rootScale;
+      return Math.max(.025,raw-skinSeamInset);
+    });
+    const offset=(RAGDOLL_PART_CENTER[key]||[0,0,0]).map((value,index)=>
+      value*(part.scale.getComponent(index)||1)*avatar.root.scale.getComponent(index)
+    );
+    const lever=item.center.clone().sub(weightedCenter);
+    const impactDistance=item.center.distanceTo(impactPoint);
+    const localImpact=THREE.MathUtils.clamp(Math.exp(-impactDistance/.72),.08,1);
+    const velocity=force.clone().multiplyScalar(.48+.72*localImpact)
+      .add(globalSpin.clone().cross(lever).multiplyScalar(.55));
+    const side=key.includes("right")?-1:key.includes("left")?1:0;
+    const angularKick=new THREE.Vector3(
+      globalSpin.x+(key.includes("Arm")?side*1.6:key.includes("Leg")?-side*.9:0),
+      globalSpin.y+(key==="head"?.45:0),
+      globalSpin.z+(key.includes("Arm")?-side*1.35:key.includes("Leg")?side*.75:0)
+    );
+    bodies[key]={
+      position:item.position.clone(),
+      quaternion:item.quaternion.clone(),
+      velocity,
+      angularVelocity:clampVectorLength(angularKick,11),
+      mass:item.mass,
+      invMass:1/item.mass,
+      halfSize:half,
+      centerOffset:offset,
+      grounded:false
+    };
+  }
+
+  return {bodies,center:weightedCenter,hitPoint:impactPoint};
+}
+
+function setAvatarPartWorldTransform(avatar,key,body){
+  const part=avatar.parts[key];
+  const parent=part?.parent;
+  if(!part||!parent)return;
+  parent.updateWorldMatrix(true,false);
+  const localPosition=parent.worldToLocal(body.position.clone());
+  const parentQuaternion=parent.getWorldQuaternion(new THREE.Quaternion());
+  const inverseParent=parentQuaternion.invert();
+  part.position.copy(localPosition);
+  part.quaternion.copy(inverseParent.multiply(body.quaternion)).normalize();
+}
+
+function syncRagdollTransforms(avatar,ragdoll){
+  for(const key of PART_KEYS)setAvatarPartWorldTransform(avatar,key,ragdoll.bodies[key]);
+  avatar.root.updateWorldMatrix(true,true);
+}
+
+function bodyAABB(body){
+  const q=body.quaternion;
+  const x=q.x,y=q.y,z=q.z,w=q.w;
+  const m00=1-2*(y*y+z*z);
+  const m01=2*(x*y-z*w);
+  const m02=2*(x*z+y*w);
+  const m10=2*(x*y+z*w);
+  const m11=1-2*(x*x+z*z);
+  const m12=2*(y*z-x*w);
+  const m20=2*(x*z-y*w);
+  const m21=2*(y*z+x*w);
+  const m22=1-2*(x*x+y*y);
+  const sx=body.halfSize[0],sy=body.halfSize[1],sz=body.halfSize[2];
+  const extent=new THREE.Vector3(
+    Math.abs(m00)*sx+Math.abs(m01)*sy+Math.abs(m02)*sz,
+    Math.abs(m10)*sx+Math.abs(m11)*sy+Math.abs(m12)*sz,
+    Math.abs(m20)*sx+Math.abs(m21)*sy+Math.abs(m22)*sz
+  );
+  const center=body.position.clone().add(new THREE.Vector3(...body.centerOffset).applyQuaternion(q));
+  return new THREE.Box3(center.clone().sub(extent),center.clone().add(extent));
+}
+
+function getRagdollOBB(body){
+  const axes=[
+    new THREE.Vector3(1,0,0).applyQuaternion(body.quaternion).normalize(),
+    new THREE.Vector3(0,1,0).applyQuaternion(body.quaternion).normalize(),
+    new THREE.Vector3(0,0,1).applyQuaternion(body.quaternion).normalize()
+  ];
+  const center=body.position.clone().add(new THREE.Vector3(...body.centerOffset).applyQuaternion(body.quaternion));
+  return {center,axes,half:body.halfSize};
+}
+
+function getAABBOBB(box){
+  return {
+    center:box.getCenter(new THREE.Vector3()),
+    axes:[new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1)],
+    half:[(box.max.x-box.min.x)/2,(box.max.y-box.min.y)/2,(box.max.z-box.min.z)/2]
   };
-  avatar.root.visible=true;
+}
+
+function intersectRagdollOBB(a,b){
+  const axes=[];
+  for(let i=0;i<3;i++)axes.push(a.axes[i],b.axes[i]);
+  for(let i=0;i<3;i++){
+    for(let j=0;j<3;j++)axes.push(a.axes[i].clone().cross(b.axes[j]));
+  }
+  const centerDelta=b.center.clone().sub(a.center);
+  let smallest=Infinity;
+  let bestNormal=null;
+  for(const rawAxis of axes){
+    const lengthSq=rawAxis.lengthSq();
+    if(lengthSq<1e-8)continue;
+    const axis=rawAxis.clone().multiplyScalar(1/Math.sqrt(lengthSq));
+    const radiusA=a.half.reduce((sum,value,index)=>sum+value*Math.abs(axis.dot(a.axes[index])),0);
+    const radiusB=b.half.reduce((sum,value,index)=>sum+value*Math.abs(axis.dot(b.axes[index])),0);
+    const signedDistance=centerDelta.dot(axis);
+    const overlap=radiusA+radiusB-Math.abs(signedDistance);
+    if(overlap<=0)return null;
+    if(overlap<smallest){
+      smallest=overlap;
+      bestNormal=axis.multiplyScalar(signedDistance>=0?-1:1);
+    }
+  }
+  if(!bestNormal)return null;
+  return {
+    normal:bestNormal,
+    penetration:smallest,
+    point:a.center.clone().add(b.center).multiplyScalar(.5)
+  };
+}
+
+function getRagdollJointAnchor(body,local){
+  const point=local.isVector3?local.clone():new THREE.Vector3(local[0],local[1],local[2]);
+  return point.applyQuaternion(body.quaternion).add(body.position);
+}
+
+function solveRagdollJoints(ragdoll,dt){
+  const bodies=ragdoll.bodies;
+  for(let iteration=0;iteration<5;iteration++){
+    for(const joint of ragdoll.joints){
+      const a=bodies[joint.a];
+      const b=bodies[joint.b];
+      const anchorA=getRagdollJointAnchor(a,joint.anchorA);
+      const anchorB=getRagdollJointAnchor(b,joint.anchorB);
+      const error=anchorB.sub(anchorA);
+      const distance=error.length();
+      if(distance<.0001)continue;
+      const invMass=a.invMass+b.invMass;
+      const correction=error.multiplyScalar(.72/Math.max(invMass,.001));
+      a.position.addScaledVector(correction,a.invMass);
+      b.position.addScaledVector(correction,-b.invMass);
+      if(iteration===0&&dt>0){
+        const velocityCorrection=correction.multiplyScalar(.12/Math.max(dt,.001));
+        a.velocity.addScaledVector(velocityCorrection,a.invMass);
+        b.velocity.addScaledVector(velocityCorrection,-b.invMass);
+      }
+    }
+  }
+}
+
+function reflectRagdollBody(body,normal,restitution=.12,friction=.82,contactPoint=null){
+  const normalSpeed=body.velocity.dot(normal);
+  if(normalSpeed<0){
+    const impulse=-(1+restitution)*normalSpeed;
+    body.velocity.addScaledVector(normal,impulse);
+    const normalVelocity=normal.clone().multiplyScalar(body.velocity.dot(normal));
+    const tangent=body.velocity.clone().sub(normalVelocity);
+    body.velocity.addScaledVector(tangent,-(1-friction));
+    if(contactPoint){
+      const arm=contactPoint.clone().sub(body.position);
+      body.angularVelocity.add(arm.cross(normal.clone().multiplyScalar(impulse*1.8)));
+      clampVectorLength(body.angularVelocity,13);
+    }
+  }
+}
+
+function resolveRagdollWorld(avatar,ragdoll){
+  const bodies=ragdoll.bodies;
+  const worldMin=-32;
+  const worldMax=32;
+
+  for(const key of PART_KEYS)bodies[key].grounded=false;
+  for(let pass=0;pass<2;pass++){
+    for(const key of PART_KEYS){
+      const body=bodies[key];
+      let box=bodyAABB(body);
+
+      if(box.min.y<0){
+        const penetration=-box.min.y;
+        body.position.y+=penetration;
+        body.grounded=true;
+        reflectRagdollBody(body,new THREE.Vector3(0,1,0),.08,.68,new THREE.Vector3(body.position.x,0,body.position.z));
+        if(Math.abs(body.velocity.y)<.95)body.velocity.y=0;
+        body.velocity.x*=.94;
+        body.velocity.z*=.94;
+        body.angularVelocity.multiplyScalar(.94);
+        box=bodyAABB(body);
+      }
+
+      if(box.min.x<worldMin){
+        body.position.x+=worldMin-box.min.x;
+        reflectRagdollBody(body,new THREE.Vector3(1,0,0),.12,.72);
+        box=bodyAABB(body);
+      }
+      if(box.max.x>worldMax){
+        body.position.x-=box.max.x-worldMax;
+        reflectRagdollBody(body,new THREE.Vector3(-1,0,0),.12,.72);
+        box=bodyAABB(body);
+      }
+      if(box.min.z<worldMin){
+        body.position.z+=worldMin-box.min.z;
+        reflectRagdollBody(body,new THREE.Vector3(0,0,1),.12,.72);
+        box=bodyAABB(body);
+      }
+      if(box.max.z>worldMax){
+        body.position.z-=box.max.z-worldMax;
+        reflectRagdollBody(body,new THREE.Vector3(0,0,-1),.12,.72);
+        box=bodyAABB(body);
+      }
+
+      for(const mesh of blockMeshList){
+        if(!mesh?.userData?.solid)continue;
+        if(Math.abs(mesh.position.x-body.position.x)>1.7||
+           Math.abs(mesh.position.y-body.position.y)>2.1||
+           Math.abs(mesh.position.z-body.position.z)>1.7)continue;
+        const bounds=mesh.userData.bounds||{halfX:.5,halfY:.5,halfZ:.5};
+        const center=mesh.position;
+        const blockBox=new THREE.Box3(
+          new THREE.Vector3(center.x-bounds.halfX,center.y-bounds.halfY,center.z-bounds.halfZ),
+          new THREE.Vector3(center.x+bounds.halfX,center.y+bounds.halfY,center.z+bounds.halfZ)
+        );
+        const contact=intersectRagdollOBB(getRagdollOBB(body),getAABBOBB(blockBox));
+        if(!contact)continue;
+        body.position.addScaledVector(contact.normal,contact.penetration+.001);
+        if(contact.normal.y>.55)body.grounded=true;
+        reflectRagdollBody(body,contact.normal,.10,.72,contact.point);
+        box=bodyAABB(body);
+      }
+    }
+    syncRagdollTransforms(avatar,ragdoll);
+  }
+}
+
+function resolveRagdollSelfCollisions(avatar,ragdoll){
+  const bodies=ragdoll.bodies;
+  for(let pass=0;pass<3;pass++){
+    for(let i=0;i<PART_KEYS.length;i++){
+      for(let j=i+1;j<PART_KEYS.length;j++){
+        const keyA=PART_KEYS[i];
+        const keyB=PART_KEYS[j];
+        const a=bodies[keyA];
+        const b=bodies[keyB];
+        const contact=intersectRagdollOBB(getRagdollOBB(a),getRagdollOBB(b));
+        if(!contact)continue;
+        const normal=contact.normal;
+        const inverseMass=a.invMass+b.invMass;
+        a.position.addScaledVector(normal,(contact.penetration+.002)*a.invMass/inverseMass);
+        b.position.addScaledVector(normal,-(contact.penetration+.002)*b.invMass/inverseMass);
+        const relativeVelocity=a.velocity.clone().sub(b.velocity).dot(normal);
+        if(relativeVelocity<0){
+          const impulse=-(1.08)*relativeVelocity/inverseMass;
+          a.velocity.addScaledVector(normal,impulse*a.invMass);
+          b.velocity.addScaledVector(normal,-impulse*b.invMass);
+          a.angularVelocity.add(contact.point.clone().sub(a.position).cross(normal.clone().multiplyScalar(impulse*.18)));
+          b.angularVelocity.add(contact.point.clone().sub(b.position).cross(normal.clone().multiplyScalar(-impulse*.18)));
+          clampVectorLength(a.angularVelocity,13);
+          clampVectorLength(b.angularVelocity,13);
+        }
+      }
+    }
+  }
+  syncRagdollTransforms(avatar,ragdoll);
+}
+
+function applyRagdollRootPosition(avatar,ragdoll){
+  const torso=ragdoll.bodies.body;
+  const rootQuaternion=avatar.root.getWorldQuaternion(new THREE.Quaternion());
+  const worldOffset=ragdoll.rootOffsetLocal.clone().applyQuaternion(rootQuaternion);
+  const rootPosition=torso.position.clone().sub(worldOffset);
+  avatar.root.position.copy(rootPosition);
   avatar.root.updateWorldMatrix(true,true);
   if(avatar===localAvatar){
     player.x=avatar.root.position.x;
     player.y=avatar.root.position.y;
     player.z=avatar.root.position.z;
+    player.vy=torso.velocity.y;
+  }
+}
+
+function startRagdoll(avatar,impulse=[0,5,0],hitPoint=null){
+  if(!avatar||avatar.ragdoll?.active)return false;
+  const force=Array.isArray(impulse)?impulse:[0,5,0];
+  const safeForce=force.slice(0,3).map(value=>THREE.MathUtils.clamp(Number(value)||0,-24,24));
+  while(safeForce.length<3)safeForce.push(0);
+  const point=Array.isArray(hitPoint)?hitPoint.slice(0,3):hitPoint?.toArray?.()||null;
+  const rootOffsetLocal=new THREE.Vector3(
+    0,
+    avatar.upperBody.position.y*avatar.root.scale.y,
+    avatar.upperBody.position.z*avatar.root.scale.z
+  );
+  const physical=createRagdollBodies(avatar,safeForce,point);
+  const scaledJoints=RAGDOLL_JOINTS.map(([a,b])=>{
+    const bodyA=physical.bodies[a];
+    const bodyB=physical.bodies[b];
+    const anchorA=bodyB.position.clone().sub(bodyA.position).applyQuaternion(bodyA.quaternion.clone().invert());
+    return {a,b,anchorA,anchorB:new THREE.Vector3()};
+  });
+  avatar.ragdoll={
+    active:true,
+    local:avatar===localAvatar,
+    age:0,
+    id:createHitId(),
+    hitPlayers:new Set(),
+    bodies:physical.bodies,
+    joints:scaledJoints,
+    rootOffsetLocal,
+    center:physical.center,
+    hitPoint:physical.hitPoint,
+    wakeRequested:false,
+    groundedTime:0,
+    remote:false
+  };
+  avatar.root.visible=true;
+  applyRagdollRootPosition(avatar,avatar.ragdoll);
+  syncRagdollTransforms(avatar,avatar.ragdoll);
+  if(avatar===localAvatar){
+    keys.delete("Space");
     player.vy=0;
+    player.onGround=false;
     state.ragdollNetworkTime=0;
+    if(firstPersonHands)firstPersonHands.visible=false;
+    toast("ラグドール中：地面に着いてからジャンプで起き上がる");
     syncPlayer(true);
   }
   return true;
 }
 
-function endRagdoll(avatar,send=true){
+function endRagdoll(avatar,send=true,jump=false){
   if(!avatar?.ragdoll)return;
   const wasLocal=avatar===localAvatar;
-  avatar.ragdoll=null;
+  const ragdoll=avatar.ragdoll;
   if(wasLocal){
-    player.vy=0;
-    player.onGround=true;
-    avatar.root.visible=state.viewMode!=="first";
+    const torso=ragdoll.bodies?.body;
+    let x=torso?.position.x??avatar.root.position.x;
+    let z=torso?.position.z??avatar.root.position.z;
+    let y=0;
+    if(ragdoll.bodies){
+      y=Math.max(0,Math.min(...PART_KEYS.map(key=>bodyAABB(ragdoll.bodies[key]).min.y)));
+    }
+    avatar.ragdoll=null;
+    avatar.root.position.set(x,y,z);
+    avatar.root.rotation.set(0,player.bodyYaw,0);
+    if(avatar.upperBody){
+      avatar.upperBody.position.set(0,24/16,0);
+      avatar.upperBody.rotation.identity();
+    }
     applyPoseTransforms(avatar);
     setAvatarLook(avatar,player.yaw,player.bodyYaw,player.pitch);
+    if(collidesAt(x,y,z)||collidesWithPlayersAt(x,y,z)){
+      const spawn=findClearPlayerSpawn();
+      x=spawn.x;
+      y=spawn.y;
+      z=spawn.z;
+      avatar.root.position.set(x,y,z);
+      applyPoseTransforms(avatar);
+      setAvatarLook(avatar,player.yaw,player.bodyYaw,player.pitch);
+    }
+    player.x=x;
+    player.y=y;
+    player.z=z;
+    player.vy=jump?8.2:0;
+    player.onGround=!jump;
+    player.moving=0;
+    avatar.root.visible=state.viewMode!=="first";
+    if(firstPersonHands)firstPersonHands.visible=state.viewMode==="first";
+    if(jump)keys.delete("Space");
     if(send)syncPlayer(true);
+    toast(jump?"ジャンプしてラグドールから復帰しました":"ラグドールを解除しました");
   }else{
+    avatar.ragdoll=null;
     applyPoseTransforms(avatar);
     setAvatarLook(avatar,avatar.root.rotation.y,avatar.root.rotation.y,0);
   }
@@ -2886,26 +3255,14 @@ function applyRemoteRagdollData(remote,data){
   if(!remote?.avatar)return;
   if(data?.active){
     const velocity=Array.isArray(data.velocity)?data.velocity:[0,4,0];
-    if(!remote.avatar.ragdoll?.active)startRagdoll(remote.avatar,velocity);
+    if(!remote.avatar.ragdoll?.active)startRagdoll(remote.avatar,velocity,data.hitPoint||null);
     remote.avatar.ragdoll.local=false;
     remote.avatar.ragdoll.remote=true;
     remote.ragdollData=data;
-    if(data.parts&&typeof data.parts==="object"){
-      for(const key of PART_KEYS){
-        const rotation=data.parts[key];
-        if(Array.isArray(rotation)&&rotation.length>=3){
-          remote.avatar.parts[key].rotation.set(
-            Number(rotation[0])||0,
-            Number(rotation[1])||0,
-            Number(rotation[2])||0
-          );
-        }
-      }
-    }
   }else{
     const hadAuthoritativeRagdoll=!!remote.ragdollData?.active;
     remote.ragdollData=null;
-    if(hadAuthoritativeRagdoll&&remote.avatar.ragdoll)endRagdoll(remote.avatar,false);
+    if(hadAuthoritativeRagdoll&&remote.avatar.ragdoll)endRagdoll(remote.avatar,false,false);
   }
 }
 
@@ -2924,7 +3281,7 @@ function processRemoteHitEvent(remote,event){
   if(!target)return;
   remote.lastHitEventId=event.id;
   const impulse=Array.isArray(event.impulse)?event.impulse:[0,5,0];
-  startRagdoll(target,impulse);
+  startRagdoll(target,impulse,event.hitPoint||null);
 }
 
 function attackPlayerWithBat(){
@@ -2936,24 +3293,31 @@ function attackPlayerWithBat(){
   raycaster.far=4.2;
   const meshes=getPlayerHitMeshes();
   const hit=raycaster.intersectObjects(meshes,false).find(item=>
-    item.object.userData.hitboxPart&&item.object.parent&&item.object.visible!==false
+    item.object.userData.hitboxPart&&item.object.visible!==false
   );
   const blockHit=raycaster.intersectObjects(blockMeshList,false)[0];
-  state.batSwingUntil=now+420;
+  state.batSwingUntil=now+520;
   if(localAvatar)localAvatar.batSwingUntil=state.batSwingUntil;
   if(!hit||blockHit&&blockHit.distance<hit.distance){
     toast("バットが届く範囲にプレイヤーがいません");
     return true;
   }
-  const targetAvatar=hit.object.userData.hitboxPart?findAvatarForMesh(hit.object):null;
+  const targetAvatar=findAvatarForMesh(hit.object);
   if(!targetAvatar||targetAvatar.uid===state.uid){
     toast("攻撃対象が見つかりません");
     return true;
   }
   const direction=camera.getWorldDirection(new THREE.Vector3()).normalize();
-  const impulse=[direction.x*8.5,direction.y*5.5+4.2,direction.z*8.5];
-  publishHitEvent(targetAvatar.uid,impulse,"bat");
-  startRagdoll(targetAvatar,impulse);
+  const contact=hit.point.clone();
+  const targetCenter=targetAvatar.root.position.clone().add(new THREE.Vector3(0,.92,0));
+  const lever=contact.clone().sub(targetCenter);
+  const normal=hit.face?hit.face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).normalize():direction.clone();
+  const knockDirection=direction.clone().multiplyScalar(.76).add(normal.multiplyScalar(.24)).normalize();
+  const vertical=THREE.MathUtils.clamp(4.6+lever.y*4.2+direction.y*2.5,-1.8,10.5);
+  const horizontal=10.8+THREE.MathUtils.clamp(Math.hypot(lever.x,lever.z)*2.2,0,2.2);
+  const impulse=[knockDirection.x*horizontal,vertical,knockDirection.z*horizontal];
+  publishHitEvent(targetAvatar.uid,impulse,"bat",contact);
+  startRagdoll(targetAvatar,impulse,contact);
   syncPlayer(true);
   toast(`${targetAvatar.tag?.ctx?"プレイヤー":"相手"}をバットで攻撃しました`);
   return true;
@@ -2974,91 +3338,91 @@ function performPrimaryAction(){
   return true;
 }
 
-function resolveRagdollWorld(avatar,ragdoll){
-  avatar.root.updateWorldMatrix(true,true);
-  let boxes=getAvatarHitboxes(avatar);
-  let lowest=Infinity;
-  for(const item of boxes)lowest=Math.min(lowest,item.box.min.y);
-  if(lowest<0){
-    avatar.root.position.y-=lowest;
-    if(ragdoll.vy<0)ragdoll.vy=-ragdoll.vy*.24;
-    ragdoll.vx*=.78;
-    ragdoll.vz*=.78;
-    if(Math.abs(ragdoll.vy)<.65)ragdoll.vy=0;
-    avatar.root.updateWorldMatrix(true,true);
-  }
-
-  boxes=getAvatarHitboxes(avatar);
-  for(const mesh of blockMeshList){
-    if(!mesh?.userData?.solid)continue;
-    if(Math.abs(mesh.position.x-avatar.root.position.x)>2.4||
-       Math.abs(mesh.position.y-avatar.root.position.y)>2.6||
-       Math.abs(mesh.position.z-avatar.root.position.z)>2.4)continue;
-    const bounds=mesh.userData.bounds||{halfX:.5,halfY:.5,halfZ:.5};
-    const center=mesh.position;
-    const blockBox=new THREE.Box3(
-      new THREE.Vector3(center.x-bounds.halfX,center.y-bounds.halfY,center.z-bounds.halfZ),
-      new THREE.Vector3(center.x+bounds.halfX,center.y+bounds.halfY,center.z+bounds.halfZ)
-    );
-    let resolved=false;
-    for(const item of boxes){
-      const box=item.box;
-      if(!box.intersectsBox(blockBox))continue;
-      const ox=Math.min(box.max.x,blockBox.max.x)-Math.max(box.min.x,blockBox.min.x);
-      const oy=Math.min(box.max.y,blockBox.max.y)-Math.max(box.min.y,blockBox.min.y);
-      const oz=Math.min(box.max.z,blockBox.max.z)-Math.max(box.min.z,blockBox.min.z);
-      if(oy<=ox&&oy<=oz){
-        const direction=box.getCenter(new THREE.Vector3()).y>=blockBox.getCenter(new THREE.Vector3()).y?1:-1;
-        avatar.root.position.y+=oy*direction;
-        if(ragdoll.vy*direction<0)ragdoll.vy=-ragdoll.vy*.18;
-      }else if(ox<=oz){
-        const direction=box.getCenter(new THREE.Vector3()).x>=blockBox.getCenter(new THREE.Vector3()).x?1:-1;
-        avatar.root.position.x+=ox*direction;
-        ragdoll.vx=-ragdoll.vx*.28;
-      }else{
-        const direction=box.getCenter(new THREE.Vector3()).z>=blockBox.getCenter(new THREE.Vector3()).z?1:-1;
-        avatar.root.position.z+=oz*direction;
-        ragdoll.vz=-ragdoll.vz*.28;
+function resolveRagdollAvatarPair(source,candidate){
+  if(!source?.ragdoll?.active||!candidate?.ragdoll?.active)return;
+  const bodiesA=source.ragdoll.bodies;
+  const bodiesB=candidate.ragdoll.bodies;
+  for(let pass=0;pass<2;pass++){
+    for(const keyA of PART_KEYS){
+      const bodyA=bodiesA[keyA];
+      for(const keyB of PART_KEYS){
+        const bodyB=bodiesB[keyB];
+        const contact=intersectRagdollOBB(getRagdollOBB(bodyA),getRagdollOBB(bodyB));
+        if(!contact)continue;
+        const normal=contact.normal;
+        const inverseMass=bodyA.invMass+bodyB.invMass;
+        bodyA.position.addScaledVector(normal,(contact.penetration+.002)*bodyA.invMass/inverseMass);
+        bodyB.position.addScaledVector(normal,-(contact.penetration+.002)*bodyB.invMass/inverseMass);
+        const relativeVelocity=bodyA.velocity.clone().sub(bodyB.velocity).dot(normal);
+        if(relativeVelocity<0){
+          const impulse=-(1.08)*relativeVelocity/inverseMass;
+          bodyA.velocity.addScaledVector(normal,impulse*bodyA.invMass);
+          bodyB.velocity.addScaledVector(normal,-impulse*bodyB.invMass);
+          bodyA.angularVelocity.add(contact.point.clone().sub(bodyA.position).cross(normal.clone().multiplyScalar(impulse*.18)));
+          bodyB.angularVelocity.add(contact.point.clone().sub(bodyB.position).cross(normal.clone().multiplyScalar(-impulse*.18)));
+          clampVectorLength(bodyA.angularVelocity,13);
+          clampVectorLength(bodyB.angularVelocity,13);
+        }
       }
-      resolved=true;
-      break;
     }
-    if(resolved)avatar.root.updateWorldMatrix(true,true);
-    boxes=getAvatarHitboxes(avatar);
   }
+  syncRagdollTransforms(source,source.ragdoll);
+  syncRagdollTransforms(candidate,candidate.ragdoll);
 }
 
 function checkRagdollPlayerCollisions(source){
   if(!source?.ragdoll?.active)return;
-  const sourceBoxes=getAvatarHitboxes(source);
-  if(!sourceBoxes.length)return;
-  for(const candidate of [localAvatar,...[...remotePlayers.values()].map(item=>item.avatar)]){
-    if(!candidate||candidate===source||candidate.ragdoll?.active)continue;
-    const candidateBoxes=getAvatarHitboxes(candidate);
-    let collided=false;
+  const sourceBoxes=PART_KEYS.map(key=>({part:key,box:bodyAABB(source.ragdoll.bodies[key])}));
+  const candidates=[localAvatar,...[...remotePlayers.values()].map(item=>item.avatar)];
+  for(const candidate of candidates){
+    if(!candidate||candidate===source)continue;
+    const candidateBoxes=candidate.ragdoll?.active
+      ?PART_KEYS.map(key=>({part:key,box:bodyAABB(candidate.ragdoll.bodies[key])}))
+      :getAvatarHitboxes(candidate);
+    let firstContact=null;
     for(const a of sourceBoxes){
       for(const b of candidateBoxes){
-        if(overlapVolume(a.box,b.box)>.00003){
-          collided=true;
+        if(overlapVolume(a.box,b.box)>.000025){
+          firstContact={sourcePart:a.part,targetPart:b.part,point:a.box.getCenter(new THREE.Vector3()).add(b.box.getCenter(new THREE.Vector3())).multiplyScalar(.5)};
           break;
         }
       }
-      if(collided)break;
+      if(firstContact)break;
     }
-    if(!collided)continue;
+    if(!firstContact)continue;
+    if(candidate.ragdoll?.active){
+      resolveRagdollAvatarPair(source,candidate);
+      continue;
+    }
     const id=candidate.uid||"unknown";
     if(source.ragdoll.hitPlayers.has(id))continue;
     source.ragdoll.hitPlayers.add(id);
-    const direction=new THREE.Vector3().subVectors(candidate.root.position,source.root.position);
+    const sourceBody=source.ragdoll.bodies[firstContact.sourcePart];
+    const direction=sourceBody.velocity.clone();
+    if(direction.lengthSq()<.01)direction.subVectors(candidate.root.position,source.root.position);
     if(direction.lengthSq()<.0001)direction.set(1,0,0);
     direction.normalize();
-    const speed=Math.min(12,Math.hypot(source.ragdoll.vx,source.ragdoll.vy,source.ragdoll.vz)*.72+4.5);
-    const impulse=[direction.x*speed,Math.max(2.8,Math.abs(source.ragdoll.vy)*.24+2.8),direction.z*speed];
-    if(source===localAvatar&&candidate.uid){
-      publishHitEvent(candidate.uid,impulse,"ragdoll");
+    const sourceSpeed=sourceBody.velocity.length();
+    const speed=Math.min(15,Math.max(5,sourceSpeed*.82+4.4));
+    const impulse=[direction.x*speed,Math.max(2.5,Math.abs(sourceBody.velocity.y)*.35+2.6),direction.z*speed];
+    if(candidate.uid&&candidate!==localAvatar){
+      publishHitEvent(candidate.uid,impulse,"ragdoll",firstContact.point);
+      syncPlayer(true);
     }
-    startRagdoll(candidate,impulse);
-    if(source===localAvatar)syncPlayer(true);
+    startRagdoll(candidate,impulse,firstContact.point);
+    if(candidate===localAvatar)syncPlayer(true);
+  }
+}
+
+function integrateRagdollBody(body,dt){
+  body.velocity.y-=RAGDOLL_GRAVITY*dt;
+  body.velocity.multiplyScalar(Math.exp(-.035*dt));
+  body.angularVelocity.multiplyScalar(Math.exp(-.24*dt));
+  body.position.addScaledVector(body.velocity,dt);
+  const angularSpeed=body.angularVelocity.length();
+  if(angularSpeed>.0001){
+    const delta=new THREE.Quaternion().setFromAxisAngle(body.angularVelocity.clone().normalize(),angularSpeed*dt);
+    body.quaternion.premultiply(delta).normalize();
   }
 }
 
@@ -3066,39 +3430,24 @@ function updateRagdollAvatar(avatar,dt){
   const ragdoll=avatar?.ragdoll;
   if(!ragdoll?.active||!ragdoll.local)return;
   ragdoll.age+=dt;
-  ragdoll.vy-=18.5*dt;
-  const drag=Math.exp(-.55*dt);
-  ragdoll.vx*=drag;
-  ragdoll.vz*=drag;
-  avatar.root.position.x+=ragdoll.vx*dt;
-  avatar.root.position.y+=ragdoll.vy*dt;
-  avatar.root.position.z+=ragdoll.vz*dt;
-
-  for(const key of PART_KEYS){
-    const part=avatar.parts[key];
-    const angular=ragdoll.angular[key];
-    part.rotation.x+=angular[0]*dt;
-    part.rotation.y+=angular[1]*dt;
-    part.rotation.z+=angular[2]*dt;
-    for(let i=0;i<3;i++)angular[i]*=Math.exp(-1.35*dt);
+  if(keys.has("Space"))ragdoll.wakeRequested=true;
+  const stepCount=Math.max(1,Math.min(4,Math.ceil(dt/(1/60))));
+  const step=dt/stepCount;
+  for(let stepIndex=0;stepIndex<stepCount;stepIndex++){
+    for(const key of PART_KEYS)integrateRagdollBody(ragdoll.bodies[key],step);
+    solveRagdollJoints(ragdoll,step);
+    syncRagdollTransforms(avatar,ragdoll);
+    resolveRagdollWorld(avatar,ragdoll);
+    resolveRagdollSelfCollisions(avatar,ragdoll);
   }
-
-  resolveRagdollWorld(avatar,ragdoll);
-  player.x=avatar.root.position.x;
-  player.y=avatar.root.position.y;
-  player.z=avatar.root.position.z;
-  player.vy=ragdoll.vy;
-  avatar.root.updateWorldMatrix(true,true);
+  const grounded=PART_KEYS.some(key=>ragdoll.bodies[key].grounded);
+  ragdoll.groundedTime=grounded?ragdoll.groundedTime+dt:0;
+  applyRagdollRootPosition(avatar,ragdoll);
+  syncRagdollTransforms(avatar,ragdoll);
   checkRagdollPlayerCollisions(avatar);
-
-  if(ragdoll.age>=RAGDOLL_DURATION){
-    endRagdoll(avatar,true);
+  if(ragdoll.wakeRequested&&grounded){
+    endRagdoll(avatar,true,true);
     return;
-  }
-
-  const speed=Math.hypot(ragdoll.vx,ragdoll.vy,ragdoll.vz);
-  if(speed<.42&&ragdoll.age>1.2&&avatar.root.position.y<=.08){
-    ragdoll.age=RAGDOLL_DURATION;
   }
 }
 
@@ -3107,27 +3456,31 @@ function updateRemoteRagdoll(remote,dt){
   const ragdoll=avatar?.ragdoll;
   if(!ragdoll?.active)return;
   if(remote.ragdollData?.active){
-    const parts=remote.ragdollData.parts||{};
+    const dataParts=remote.ragdollData.parts||{};
+    const factor=1-Math.exp(-24*dt);
     for(const key of PART_KEYS){
-      const rotation=parts[key];
-      if(Array.isArray(rotation)&&rotation.length>=3){
-        avatar.parts[key].rotation.set(
-          Number(rotation[0])||0,
-          Number(rotation[1])||0,
-          Number(rotation[2])||0
-        );
+      const entry=dataParts[key];
+      if(entry&&Array.isArray(entry.p)&&Array.isArray(entry.q)){
+        const body=ragdoll.bodies[key];
+        body.position.lerp(new THREE.Vector3().fromArray(entry.p),factor);
+        body.quaternion.slerp(new THREE.Quaternion().fromArray(entry.q).normalize(),factor);
+        if(Array.isArray(entry.v))body.velocity.fromArray(entry.v);
+        if(Array.isArray(entry.w))body.angularVelocity.fromArray(entry.w);
+      }else if(Array.isArray(entry)&&entry.length>=3){
+        avatar.parts[key].rotation.set(Number(entry[0])||0,Number(entry[1])||0,Number(entry[2])||0);
       }
     }
+    syncRagdollTransforms(avatar,ragdoll);
   }else if(!ragdoll.local){
-    ragdoll.age+=dt;
-    for(const key of PART_KEYS){
-      const angular=ragdoll.angular[key];
-      avatar.parts[key].rotation.x+=angular[0]*dt;
-      avatar.parts[key].rotation.y+=angular[1]*dt;
-      avatar.parts[key].rotation.z+=angular[2]*dt;
-      for(let i=0;i<3;i++)angular[i]*=Math.exp(-1.35*dt);
+    const stepCount=Math.max(1,Math.min(4,Math.ceil(dt/(1/60))));
+    const step=dt/stepCount;
+    for(let stepIndex=0;stepIndex<stepCount;stepIndex++){
+      for(const key of PART_KEYS)integrateRagdollBody(ragdoll.bodies[key],step);
+      solveRagdollJoints(ragdoll,step);
+      syncRagdollTransforms(avatar,ragdoll);
+      resolveRagdollWorld(avatar,ragdoll);
+      resolveRagdollSelfCollisions(avatar,ragdoll);
     }
-    if(ragdoll.age>=RAGDOLL_DURATION)endRagdoll(avatar,false);
   }
 }
 
@@ -3155,10 +3508,17 @@ function makePlayerPayload(){
     ragdoll:localAvatar?.ragdoll?.active?{
       active:true,
       id:localAvatar.ragdoll.id,
-      velocity:[localAvatar.ragdoll.vx,localAvatar.ragdoll.vy,localAvatar.ragdoll.vz],
-      parts:Object.fromEntries(PART_KEYS.map(key=>[
-        key,localAvatar.parts[key].rotation.toArray().slice(0,3)
-      ]))
+      hitPoint:localAvatar.ragdoll.hitPoint?.toArray?.()||null,
+      velocity:localAvatar.ragdoll.bodies.body.velocity.toArray().map(value=>Number(value.toFixed(4))),
+      parts:Object.fromEntries(PART_KEYS.map(key=>{
+        const body=localAvatar.ragdoll.bodies[key];
+        return [key,{
+          p:body.position.toArray().map(value=>Number(value.toFixed(4))),
+          q:body.quaternion.toArray().map(value=>Number(value.toFixed(5))),
+          v:body.velocity.toArray().map(value=>Number(value.toFixed(4))),
+          w:body.angularVelocity.toArray().map(value=>Number(value.toFixed(4)))
+        }];
+      }))
     }:null
   };
 }
@@ -3518,7 +3878,7 @@ function updateCamera(){
   if(localAvatar){
     localAvatar.root.position.set(player.x,player.y,player.z);
     localAvatar.sneaking=getSneaking();
-    if(!localAvatar.ragdoll?.active)setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
+    if(!localAvatar.ragdoll?.active)localAvatar.root.rotation.y=player.bodyYaw;
     localAvatar.root.visible=state.viewMode!=="first"||!!localAvatar.ragdoll?.active;
   }
 
@@ -3603,6 +3963,8 @@ function getMovementInput(){
 }
 
 function movePlayer(dt){
+  const frameStartX=player.x;
+  const frameStartZ=player.z;
   const input=getMovementInput();
   const forward=input.forward;
   const strafe=input.strafe;
@@ -3624,7 +3986,6 @@ function movePlayer(dt){
     moveZ/=length;
   }
 
-  player.moving=length>0?Math.min(1,length):0;
   player.sneaking=sneak;
 
   const nextX=player.x+moveX*speed*dt;
@@ -3729,10 +4090,18 @@ function movePlayer(dt){
     player.bodyYaw=0;
     toast("奈落に落ちたためスポーン地点に戻りました");
   }
+
+  const travelled=Math.hypot(player.x-frameStartX,player.z-frameStartZ);
+  player.moving=Math.min(1,travelled/Math.max(dt,.001)/(sneak?1.6:5.1));
 }
 
 function updateLocalBody(){
   player.bodyYaw=player.yaw;
+  if(localAvatar&&!localAvatar.ragdoll?.active){
+    localAvatar.moving=player.moving;
+    localAvatar.walkTime=state.movementTime;
+    animateAvatar(localAvatar,state.movementTime,player.moving);
+  }
 }
 
 function updateRemotePlayers(dt){
@@ -5491,19 +5860,19 @@ function updateFirstPersonAnimation(){
   const swing=Math.sin(time*10)*moving;
 
   firstPersonHands.position.y=
-    Math.abs(Math.cos(time*10))*.018*moving+
+    Math.abs(Math.cos(time*10))*.052*moving+
     (sneak?-.025:0);
 
-  firstPersonHands.rotation.z=swing*.035;
+  firstPersonHands.rotation.z=swing*.075;
 
   const batProgress=state.batSwingUntil>performance.now()
-    ?(state.batSwingUntil-performance.now())/420
+    ?(state.batSwingUntil-performance.now())/520
     :0;
-  const batSwing=batProgress>0?Math.sin((1-batProgress)*Math.PI)*-1.45:0;
+  const batSwing=batProgress>0?Math.sin((1-batProgress)*Math.PI)*-1.55:0;
   firstPersonArmRoot.rotation.x=
-    -.2+swing*.24+(sneak?-.12:0)+batSwing;
+    -.2+swing*.66+(sneak?-.12:0)+batSwing;
 
-  firstPersonArmRoot.rotation.z=-.2+swing*.055;
+  firstPersonArmRoot.rotation.z=-.2+swing*.12;
 }
 
 function animate(now){
