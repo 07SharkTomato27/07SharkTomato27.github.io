@@ -107,10 +107,11 @@ select.input{cursor:pointer}
 .mobForm{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:center;margin-top:12px}
 #mobSkinPreview{width:88px;height:88px;image-rendering:pixelated;background:#26374a;border:1px solid #60748a;border-radius:7px}
 .mobList{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.mobCard{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#20354b;border:1px solid #40566d;border-radius:8px}
+.mobCard{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px;background:#20354b;border:1px solid #40566d;border-radius:8px}
 .mobCardInfo{min-width:0;display:flex;flex-direction:column;gap:3px}
 .mobCardInfo strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mobCardInfo span{font-size:11px;color:#afc2d4}
+.mobAttackPowerControl{flex:1 1 100%;width:100%;min-width:100px}
 .mobDelete{background:#794b55;flex:none}
 #poseListButton{position:absolute;right:12px;top:58px;z-index:10;pointer-events:auto}
 #poseQuickList{position:absolute;right:12px;top:101px;width:min(300px,calc(100vw - 24px));max-height:45vh;overflow:auto;background:#152335f5;border:1px solid #60748a;border-radius:10px;padding:10px;z-index:16;pointer-events:auto;text-shadow:none}
@@ -246,6 +247,8 @@ select.input{cursor:pointer}
         </div>
       </div>
       <button id="openPoseEditor" class="primary wide">ポーズ・アニメーション編集</button>
+      <button id="respawnButton" class="wide">リスポーン</button>
+      <div class="muted">Rキーでもリスポーンできます。</div>
       <button id="leaveWorldButton" class="wide" style="background:#794b55">ワールドを退出</button>
       <div class="muted" style="margin-top:15px">ワールドは64×64、建築上限128ブロックです。</div>
     </section>
@@ -293,6 +296,9 @@ select.input{cursor:pointer}
         <option value="hostile">襲ってくる（近づいて攻撃）</option>
         <option value="static">動かない（その場に立つ）</option>
       </select>
+      <label class="label" for="mobAttackPower">モブの攻撃力 <output id="mobAttackPowerValue">8</output></label>
+      <input class="input" id="mobAttackPower" type="range" min="8" max="100" step="1" value="8">
+      <div class="muted">8が標準。100にすると非常に強く吹き飛ばします。召喚後もモブごとに変更できます。</div>
       <button id="createMobButton" class="primary wide">モブを召喚</button>
       <div class="muted" id="mobStatus" style="margin-top:8px">モブは最大8体まで作成できます。</div>
       <div class="sectionTitle" style="margin-top:20px">自分が召喚したモブ</div>
@@ -404,7 +410,7 @@ select.input{cursor:pointer}
       <strong>ポーズエディター</strong>
       <button id="closePoseEditor">終了</button>
     </div>
-    <div class="poseNote">キャラクターの部位をクリックするか、下の一覧から選択してください。スライダーは通常範囲、右側の数値欄は直接入力用です。数値欄にはスライダーの範囲を超える値も入力できます。ポーズは他のプレイヤーにも同期されます。</div>
+    <div class="poseNote">部位をクリックするか一覧から選択してください。「通常姿勢」はShiftを離した状態、「スニーク姿勢」はShiftまたはしゃがみ中にそのまま適用されます。位置Pは部位の基準位置からの移動、回転Rは度数入力（内部ではラジアン）、拡大縮小Sは倍率です。ポーズは他のプレイヤーにも同期されます。</div>
     <label class="label" for="poseEditMode">編集する姿勢</label>
     <select id="poseEditMode" class="poseSelect">
       <option value="normal">通常姿勢</option>
@@ -540,6 +546,10 @@ const firebaseConfig={
 
 const WORLD_PATH="worlds/main";
 const WORLD_SIZE=64;
+const WORLD_HALF=WORLD_SIZE/2;
+const WORLD_BOUNDARY_WALL_SPAN=128;
+const WORLD_BOUNDARY_WALL_HEIGHT=256;
+const WORLD_BOUNDARY_WALL_THICKNESS=.5;
 const BLOCK_STREAM_RADIUS=8;
 const MAX_HEIGHT=128;
 const PLAYER_HEIGHT=1.8;
@@ -560,6 +570,7 @@ const PART_NAMES={
 };
 
 const PART_KEYS=Object.keys(PART_NAMES);
+const SNEAK_POSE_STORAGE_KEY="voxel-sneak-pose-v2";
 const EDITOR_FACE_KEYS=["right","left","top","bottom","front","back"];
 const FACE_NAMES={right:"右面",left:"左面",top:"上面",bottom:"下面",front:"前面",back:"背面"};
 
@@ -570,24 +581,19 @@ function makeDefaultPose(){
 }
 
 function makeDefaultSneakPose(){
-  const pose=makeDefaultPose();
-  pose.head.p[1]=-.02;
-  pose.head.r[0]=-.16;
-  pose.body.p[1]=-.06;
-  pose.body.r[0]=.45;
-  pose.rightArm.p[1]=-.025;
-  pose.leftArm.p[1]=-.025;
-  pose.rightArm.r[0]=.12;
-  pose.leftArm.r[0]=.12;
-  pose.rightLeg.r[0]=-.28;
-  pose.leftLeg.r[0]=-.28;
-  return pose;
+  return {
+    head:{p:[0,-.02,0],r:[-.16,0,0],s:[1,1,1]},
+    body:{p:[0,-.06,0],r:[.45,0,0],s:[1,1,1]},
+    rightArm:{p:[0,-.025,0],r:[.12,0,0],s:[1,1,1]},
+    leftArm:{p:[0,-.025,0],r:[.12,0,0],s:[1,1,1]},
+    rightLeg:{p:[0,0,0],r:[-.28,0,0],s:[1,1,1]},
+    leftLeg:{p:[0,0,0],r:[-.28,0,0],s:[1,1,1]}
+  };
 }
 
 function getAvatarPartPose(avatar,key){
-  const base=avatar?.pose?.[key]||makeDefaultPose()[key];
-  const sneak=avatar?.sneaking?avatar?.sneakPose?.[key]:null;
-  return sneak||base;
+  const profile=avatar?.sneaking?avatar?.sneakPose:avatar?.pose;
+  return profile?.[key]||makeDefaultPose()[key];
 }
 
 function cloneData(value){
@@ -743,7 +749,7 @@ const state={
   mouseX:0,
   mouseY:0,
   currentPose:makeDefaultPose(),
-  sneakPose:makeDefaultSneakPose(),
+  sneakPose:normalizePose(readStorage(SNEAK_POSE_STORAGE_KEY,makeDefaultSneakPose())),
   poseEditMode:"normal",
   selectedPosePart:"head",
   savedPoses:readStorage("voxel-saved-poses",[]),
@@ -762,7 +768,8 @@ const state={
   mobSkinData:null
 };
 
-saveStorage("voxel-sneak-pose",state.sneakPose);
+saveStorage(SNEAK_POSE_STORAGE_KEY,state.sneakPose);
+try{localStorage.removeItem("voxel-sneak-pose");}catch(error){}
 
 if(!Array.isArray(state.hotbar)||state.hotbar.length!==9){
   state.hotbar=["grass","dirt","stone","wood","sand","bat","tnt",null,null];
@@ -815,6 +822,7 @@ let renderer;
 let raycaster;
 let cameraRaycaster;
 let floorMesh;
+let worldBoundaryWalls=[];
 let spawnPad;
 let blockGeometry;
 let blockMaterials={};
@@ -992,6 +1000,36 @@ function createBlockMaterials(){
   blockMaterials.tnt=Array.from({length:6},()=>makeMaterial(tntTexture));
 }
 
+function createWorldBoundaryWalls(){
+  const material=new THREE.MeshBasicMaterial({
+    color:0xffffff,
+    transparent:true,
+    opacity:0,
+    colorWrite:false,
+    depthWrite:false,
+    side:THREE.DoubleSide
+  });
+  const half=WORLD_HALF;
+  const wallY=WORLD_BOUNDARY_WALL_HEIGHT/2;
+  const wallSpan=WORLD_BOUNDARY_WALL_SPAN;
+  const thickness=WORLD_BOUNDARY_WALL_THICKNESS;
+  const definitions=[
+    {geometry:new THREE.BoxGeometry(thickness,WORLD_BOUNDARY_WALL_HEIGHT,wallSpan),position:[-half-thickness/2,wallY,0]},
+    {geometry:new THREE.BoxGeometry(thickness,WORLD_BOUNDARY_WALL_HEIGHT,wallSpan),position:[half+thickness/2,wallY,0]},
+    {geometry:new THREE.BoxGeometry(wallSpan,WORLD_BOUNDARY_WALL_HEIGHT,thickness),position:[0,wallY,-half-thickness/2]},
+    {geometry:new THREE.BoxGeometry(wallSpan,WORLD_BOUNDARY_WALL_HEIGHT,thickness),position:[0,wallY,half+thickness/2]}
+  ];
+  worldBoundaryWalls=[];
+  for(const definition of definitions){
+    const wall=new THREE.Mesh(definition.geometry,material);
+    wall.position.set(...definition.position);
+    wall.userData.worldBoundary=true;
+    wall.frustumCulled=false;
+    scene.add(wall);
+    worldBoundaryWalls.push(wall);
+  }
+}
+
 function initializeThree(){
   scene=new THREE.Scene();
   scene.background=new THREE.Color("#86b9e8");
@@ -1040,6 +1078,8 @@ function initializeThree(){
   worldGrid.material.opacity=.32;
   worldGrid.material.depthWrite=false;
   scene.add(worldGrid);
+
+  createWorldBoundaryWalls();
 
   spawnPad=new THREE.Mesh(
     new THREE.PlaneGeometry(3.2,3.2),
@@ -1636,7 +1676,7 @@ function setAvatarLook(avatar,yaw,bodyYaw,pitch){
 function animateAvatar(avatar,time,moving){
   if(!avatar||avatar.ragdoll?.active)return;
 
-  const walk=Math.sin(time*10)*Math.min(1,moving)*.65;
+  const walk=Math.sin(time*10)*Math.min(1,moving)*(avatar.sneaking?.16:.65);
   const batProgress=avatar.batSwingUntil>performance.now()
     ?(avatar.batSwingUntil-performance.now())/520
     :0;
@@ -2677,13 +2717,33 @@ function renderMobList(){
     const title=document.createElement("strong");
     title.textContent=mob.name;
     const detail=document.createElement("span");
-    detail.textContent=mob.behavior==="hostile"?"襲ってくる":"動かない";
+    detail.textContent=`${mob.behavior==="hostile"?"襲ってくる":"動かない"}・攻撃力 ${Math.round(mob.attackPower||8.2)}`;
     info.append(title,detail);
+    const powerControl=document.createElement("input");
+    powerControl.type="range";
+    powerControl.min="8";
+    powerControl.max="100";
+    powerControl.step="1";
+    powerControl.value=String(Math.round(mob.attackPower||8.2));
+    powerControl.className="mobAttackPowerControl";
+    powerControl.setAttribute("aria-label",`${mob.name}の攻撃力`);
+    powerControl.addEventListener("input",()=>{
+      detail.textContent=`${mob.behavior==="hostile"?"襲ってくる":"動かない"}・攻撃力 ${powerControl.value}`;
+    });
+    powerControl.addEventListener("change",()=>{
+      const next=THREE.MathUtils.clamp(Number(powerControl.value)||8,8,100);
+      mob.attackPower=next;
+      detail.textContent=`${mob.behavior==="hostile"?"襲ってくる":"動かない"}・攻撃力 ${next}`;
+      update(mob.ref,{attackPower:next}).catch(error=>{
+        console.warn("Mob attack power update failed",mob.id,error);
+        toast("モブの攻撃力を保存できませんでした");
+      });
+    });
     const removeButton=document.createElement("button");
     removeButton.className="mobDelete";
     removeButton.textContent="削除";
     removeButton.addEventListener("click",()=>deleteMob(mob.id));
-    card.append(info,removeButton);
+    card.append(info,powerControl,removeButton);
     list.appendChild(card);
   }
 }
@@ -2716,7 +2776,7 @@ function startMobRagdoll(mob,hit){
   const impulse=Array.isArray(hit.impulse)?hit.impulse:[0,5,0];
   const hitPoint=Array.isArray(hit.hitPoint)&&hit.hitPoint.length>=3?hit.hitPoint:null;
   const hitPart=PART_KEYS.includes(hit.hitPart)?hit.hitPart:null;
-  startRagdoll(mob.avatar,impulse,hitPoint,hitPart);
+  startRagdoll(mob.avatar,impulse,hitPoint,hitPart,THREE.MathUtils.clamp(Number(hit.power)||1,1,100));
   if(mob.avatar.ragdoll){
     mob.avatar.ragdoll.local=true;
     mob.avatar.ragdoll.remote=false;
@@ -2761,7 +2821,7 @@ function processMobAttack(mob,attack){
   if(attack.target!==state.uid||!state.started||!localAvatar||age>2200||age< -500)return;
   const impulse=Array.isArray(attack.impulse)?attack.impulse:[0,5,0];
   const hitPoint=Array.isArray(attack.hitPoint)?attack.hitPoint:null;
-  startRagdoll(localAvatar,impulse,hitPoint);
+  startRagdoll(localAvatar,impulse,hitPoint,null,THREE.MathUtils.clamp(Number(attack.power)||1,1,100));
 }
 
 async function loadMobAvatar(mob,skinData){
@@ -2828,6 +2888,7 @@ function upsertMob(id,data){
       lastNetworkZ:Number(data.z)||0,
       lastAttackId:"",
       attack:data.attack||null,
+      attackPower:THREE.MathUtils.clamp(Number(data.attackPower)||8.2,8,100),
       hits:data.hits||null,
       lastProcessedHitIds:new Set(),
       ragdollWakeAt:0,
@@ -2847,6 +2908,7 @@ function upsertMob(id,data){
     mob.targetZ=Number(data.z)||0;
     mob.targetYaw=Number(data.yaw)||0;
     mob.attack=data.attack||null;
+    mob.attackPower=THREE.MathUtils.clamp(Number(data.attackPower)||mob.attackPower||8.2,8,100);
     mob.hits=data.hits||null;
     if(mob.skinImage!==data.skin.image){
       mob.pendingSkin=data.skin;
@@ -2955,6 +3017,9 @@ function processMobSkinFile(file){
 }
 
 $("mobSkinFile").addEventListener("change",event=>processMobSkinFile(event.target.files?.[0]));
+$("mobAttackPower").addEventListener("input",()=>{
+  $("mobAttackPowerValue").textContent=$("mobAttackPower").value;
+});
 $("mobSkinModel").addEventListener("change",()=>{
   if(!state.mobSkinData)return;
   const mode=$("mobSkinModel").value;
@@ -3026,7 +3091,8 @@ $("createMobButton").addEventListener("click",async()=>{
     z:Number(spawnZ.toFixed(3)),
     yaw:Number(player.yaw.toFixed(3)),
     createdAt:Date.now(),
-    attack:null
+    attack:null,
+    attackPower:THREE.MathUtils.clamp(Number($("mobAttackPower").value)||8,8,100)
   };
   $("createMobButton").disabled=true;
   $("mobStatus").textContent="モブを保存しています...";
@@ -3125,14 +3191,16 @@ function updateMobs(dt){
             }
             mob.moving=moved?Math.min(1,step/Math.max(dt,.001)/2.15):0;
           }else if(canReachTarget&&now>=mob.nextAttackAt){
+            const attackPower=THREE.MathUtils.clamp(Number(mob.attackPower)||8.2,8,100);
+            const attackScale=attackPower/8.2;
             const impulse=[Number((dx/horizontalDistance*8.2).toFixed(3)),5.8,Number((dz/horizontalDistance*8.2).toFixed(3))];
             const hitPoint=[Number(target.x.toFixed(3)),Number(((target.y||0)+.78).toFixed(3)),Number(target.z.toFixed(3))];
-            const attack={id:createHitId(),target:target.uid,impulse,hitPoint,at:Date.now()};
+            const attack={id:createHitId(),target:target.uid,impulse,hitPoint,power:attackScale,at:Date.now()};
             mob.nextAttackAt=now+1450;
             avatar.batSwingUntil=now+520;
             if(target.uid===state.uid){
               mob.lastAttackId=attack.id;
-              startRagdoll(localAvatar,impulse,hitPoint);
+              startRagdoll(localAvatar,impulse,hitPoint,null,attackScale);
             }
             update(mob.ref,{attack,x:Number(mob.x.toFixed(3)),y:Number(mob.y.toFixed(3)),z:Number(mob.z.toFixed(3)),yaw:Number(mob.yaw.toFixed(3))}).catch(error=>{
               console.warn("Mob attack sync failed",mob.id,error);
@@ -3452,7 +3520,7 @@ const RAGDOLL_PART_CENTER={
   leftLeg:[0,-6/16,0]
 };
 const RAGDOLL_CONNECTED_PAIRS=new Set(RAGDOLL_JOINTS.map(([a,b])=>[a,b].sort().join(":")));
-const RAGDOLL_SPIN_LIMITS={head:4.8,body:5.8,rightArm:7.2,leftArm:7.2,rightLeg:6.2,leftLeg:6.2};
+const RAGDOLL_SPIN_LIMITS={head:9.5,body:8.5,rightArm:12,leftArm:12,rightLeg:10,leftLeg:10};
 
 function getAvatarHitboxes(avatar){
   if(!avatar?.parts)return [];
@@ -3518,7 +3586,7 @@ function findClearPlayerSpawn(){
     }
   }
   for(const [x,z] of candidates){
-    if(x<-31.2||x>32.2||z<-31.2||z>32.2)continue;
+    if(x<-31.2||x>31.2||z<-31.2||z>31.2)continue;
     if(collidesAt(x,0,z))continue;
     let blocked=false;
     for(const remote of remotePlayers.values()){
@@ -3612,9 +3680,10 @@ function clampVectorLength(vector,maxLength){
   return vector;
 }
 
-function createRagdollBodies(avatar,impulse,hitPoint,hitPart=null){
+function createRagdollBodies(avatar,impulse,hitPoint,hitPart=null,powerMultiplier=1){
   avatar.root.updateWorldMatrix(true,true);
-  const force=new THREE.Vector3().fromArray(impulse);
+  const power=THREE.MathUtils.clamp(Number(powerMultiplier)||1,1,100);
+  const force=new THREE.Vector3().fromArray(impulse).multiplyScalar(power);
   const point=hitPoint?new THREE.Vector3().fromArray(hitPoint):null;
   const initial={};
   let weightedCenter=new THREE.Vector3();
@@ -3649,7 +3718,7 @@ function createRagdollBodies(avatar,impulse,hitPoint,hitPart=null){
     }
   }
   const globalTorque=impactPoint.clone().sub(weightedCenter).cross(force);
-  const globalSpin=clampVectorLength(globalTorque.multiplyScalar(.48),4.8);
+  const globalSpin=clampVectorLength(globalTorque.multiplyScalar(.72),8.5*Math.sqrt(power));
   const bodies={};
 
   for(const key of PART_KEYS){
@@ -3672,18 +3741,19 @@ function createRagdollBodies(avatar,impulse,hitPoint,hitPart=null){
     const velocity=force.clone().multiplyScalar(.52+.22*proximity)
       .add(globalSpin.clone().cross(lever).multiplyScalar(.42))
       .addScaledVector(force,.30*localWeight/Math.max(item.mass,.45));
-    const localTorque=contactArm.cross(force).multiplyScalar((directHit?.16:.095)*proximity/Math.max(item.mass,.45));
+    const localTorque=contactArm.cross(force).multiplyScalar((directHit?.30:.18)*proximity/Math.max(item.mass,.45));
     const side=key.includes("right")?-1:key.includes("left")?1:0;
     const angularKick=new THREE.Vector3(
-      globalSpin.x+localTorque.x+(key.includes("Arm")?side*.9:key.includes("Leg")?-side*.45:0),
+      globalSpin.x+localTorque.x+(key.includes("Arm")?side*1.25:key.includes("Leg")?-side*.7:0),
       globalSpin.y+localTorque.y+(key==="head"?.08:0),
-      globalSpin.z+localTorque.z+(key.includes("Arm")?-side*.75:key.includes("Leg")?side*.4:0)
+      globalSpin.z+localTorque.z+(key.includes("Arm")?-side*1.05:key.includes("Leg")?side*.62:0)
     );
+    clampVectorLength(velocity,Math.min(45,12+power*1.5));
     bodies[key]={
       position:item.position.clone(),
       quaternion:item.quaternion.clone(),
       velocity,
-      angularVelocity:clampVectorLength(angularKick,12),
+      angularVelocity:clampVectorLength(angularKick,Math.min(26,12*Math.sqrt(power))),
       mass:item.mass,
       invMass:1/item.mass,
       halfSize:half,
@@ -3803,13 +3873,13 @@ function constrainRagdollJointRotation(a,b,joint){
   const limitedDelta=new THREE.Quaternion().setFromAxisAngle(axis,joint.maxAngle);
   const limitedRelative=joint.restRelative.clone().multiply(limitedDelta);
   const targetWorld=a.quaternion.clone().multiply(limitedRelative).normalize();
-  b.quaternion.slerp(targetWorld,.82).normalize();
-  b.angularVelocity.lerp(a.angularVelocity,.42);
+  b.quaternion.slerp(targetWorld,.48).normalize();
+  b.angularVelocity.lerp(a.angularVelocity,.16);
 }
 
 function solveRagdollJoints(ragdoll,dt){
   const bodies=ragdoll.bodies;
-  for(let iteration=0;iteration<7;iteration++){
+  for(let iteration=0;iteration<6;iteration++){
     for(const joint of ragdoll.joints){
       const a=bodies[joint.a];
       const b=bodies[joint.b];
@@ -3819,7 +3889,7 @@ function solveRagdollJoints(ragdoll,dt){
       const distance=error.length();
       if(distance<.00035)continue;
       const inverseMass=a.invMass+b.invMass;
-      const correction=error.multiplyScalar(Math.min(distance,.18)*.56/Math.max(distance,.0001));
+      const correction=error.multiplyScalar(Math.min(distance,.18)*.46/Math.max(distance,.0001));
       a.position.addScaledVector(correction,a.invMass/Math.max(inverseMass,.001));
       b.position.addScaledVector(correction,-b.invMass/Math.max(inverseMass,.001));
       constrainRagdollJointRotation(a,b,joint);
@@ -3835,7 +3905,7 @@ function solveRagdollJoints(ragdoll,dt){
     const velocityA=a.velocity.clone().add(a.angularVelocity.clone().cross(offsetA));
     const velocityB=b.velocity.clone().add(b.angularVelocity.clone().cross(offsetB));
     const inverseMass=a.invMass+b.invMass;
-    const velocityCorrection=velocityB.sub(velocityA).multiplyScalar(.13/Math.max(inverseMass,.001));
+    const velocityCorrection=velocityB.sub(velocityA).multiplyScalar(.055/Math.max(inverseMass,.001));
     a.velocity.addScaledVector(velocityCorrection,a.invMass);
     b.velocity.addScaledVector(velocityCorrection,-b.invMass);
   }
@@ -3854,6 +3924,13 @@ function reflectRagdollBody(body,normal,restitution=.12,friction=.82,contactPoin
       clampVectorLength(body.angularVelocity,13);
     }
   }
+}
+
+function bounceAtWorldBoundary(body,normal,contactPoint){
+  const incomingSpeed=Math.max(0,-body.velocity.dot(normal));
+  const restitution=incomingSpeed>=16?.94:incomingSpeed>=9?.84:incomingSpeed>=5?.68:.16;
+  const friction=incomingSpeed>=5?.92:.76;
+  reflectRagdollBody(body,normal,restitution,friction,contactPoint);
 }
 
 function resolveRagdollWorld(avatar,ragdoll){
@@ -3876,7 +3953,29 @@ function resolveRagdollWorld(avatar,ragdoll){
         box=bodyAABB(body);
       }
 
-      
+      if(box.max.y>0&&box.min.y<WORLD_BOUNDARY_WALL_HEIGHT){
+        if(box.min.x<-WORLD_HALF){
+          body.position.x+=-WORLD_HALF-box.min.x;
+          bounceAtWorldBoundary(body,new THREE.Vector3(1,0,0),new THREE.Vector3(-WORLD_HALF,body.position.y,body.position.z));
+          box=bodyAABB(body);
+        }
+        if(box.max.x>WORLD_HALF){
+          body.position.x-=box.max.x-WORLD_HALF;
+          bounceAtWorldBoundary(body,new THREE.Vector3(-1,0,0),new THREE.Vector3(WORLD_HALF,body.position.y,body.position.z));
+          box=bodyAABB(body);
+        }
+        if(box.min.z<-WORLD_HALF){
+          body.position.z+=-WORLD_HALF-box.min.z;
+          bounceAtWorldBoundary(body,new THREE.Vector3(0,0,1),new THREE.Vector3(body.position.x,body.position.y,-WORLD_HALF));
+          box=bodyAABB(body);
+        }
+        if(box.max.z>WORLD_HALF){
+          body.position.z-=box.max.z-WORLD_HALF;
+          bounceAtWorldBoundary(body,new THREE.Vector3(0,0,-1),new THREE.Vector3(body.position.x,body.position.y,WORLD_HALF));
+          box=bodyAABB(body);
+        }
+      }
+
       for(const mesh of blockMeshList){
         if(!mesh?.userData?.solid)continue;
         if(Math.abs(mesh.position.x-body.position.x)>1.7||
@@ -3963,14 +4062,15 @@ function applyRagdollRootPosition(avatar,ragdoll){
   }
 }
 
-function applyImpulseToRagdoll(avatar,impulse=[0,5,0],hitPoint=null,hitPart=null){
+function applyImpulseToRagdoll(avatar,impulse=[0,5,0],hitPoint=null,hitPart=null,powerMultiplier=1){
   const ragdoll=avatar?.ragdoll;
   if(!ragdoll?.active)return false;
+  const power=THREE.MathUtils.clamp(Number(powerMultiplier)||1,1,100);
   const force=new THREE.Vector3(
     THREE.MathUtils.clamp(Number(impulse[0])||0,-24,24),
     THREE.MathUtils.clamp(Number(impulse[1])||0,-24,24),
     THREE.MathUtils.clamp(Number(impulse[2])||0,-24,24)
-  );
+  ).multiplyScalar(power);
   const point=hitPoint?new THREE.Vector3(...(Array.isArray(hitPoint)?hitPoint:hitPoint.toArray())):ragdoll.bodies.body.position.clone();
   let nearestPart=PART_KEYS.includes(hitPart)?hitPart:null;
   let nearestDistance=Infinity;
@@ -3995,10 +4095,10 @@ function applyImpulseToRagdoll(avatar,impulse=[0,5,0],hitPoint=null,hitPart=null
     const linearWeight=directHit?1.2:.10+.26*proximity;
     body.sleeping=false;
     body.velocity.addScaledVector(force,linearWeight/Math.max(body.mass,.4));
-    const angularWeight=(directHit?.42:.16)*proximity/Math.max(body.mass,.4);
+    const angularWeight=(directHit?.78:.30)*proximity/Math.max(body.mass,.4);
     body.angularVelocity.addScaledVector(contactArm.clone().cross(force),angularWeight);
-    clampVectorLength(body.velocity,28);
-    clampVectorLength(body.angularVelocity,RAGDOLL_SPIN_LIMITS[key]||7);
+    clampVectorLength(body.velocity,Math.min(45,12+power*1.5));
+    clampVectorLength(body.angularVelocity,Math.min(34,(RAGDOLL_SPIN_LIMITS[key]||9)*Math.sqrt(power)));
   }
   ragdoll.sleeping=false;
   ragdoll.quietTime=0;
@@ -4012,15 +4112,16 @@ function applyImpulseToRagdoll(avatar,impulse=[0,5,0],hitPoint=null,hitPart=null
   return true;
 }
 
-function startRagdoll(avatar,impulse=[0,5,0],hitPoint=null,hitPart=null){
+function startRagdoll(avatar,impulse=[0,5,0],hitPoint=null,hitPart=null,powerMultiplier=1){
   if(!avatar)return false;
+  const power=THREE.MathUtils.clamp(Number(powerMultiplier)||1,1,100);
   const wasAlreadyRagdolling=!!avatar.ragdoll?.active;
   const force=Array.isArray(impulse)?impulse:[0,5,0];
   const safeForce=force.slice(0,3).map(value=>THREE.MathUtils.clamp(Number(value)||0,-24,24));
   while(safeForce.length<3)safeForce.push(0);
   const point=Array.isArray(hitPoint)?hitPoint.slice(0,3):hitPoint?.toArray?.()||null;
   if(wasAlreadyRagdolling){
-    applyImpulseToRagdoll(avatar,safeForce,point,hitPart);
+    applyImpulseToRagdoll(avatar,safeForce,point,hitPart,power);
     avatar.ragdoll.age=0;
     avatar.ragdoll.wakeRequested=false;
     return true;
@@ -4030,7 +4131,7 @@ function startRagdoll(avatar,impulse=[0,5,0],hitPoint=null,hitPart=null){
   const torsoWorldPosition=avatar.parts.body.getWorldPosition(new THREE.Vector3());
   const rootQuaternion=avatar.root.getWorldQuaternion(new THREE.Quaternion());
   const rootOffsetLocal=torsoWorldPosition.sub(rootWorldPosition).applyQuaternion(rootQuaternion.invert());
-  const physical=createRagdollBodies(avatar,safeForce,point,hitPart);
+  const physical=createRagdollBodies(avatar,safeForce,point,hitPart,power);
   const scaledJoints=RAGDOLL_JOINTS.map(([a,b,anchorA,anchorB,maxAngle])=>({
     a,
     b,
@@ -4234,7 +4335,7 @@ function processRemoteHitEvent(remote,event){
     remote.avatar.batSwingUntil=Math.max(remote.avatar.batSwingUntil,performance.now()+520);
   }
   if(event.kind==="tnt"&&Array.isArray(event.center)&&event.center.length>=3){
-    spawnExplosionVisual(new THREE.Vector3(...event.center));
+    spawnExplosionVisual(new THREE.Vector3(...event.center),event.visualScale||71,event.duration||1.35);
   }
   if(Array.isArray(event.targets)){
     for(const entry of event.targets){
@@ -4242,7 +4343,7 @@ function processRemoteHitEvent(remote,event){
       const target=entry.uid===state.uid?localAvatar:remotePlayers.get(entry.uid)?.avatar;
       if(!target)continue;
       const impulse=Array.isArray(entry.impulse)?entry.impulse:[0,5,0];
-      startRagdoll(target,impulse,entry.hitPoint||null,entry.hitPart||null);
+      startRagdoll(target,impulse,entry.hitPoint||null,entry.hitPart||null,entry.power||event.power||1);
     }
     return;
   }
@@ -4251,7 +4352,7 @@ function processRemoteHitEvent(remote,event){
   const target=targetUid===state.uid?localAvatar:remotePlayers.get(targetUid)?.avatar;
   if(!target)return;
   const impulse=Array.isArray(event.impulse)?event.impulse:[0,5,0];
-  startRagdoll(target,impulse,event.hitPoint||null,event.hitPart||null);
+  startRagdoll(target,impulse,event.hitPoint||null,event.hitPart||null,event.power||1);
 }
 
 async function attackPlayerWithBat(){
@@ -4448,8 +4549,8 @@ function checkRagdollPlayerCollisions(source){
 function integrateRagdollBody(body,dt){
   if(body.sleeping)return;
   body.velocity.y-=RAGDOLL_GRAVITY*dt;
-  body.velocity.multiplyScalar(Math.exp(-1.15*dt));
-  body.angularVelocity.multiplyScalar(Math.exp(-1.05*dt));
+  body.velocity.multiplyScalar(Math.exp(-.62*dt));
+  body.angularVelocity.multiplyScalar(Math.exp(-.28*dt));
   clampVectorLength(body.angularVelocity,RAGDOLL_SPIN_LIMITS[body.partKey]||7);
   body.position.addScaledVector(body.velocity,dt);
   const angularSpeed=body.angularVelocity.length();
@@ -4687,7 +4788,7 @@ function syncPlayer(force=false){
 
   state.lastSentPose=poseText;
   state.lastSentRagdoll=ragdollText;
-  saveStorage("voxel-sneak-pose",state.sneakPose);
+  saveStorage(SNEAK_POSE_STORAGE_KEY,state.sneakPose);
   state.lastSentHitEvent=hitEventId;
   state.lastSentSwingEvent=swingEventId;
   state.networkTime=now;
@@ -4792,6 +4893,8 @@ async function startGame(){
   state.started=true;
   state.paused=false;
   state.viewMode="first";
+  keys.clear();
+  state.touchSneak=false;
 
   $("joinScreen").classList.add("hidden");
   $("hud").classList.remove("hidden");
@@ -4989,7 +5092,7 @@ function updateCamera(){
     cameraRaycaster.set(target,rayDirection);
     cameraRaycaster.far=distance;
 
-    const hits=cameraRaycaster.intersectObjects(blockMeshList,false);
+    const hits=cameraRaycaster.intersectObjects([...blockMeshList,...worldBoundaryWalls],false);
     let allowedDistance=distance;
 
     if(hits.length)allowedDistance=Math.max(.4,hits[0].distance-.28);
@@ -5128,10 +5231,17 @@ function movePlayer(dt){
   player.sneaking=sneak;
 
   const nextX=player.x+moveX*speed*dt;
-  if(!collidesAt(nextX,player.y,player.z)&&!collidesWithPlayersAt(nextX,player.y,player.z))player.x=nextX;
+  const wallVerticalOverlap=player.y<WORLD_BOUNDARY_WALL_HEIGHT&&player.y+getPlayerHeight()>0;
+  const withinWestEastWalls=!wallVerticalOverlap||(
+    nextX-PLAYER_RADIUS>=-WORLD_HALF&&nextX+PLAYER_RADIUS<=WORLD_HALF
+  );
+  if(withinWestEastWalls&&!collidesAt(nextX,player.y,player.z)&&!collidesWithPlayersAt(nextX,player.y,player.z))player.x=nextX;
 
   const nextZ=player.z+moveZ*speed*dt;
-  if(!collidesAt(player.x,player.y,nextZ)&&!collidesWithPlayersAt(player.x,player.y,nextZ))player.z=nextZ;
+  const withinNorthSouthWalls=!wallVerticalOverlap||(
+    nextZ-PLAYER_RADIUS>=-WORLD_HALF&&nextZ+PLAYER_RADIUS<=WORLD_HALF
+  );
+  if(withinNorthSouthWalls&&!collidesAt(player.x,player.y,nextZ)&&!collidesWithPlayersAt(player.x,player.y,nextZ))player.z=nextZ;
 
   if(keys.has("Space")&&player.onGround){
     player.vy=8.2;
@@ -5316,7 +5426,7 @@ function getPlacementCell(hit){
   };
 }
 
-function spawnExplosionVisual(position){
+function spawnExplosionVisual(position,maxScale=8.45,duration=.62){
   if(!scene)return;
   const mesh=new THREE.Mesh(
     new THREE.SphereGeometry(.5,12,8),
@@ -5325,7 +5435,7 @@ function spawnExplosionVisual(position){
   mesh.position.copy(position);
   mesh.scale.setScalar(.3);
   scene.add(mesh);
-  explosionEffects.push({mesh,age:0,duration:.62,kind:"explosion"});
+  explosionEffects.push({mesh,age:0,duration,kind:"explosion",maxScale:Math.max(8.45,Number(maxScale)||8.45)});
 }
 
 function spawnTntFuseVisual(position){
@@ -5350,7 +5460,7 @@ function updateExplosionEffects(dt){
       effect.mesh.material.opacity=.24+pulse*.72;
       effect.mesh.material.color.setHex(pulse>.5?0xffffff:0xff3b25);
     }else{
-      const scale=.25+progress*8.2;
+      const scale=.25+progress*((effect.maxScale||8.45)-.25);
       effect.mesh.scale.setScalar(scale);
       effect.mesh.material.opacity=(1-progress)*.78;
     }
@@ -5371,11 +5481,9 @@ function makeBlastImpulse(center,targetPosition,radius=5.6){
   else delta.normalize();
   const strength=5.5+18.5*Math.pow(1-distance/radius,1.15);
   const upward=Math.max(4.5,delta.y*strength+strength*.58);
-  return [
-    Number((delta.x*strength).toFixed(4)),
-    Number(upward.toFixed(4)),
-    Number((delta.z*strength).toFixed(4))
-  ];
+  const impulse=new THREE.Vector3(delta.x*strength,upward,delta.z*strength);
+  clampVectorLength(impulse,8.5);
+  return impulse.toArray().map(value=>Number(value.toFixed(4)));
 }
 
 async function detonateTnt(cell){
@@ -5411,24 +5519,90 @@ async function detonateTnt(cell){
   }
 }
 
+async function removeBlocksInTntRadius(center,sourceCell,radius){
+  const blocksRef=ref(state.db,`${WORLD_PATH}/blocks`);
+  const snapshot=await get(blocksRef);
+  if(!snapshot.exists())return 0;
+  const updates={};
+  const affected=[];
+  snapshot.forEach(xNode=>{
+    const x=Number(xNode.key);
+    if(!Number.isInteger(x)||!isInsideWorld(x,0))return;
+    xNode.forEach(zNode=>{
+      const z=Number(zNode.key);
+      if(!Number.isInteger(z)||z<0||z>=WORLD_SIZE||isProtected(x,z))return;
+      const dx=worldX(x)-center.x;
+      const dz=worldZ(z)-center.z;
+      if(Math.hypot(dx,dz)>radius+1)return;
+      zNode.forEach(yNode=>{
+        const y=Number(yNode.key);
+        if(!Number.isInteger(y)||y<1||y>MAX_HEIGHT||!yNode.val()?.t)return;
+        if(x===sourceCell.x&&z===sourceCell.z&&y===sourceCell.y)return;
+        const cellCenter=new THREE.Vector3(worldX(x),y-.5,worldZ(z));
+        if(cellCenter.distanceTo(center)>radius) return;
+        const key=cellKey(x,z,y);
+        if(blockOperations.has(key))return;
+        blockOperations.add(key);
+        updates[`blocks/${x}/${z}/${y}`]=null;
+        affected.push({x,z,y,key});
+      });
+    });
+  });
+  if(!affected.length)return 0;
+  let removedCount=0;
+  try{
+    for(let index=0;index<affected.length;index+=250){
+      const batch=affected.slice(index,index+250);
+      const batchUpdates={};
+      for(const cell of batch)batchUpdates[`blocks/${cell.x}/${cell.z}/${cell.y}`]=null;
+      try{
+        await update(ref(state.db,WORLD_PATH),batchUpdates);
+        for(const cell of batch){
+          removeBlockMesh(cell.x,cell.z,cell.y);
+          removedCount++;
+        }
+      }catch(batchError){
+        for(const cell of batch){
+          try{
+            await remove(ref(state.db,`${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`));
+            removeBlockMesh(cell.x,cell.z,cell.y);
+            removedCount++;
+          }catch(cellError){
+            console.warn("TNT block deletion failed",cell,cellError||batchError);
+          }
+        }
+      }
+    }
+    return removedCount;
+  }finally{
+    for(const cell of affected)blockOperations.delete(cell.key);
+  }
+}
+
 async function triggerTntExplosion(center,sourceCell){
-  spawnExplosionVisual(center);
-  const blockRadius=3.55;
-  const blockTasks=[];
-  for(const mesh of [...blockMeshList]){
-    const cell=mesh?.userData?.cell;
-    if(!cell||cell.type==="tnt"&&cell.x===sourceCell.x&&cell.y===sourceCell.y&&cell.z===sourceCell.z)continue;
-    if(isProtected(cell.x,cell.z))continue;
-    const blockCenter=mesh.position;
-    const distance=blockCenter.distanceTo(center);
-    if(distance>blockRadius)continue;
-    const blockKey=cellKey(cell.x,cell.z,cell.y);
-    if(blockOperations.has(blockKey))continue;
-    blockOperations.add(blockKey);
-    const blockRef=ref(state.db,`${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`);
-    blockTasks.push(remove(blockRef).then(()=>removeBlockMesh(cell.x,cell.z,cell.y)).catch(error=>{
-      console.warn("TNT block damage failed",cell,error);
-    }).finally(()=>blockOperations.delete(blockKey)));
+  const power=100;
+  const explosionMultiplier=100;
+  const blockRadius=35.5;
+  const entityRadius=58;
+  spawnExplosionVisual(center,blockRadius*2,1.35);
+  let destroyedBlocks=0;
+  try{
+    destroyedBlocks=await removeBlocksInTntRadius(center,sourceCell,blockRadius);
+  }catch(error){
+    console.error("TNT block radius deletion failed",error);
+    const fallback=[];
+    for(const mesh of [...blockMeshList]){
+      const cell=mesh?.userData?.cell;
+      if(!cell||isProtected(cell.x,cell.z))continue;
+      if(cell.x===sourceCell.x&&cell.y===sourceCell.y&&cell.z===sourceCell.z)continue;
+      if(mesh.position.distanceTo(center)>blockRadius)continue;
+      const key=cellKey(cell.x,cell.z,cell.y);
+      if(blockOperations.has(key))continue;
+      blockOperations.add(key);
+      const blockRef=ref(state.db,`${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`);
+      fallback.push(remove(blockRef).then(()=>removeBlockMesh(cell.x,cell.z,cell.y)).catch(reason=>console.warn("TNT block fallback failed",cell,reason)).finally(()=>blockOperations.delete(key)));
+    }
+    await Promise.allSettled(fallback);
   }
 
   const playerHits=[];
@@ -5442,31 +5616,32 @@ async function triggerTntExplosion(center,sourceCell){
   for(const entry of allPlayerAvatars){
     const root=entry.avatar.root;
     const targetPosition=root.position.clone().add(new THREE.Vector3(0,.9,0));
-    const impulse=makeBlastImpulse(center,targetPosition,5.8);
+    const impulse=makeBlastImpulse(center,targetPosition,entityRadius);
     if(!impulse)continue;
     const hitPoint=root.position.clone().add(new THREE.Vector3(0,.58,0));
-    const hit={uid:entry.uid,impulse,hitPoint:hitPoint.toArray(),hitPart:"body"};
+    const hit={uid:entry.uid,impulse,hitPoint:hitPoint.toArray(),hitPart:"body",power};
     playerHits.push(hit);
-    startRagdoll(entry.avatar,impulse,hitPoint,"body");
+    startRagdoll(entry.avatar,impulse,hitPoint,"body",power);
   }
 
-  if(playerHits.length){
-    state.hitEvent={
-      id:createHitId(),
-      target:"",
-      targets:playerHits,
-      center:center.toArray(),
-      kind:"tnt",
-      at:Date.now()
-    };
-    syncPlayer(true);
-  }
+  state.hitEvent={
+    id:createHitId(),
+    target:"",
+    targets:playerHits,
+    center:center.toArray(),
+    kind:"tnt",
+    power,
+    visualScale:blockRadius*2,
+    duration:1.35,
+    at:Date.now()
+  };
+  syncPlayer(true);
 
   const mobTasks=[];
   for(const mob of mobs.values()){
     if(!mob.avatar?.root)continue;
     const targetPosition=mob.avatar.root.position.clone().add(new THREE.Vector3(0,.9,0));
-    const impulse=makeBlastImpulse(center,targetPosition,5.8);
+    const impulse=makeBlastImpulse(center,targetPosition,entityRadius);
     if(!impulse)continue;
     const hitPoint=mob.avatar.root.position.clone().add(new THREE.Vector3(0,.58,0));
     const hitId=createHitId();
@@ -5475,6 +5650,7 @@ async function triggerTntExplosion(center,sourceCell){
       impulse,
       hitPoint:hitPoint.toArray().map(value=>Number(value.toFixed(4))),
       hitPart:"body",
+      power,
       at:Date.now()
     };
     if(!(mob.lastProcessedHitIds instanceof Set))mob.lastProcessedHitIds=new Set();
@@ -5486,8 +5662,8 @@ async function triggerTntExplosion(center,sourceCell){
     }));
   }
 
-  await Promise.allSettled([...blockTasks,...mobTasks]);
-  toast("TNTが爆発した！ブロックとプレイヤー、モブに爆風が当たった");
+  await Promise.allSettled([...mobTasks]);
+  toast(`${explosionMultiplier}倍TNTが爆発！ブロック${destroyedBlocks}個を破壊、プレイヤーとモブを吹き飛ばした`);
 }
 
 async function breakBlock(){
@@ -5938,8 +6114,10 @@ function updateSneakVisuals(){
 
   if(localAvatar){
     localAvatar.sneaking=state.poseMode?state.poseEditMode==="sneak":sneak;
+    localAvatar.sneakPose=cloneData(state.sneakPose);
     applyPoseTransforms(localAvatar);
     setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
+    animateAvatar(localAvatar,state.movementTime,player.moving);
   }
 
   $("mobileSneak").textContent=sneak?"しゃがみ ON":"しゃがむ OFF";
@@ -6011,6 +6189,46 @@ async function leaveWorld(){
   updateOnlinePlayerCount();
 }
 
+function respawnPlayer(){
+  if(!state.started||!localAvatar)return;
+  const spawn=findClearPlayerSpawn();
+  localAvatar.ragdoll=null;
+  keys.clear();
+  state.touchSneak=false;
+  state.touchMoveX=0;
+  state.touchMoveY=0;
+  player.x=spawn.x;
+  player.y=spawn.y;
+  player.z=spawn.z;
+  player.vy=0;
+  player.yaw=0;
+  player.pitch=0;
+  player.bodyYaw=0;
+  player.onGround=true;
+  player.moving=0;
+  player.sneaking=false;
+  localAvatar.root.position.set(player.x,player.y,player.z);
+  localAvatar.root.rotation.set(0,0,0);
+  localAvatar.root.visible=state.viewMode!=="first";
+  if(localAvatar.upperBody){
+    localAvatar.upperBody.position.set(0,24/16,0);
+    localAvatar.upperBody.rotation.set(0,0,0);
+  }
+  applyPoseTransforms(localAvatar);
+  localAvatar.sneaking=false;
+  setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
+  if(firstPersonHands)firstPersonHands.visible=state.viewMode==="first";
+  updateSneakVisuals();
+  if(state.paused){
+    state.paused=false;
+    $("pauseScreen").classList.add("hidden");
+  }
+  updateCamera();
+  syncPlayer(true);
+  toast("スポーン地点にリスポーンしました");
+  if(state.started&&!state.paused)requestGamePointer();
+}
+
 function openPause(){
   if(!state.started||state.poseMode)return;
 
@@ -6039,6 +6257,7 @@ function closePause(){
 }
 
 $("resumeButton").addEventListener("click",closePause);
+$("respawnButton").addEventListener("click",respawnPlayer);
 $("leaveWorldButton").addEventListener("click",leaveWorld);
 
 $("applyName").addEventListener("click",async()=>{
@@ -6102,9 +6321,10 @@ function selectedPoseData(){
 
 function setPoseEditMode(mode){
   state.poseEditMode=mode==="sneak"?"sneak":"normal";
-  saveStorage("voxel-sneak-pose",state.sneakPose);
+  saveStorage(SNEAK_POSE_STORAGE_KEY,state.sneakPose);
   $("poseEditMode").value=state.poseEditMode;
   if(localAvatar){
+    localAvatar.sneakPose=cloneData(state.sneakPose);
     localAvatar.sneaking=state.poseEditMode==="sneak";
     applyPoseTransforms(localAvatar);
     setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
@@ -6160,7 +6380,7 @@ function setPoseField(field,value){
   }else{
     data[field.group][field.index]=value;
   }
-  if(state.poseEditMode==="sneak")saveStorage("voxel-sneak-pose",state.sneakPose);
+  if(state.poseEditMode==="sneak")saveStorage(SNEAK_POSE_STORAGE_KEY,state.sneakPose);
 
   $(field.number).value=String(value);
 
@@ -6354,7 +6574,7 @@ $("deletePose").addEventListener("click",()=>{
 $("resetPose").addEventListener("click",()=>{
   if(state.poseEditMode==="sneak"){
     state.sneakPose=makeDefaultSneakPose();
-    saveStorage("voxel-sneak-pose",state.sneakPose);
+    saveStorage(SNEAK_POSE_STORAGE_KEY,state.sneakPose);
   }else{
     state.currentPose=makeDefaultPose();
   }
@@ -6398,7 +6618,7 @@ $("importPoseFile").addEventListener("change",async event=>{
     if(!normal||typeof normal!=="object")throw new Error("通常ポーズがありません");
     state.currentPose=normalizePose(normal);
     if(sneak)state.sneakPose=normalizePose(sneak);
-    saveStorage("voxel-sneak-pose",state.sneakPose);
+    saveStorage(SNEAK_POSE_STORAGE_KEY,state.sneakPose);
     applyCurrentPose();
     refreshPoseControls();
     toast("ポーズJSONを読み込みました");
@@ -6809,6 +7029,12 @@ document.addEventListener("keydown",event=>{
 
   if(event.code==="KeyV"){
     toggleView();
+    return;
+  }
+
+  if(event.code==="KeyR"){
+    event.preventDefault();
+    respawnPlayer();
     return;
   }
 
@@ -7335,24 +7561,27 @@ function updateFirstPersonAnimation(){
 
   const moving=Math.min(1,player.moving);
   const time=state.movementTime;
-  const sneak=getSneaking();
-
+  const sneak=state.poseMode?state.poseEditMode==="sneak":getSneaking();
   const swing=Math.sin(time*10)*moving;
 
-  firstPersonHands.position.y=
-    Math.abs(Math.cos(time*10))*.052*moving+
-    (sneak?-.025:0);
-
-  firstPersonHands.rotation.z=swing*.075;
+  firstPersonHands.position.y=sneak?0:Math.abs(Math.cos(time*10))*.052*moving;
+  firstPersonHands.rotation.z=sneak?0:swing*.075;
 
   const batProgress=state.batSwingUntil>performance.now()
     ?(state.batSwingUntil-performance.now())/520
     :0;
   const batSwing=batProgress>0?Math.sin((1-batProgress)*Math.PI)*1.75:0;
-  firstPersonArmRoot.rotation.x=
-    -.2+swing*.66+(sneak?-.12:0)+batSwing;
 
-  firstPersonArmRoot.rotation.z=-.2+swing*.12;
+  if(sneak){
+    const sneakArm=state.sneakPose?.rightArm||makeDefaultSneakPose().rightArm;
+    firstPersonArmRoot.position.set(.39+sneakArm.p[0],-.02+sneakArm.p[1],-.48+sneakArm.p[2]);
+    firstPersonArmRoot.scale.set(sneakArm.s[0],sneakArm.s[1],sneakArm.s[2]);
+    firstPersonArmRoot.rotation.set(sneakArm.r[0],sneakArm.r[1],sneakArm.r[2]);
+  }else{
+    firstPersonArmRoot.position.set(.39,-.02,-.48);
+    firstPersonArmRoot.scale.set(1,1,1);
+    firstPersonArmRoot.rotation.set(-.2+swing*.66+batSwing,0,-.2+swing*.12);
+  }
 }
 
 function animate(now){
