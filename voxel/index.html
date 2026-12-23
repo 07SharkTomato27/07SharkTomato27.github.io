@@ -237,7 +237,6 @@ select.input{cursor:pointer}
         </div>
       </div>
       <button id="openPoseEditor" class="primary wide">ポーズ・アニメーション編集</button>
-      <button id="leaveWorldButton" class="wide" style="background:#794b55">ワールドを退出</button>
       <div class="muted" style="margin-top:15px">ワールドは64×64、建築上限128ブロックです。</div>
     </section>
     <section class="tabContent hidden" id="tab-skin">
@@ -367,11 +366,6 @@ select.input{cursor:pointer}
       <button id="closePoseEditor">終了</button>
     </div>
     <div class="poseNote">キャラクターの部位をクリックするか、下の一覧から選択してください。スライダーは通常範囲、右側の数値欄は直接入力用です。数値欄にはスライダーの範囲を超える値も入力できます。ポーズは他のプレイヤーにも同期されます。</div>
-    <label class="label" for="poseEditMode">編集する姿勢</label>
-    <select id="poseEditMode" class="poseSelect">
-      <option value="normal">通常姿勢</option>
-      <option value="sneak">スニーク姿勢</option>
-    </select>
     <label class="label" for="posePartSelect">編集する部位</label>
     <select id="posePartSelect" class="poseSelect">
       <option value="head">頭</option>
@@ -415,12 +409,6 @@ select.input{cursor:pointer}
         <button id="loadPose">読み込み</button>
         <button id="deletePose">削除</button>
       </div>
-      <div class="poseButtons">
-        <button id="exportPose" class="primary">通常・スニークをJSON出力</button>
-        <button id="importPoseButton">JSONを読み込む</button>
-      </div>
-      <input id="importPoseFile" type="file" accept="application/json,.json" hidden>
-      <div class="poseNote">JSONには通常姿勢とスニーク姿勢の両方が保存されます。編集した姿勢を共有したり、あとから読み込めます。</div>
     </div>
 
     <div class="poseGroup">
@@ -510,9 +498,9 @@ const SNEAK_HEIGHT=1.5;
 const PLAYER_RADIUS=.29;
 const CHAT_LIFETIME=45000;
 const CHAT_CLEAN_INTERVAL=15000;
+const BLOCK_STREAM_RADIUS=8;
 
 const $=id=>document.getElementById(id);
-console.info("ANARCHY VOXEL multiplayer repair build 2026-12-23-r2");
 
 const PART_NAMES={
   head:"頭",
@@ -531,32 +519,6 @@ function makeDefaultPose(){
   const result={};
   for(const key of PART_KEYS)result[key]={p:[0,0,0],r:[0,0,0],s:[1,1,1]};
   return result;
-}
-
-function makeDefaultSneakPose(){
-  const pose=makeDefaultPose();
-  pose.head.p[1]=-.02;
-  pose.head.r[0]=-.16;
-  pose.body.p[1]=-.06;
-  pose.body.r[0]=.45;
-  pose.rightArm.p[1]=-.025;
-  pose.leftArm.p[1]=-.025;
-  pose.rightArm.r[0]=.12;
-  pose.leftArm.r[0]=.12;
-  pose.rightLeg.r[0]=-.28;
-  pose.leftLeg.r[0]=-.28;
-  return pose;
-}
-
-function getAvatarPartPose(avatar,key){
-  const base=avatar?.pose?.[key]||makeDefaultPose()[key];
-  const extra=avatar?.sneaking?avatar?.sneakPose?.[key]:null;
-  if(!extra)return base;
-  return {
-    p:base.p.map((value,index)=>value+(extra.p[index]||0)),
-    r:base.r.map((value,index)=>value+(extra.r[index]||0)),
-    s:base.s.map((value,index)=>value*(extra.s[index]??1))
-  };
 }
 
 function cloneData(value){
@@ -686,7 +648,6 @@ const state={
   hotbar:readStorage("voxel-hotbar",["grass","dirt","stone","wood","sand","bat",null,null,null]),
   hotbarIndex:0,
   hitEvent:null,
-  swingEvent:null,
   batSwingUntil:0,
   ragdollNetworkTime:0,
   movementTime:0,
@@ -711,8 +672,6 @@ const state={
   mouseX:0,
   mouseY:0,
   currentPose:makeDefaultPose(),
-  sneakPose:normalizePose(readStorage("voxel-sneak-pose",makeDefaultSneakPose())),
-  poseEditMode:"normal",
   selectedPosePart:"head",
   savedPoses:readStorage("voxel-saved-poses",[]),
   savedAnimations:readStorage("voxel-saved-animations",[]),
@@ -728,21 +687,6 @@ const state={
   blockStreamCenterZ:null,
   blockStreamTime:0
 };
-
-const previousSneakPose=readStorage("voxel-sneak-pose",null);
-if(previousSneakPose){
-  const previousDefault=makeDefaultPose();
-  previousDefault.head.r[0]=.14;
-  previousDefault.body.r[0]=-.38;
-  previousDefault.rightArm.r[0]=-.18;
-  previousDefault.leftArm.r[0]=-.18;
-  previousDefault.rightLeg.r[0]=-.08;
-  previousDefault.leftLeg.r[0]=-.08;
-  if(JSON.stringify(normalizePose(previousSneakPose))===JSON.stringify(previousDefault)){
-    state.sneakPose=makeDefaultSneakPose();
-    saveStorage("voxel-sneak-pose",state.sneakPose);
-  }
-}
 
 if(!Array.isArray(state.hotbar)||state.hotbar.length!==9){
   state.hotbar=["grass","dirt","stone","wood","sand","bat",null,null,null];
@@ -769,7 +713,6 @@ const blockMeshes=new Map();
 const blockMeshList=[];
 const columnListeners=new Map();
 const remotePlayers=new Map();
-const remoteLoadErrors=new Map();
 const knownPlayers=new Set();
 const customDefinitions=new Map();
 const customMaterials=new Map();
@@ -777,9 +720,6 @@ const blockOperations=new Set();
 const pendingChatBubbles=new Map();
 
 let playersUpdateStop=null;
-let playersSnapshotReady=false;
-let playersSnapshotCount=0;
-let worldBlockStops=[];
 let scene;
 let camera;
 let renderer;
@@ -1451,23 +1391,22 @@ function createAvatar(name,skinCanvas,slim,legacy){
 
   const armWidth=slim&&!legacy?3:4;
   const armOffset=avatarArmOffset(slim,legacy);
-  const armMeshOffset=slim&&!legacy?1.5/16:2/16;
 
   const rightArm=new THREE.Group();
   rightArm.userData.posePart="rightArm";
   rightArm.position.set(-armOffset,-2/16,0);
   upperBody.add(rightArm);
   parts.rightArm=rightArm;
-  createSkinBox(rightArm,[armWidth,12,4],[-armMeshOffset,-2/16,0],skinRects("rightArm",slim,legacy),material);
-  if(!legacy)createSkinBox(rightArm,[armWidth,12,4],[-armMeshOffset,-2/16,0],skinRects("rightArmOuter",slim,legacy),material,.35);
+  createSkinBox(rightArm,[armWidth,12,4],[0,-6/16,0],skinRects("rightArm",slim,legacy),material);
+  if(!legacy)createSkinBox(rightArm,[armWidth,12,4],[0,-6/16,0],skinRects("rightArmOuter",slim,legacy),material,.35);
 
   const leftArm=new THREE.Group();
   leftArm.userData.posePart="leftArm";
   leftArm.position.set(armOffset,-2/16,0);
   upperBody.add(leftArm);
   parts.leftArm=leftArm;
-  createSkinBox(leftArm,[armWidth,12,4],[armMeshOffset,-2/16,0],skinRects("leftArm",slim,legacy),material);
-  if(!legacy)createSkinBox(leftArm,[armWidth,12,4],[armMeshOffset,-2/16,0],skinRects("leftArmOuter",slim,legacy),material,.35);
+  createSkinBox(leftArm,[armWidth,12,4],[0,-6/16,0],skinRects("leftArm",slim,legacy),material);
+  if(!legacy)createSkinBox(leftArm,[armWidth,12,4],[0,-6/16,0],skinRects("leftArmOuter",slim,legacy),material,.35);
 
   const rightLeg=new THREE.Group();
   rightLeg.userData.posePart="rightLeg";
@@ -1501,7 +1440,6 @@ function createAvatar(name,skinCanvas,slim,legacy){
     tag,
     texture,
     pose:makeDefaultPose(),
-    sneakPose:makeDefaultSneakPose(),
     moving:0,
     sneaking:false,
     walkTime:0,
@@ -1527,8 +1465,9 @@ function createAvatar(name,skinCanvas,slim,legacy){
 function applyPoseTransforms(avatar){
   if(!avatar)return;
 
-  avatar.upperBody.position.set(0,24/16,0);
-  avatar.upperBody.rotation.identity();
+  const crouch=avatar.sneaking;
+  avatar.upperBody.position.set(0,24/16-(crouch?1/16:0),crouch?-.055:0);
+  avatar.upperBody.rotation.set(crouch?-.36:0,0,0);
 
   const base={
     head:[0,0,0],
@@ -1541,7 +1480,7 @@ function applyPoseTransforms(avatar){
 
   for(const key of PART_KEYS){
     const part=avatar.parts[key];
-    const pose=getAvatarPartPose(avatar,key);
+    const pose=avatar.pose[key];
     if(!part||!pose)continue;
     const offset=base[key];
     part.position.set(
@@ -1553,39 +1492,49 @@ function applyPoseTransforms(avatar){
   }
 }
 
-function updateAvatarVisibility(avatar,isLocal=false){
-  if(!avatar||!avatar.root)return;
-  const firstPersonLocal=isLocal&&state.viewMode==="first"&&!avatar.ragdoll?.active;
-  avatar.root.visible=true;
-  if(avatar.upperBody)avatar.upperBody.visible=true;
-  for(const key of PART_KEYS){
-    const part=avatar.parts?.[key];
-    if(!part)continue;
-    part.visible=!(firstPersonLocal&&(key==="head"||key==="rightArm"||key==="leftArm"));
-  }
-  if(avatar.parts?.rightLeg)avatar.parts.rightLeg.visible=true;
-  if(avatar.parts?.leftLeg)avatar.parts.leftLeg.visible=true;
-  if(avatar.tag?.sprite)avatar.tag.sprite.visible=!firstPersonLocal;
-}
-
 function setAvatarLook(avatar,yaw,bodyYaw,pitch){
   if(!avatar)return;
 
   avatar.root.rotation.y=bodyYaw;
 
-  const headPose=getAvatarPartPose(avatar,"head");
-  const bodyPose=getAvatarPartPose(avatar,"body");
-  const rightArmPose=getAvatarPartPose(avatar,"rightArm");
-  const leftArmPose=getAvatarPartPose(avatar,"leftArm");
-  const rightLegPose=getAvatarPartPose(avatar,"rightLeg");
-  const leftLegPose=getAvatarPartPose(avatar,"leftLeg");
+  const pose=avatar.pose;
+  const crouch=avatar.sneaking;
 
-  avatar.parts.head.rotation.set(headPose.r[0]+pitch,headPose.r[1],headPose.r[2]);
-  avatar.parts.body.rotation.set(bodyPose.r[0],bodyPose.r[1],bodyPose.r[2]);
-  avatar.parts.rightArm.rotation.set(rightArmPose.r[0],rightArmPose.r[1],rightArmPose.r[2]);
-  avatar.parts.leftArm.rotation.set(leftArmPose.r[0],leftArmPose.r[1],leftArmPose.r[2]);
-  avatar.parts.rightLeg.rotation.set(rightLegPose.r[0],rightLegPose.r[1],rightLegPose.r[2]);
-  avatar.parts.leftLeg.rotation.set(leftLegPose.r[0],leftLegPose.r[1],leftLegPose.r[2]);
+  avatar.parts.head.rotation.set(
+    pose.head.r[0]+pitch+(crouch?.04:0),
+    pose.head.r[1],
+    pose.head.r[2]
+  );
+
+  avatar.parts.body.rotation.set(
+    pose.body.r[0],
+    pose.body.r[1],
+    pose.body.r[2]
+  );
+
+  avatar.parts.rightArm.rotation.set(
+    pose.rightArm.r[0]+(crouch?-.18:0),
+    pose.rightArm.r[1],
+    pose.rightArm.r[2]
+  );
+
+  avatar.parts.leftArm.rotation.set(
+    pose.leftArm.r[0]+(crouch?-.18:0),
+    pose.leftArm.r[1],
+    pose.leftArm.r[2]
+  );
+
+  avatar.parts.rightLeg.rotation.set(
+    pose.rightLeg.r[0]+(crouch?-.06:0),
+    pose.rightLeg.r[1],
+    pose.rightLeg.r[2]
+  );
+
+  avatar.parts.leftLeg.rotation.set(
+    pose.leftLeg.r[0]+(crouch?-.06:0),
+    pose.leftLeg.r[1],
+    pose.leftLeg.r[2]
+  );
 }
 
 function animateAvatar(avatar,time,moving){
@@ -1593,18 +1542,36 @@ function animateAvatar(avatar,time,moving){
 
   const walk=Math.sin(time*10)*Math.min(1,moving)*.65;
   const batProgress=avatar.batSwingUntil>performance.now()
-    ?(avatar.batSwingUntil-performance.now())/520
+    ?(avatar.batSwingUntil-performance.now())/420
     :0;
-  const batSwing=batProgress>0?Math.sin((1-batProgress)*Math.PI)*1.35:0;
-  const rightArmPose=getAvatarPartPose(avatar,"rightArm");
-  const leftArmPose=getAvatarPartPose(avatar,"leftArm");
-  const rightLegPose=getAvatarPartPose(avatar,"rightLeg");
-  const leftLegPose=getAvatarPartPose(avatar,"leftLeg");
+  const batSwing=batProgress>0?Math.sin((1-batProgress)*Math.PI)*-1.25:0;
+  const crouch=avatar.sneaking;
+  const armBase=crouch?-.18:0;
+  const legBase=crouch?-.06:0;
 
-  avatar.parts.rightArm.rotation.set(rightArmPose.r[0]+walk-batSwing,rightArmPose.r[1],rightArmPose.r[2]);
-  avatar.parts.leftArm.rotation.set(leftArmPose.r[0]-walk,leftArmPose.r[1],leftArmPose.r[2]);
-  avatar.parts.rightLeg.rotation.set(rightLegPose.r[0]-walk,rightLegPose.r[1],rightLegPose.r[2]);
-  avatar.parts.leftLeg.rotation.set(leftLegPose.r[0]+walk,leftLegPose.r[1],leftLegPose.r[2]);
+  avatar.parts.rightArm.rotation.set(
+    avatar.pose.rightArm.r[0]+armBase+walk+batSwing,
+    avatar.pose.rightArm.r[1],
+    avatar.pose.rightArm.r[2]
+  );
+
+  avatar.parts.leftArm.rotation.set(
+    avatar.pose.leftArm.r[0]+armBase-walk,
+    avatar.pose.leftArm.r[1],
+    avatar.pose.leftArm.r[2]
+  );
+
+  avatar.parts.rightLeg.rotation.set(
+    avatar.pose.rightLeg.r[0]+legBase-walk,
+    avatar.pose.rightLeg.r[1],
+    avatar.pose.rightLeg.r[2]
+  );
+
+  avatar.parts.leftLeg.rotation.set(
+    avatar.pose.leftLeg.r[0]+legBase+walk,
+    avatar.pose.leftLeg.r[1],
+    avatar.pose.leftLeg.r[2]
+  );
 }
 
 function getBlockMaterials(type){
@@ -1793,17 +1760,15 @@ function makeLocalAvatar(){
   localAvatar.uid=state.uid;
 
   localAvatar.pose=cloneData(state.currentPose);
-  localAvatar.sneakPose=cloneData(state.sneakPose);
   localAvatar.sneaking=getSneaking();
 
   applyPoseTransforms(localAvatar);
   setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
 
   localAvatar.root.position.set(player.x,player.y,player.z);
+  localAvatar.root.visible=state.viewMode!=="first"||!!localAvatar.ragdoll?.active;
+
   scene.add(localAvatar.root);
-  localAvatar.root.visible=true;
-  localAvatar.root.updateMatrixWorld(true);
-  updateAvatarVisibility(localAvatar,true);
   updateAvatarHeldBlock(localAvatar,state.selectedBlock);
   rebuildFirstPersonHands();
 
@@ -1977,7 +1942,6 @@ $("pauseSkin").addEventListener("change",event=>processSkinFile(event.target.fil
 function createBlockMesh(x,z,y,type){
   const key=cellKey(x,z,y);
   const old=blockMeshes.get(key);
-  if(old&&old.userData.cell?.type===type)return;
 
   if(old){
     scene.remove(old);
@@ -2092,52 +2056,45 @@ function unwatchColumn(x,z){
   }
 }
 
-function applyWorldBlockColumnSnapshot(snapshot){
-  const x=Number(snapshot.key);
-  if(!Number.isInteger(x)||x<0||x>=WORLD_SIZE)return;
-  const present=new Set();
+function updateNearbyBlockSubscriptions(force=false){
+  if(!state.started||!refs.db)return;
 
-  snapshot.forEach(zNode=>{
-    const z=Number(zNode.key);
-    if(!Number.isInteger(z)||z<0||z>=WORLD_SIZE)return;
+  const centerX=Math.floor(player.x+32);
+  const centerZ=Math.floor(player.z+32);
 
-    zNode.forEach(blockNode=>{
-      const y=Number(blockNode.key);
-      const value=blockNode.val();
-      if(!Number.isInteger(y)||y<1||y>MAX_HEIGHT||!value?.t)return;
-      const key=cellKey(x,z,y);
-      present.add(key);
-      createBlockMesh(x,z,y,value.t);
-    });
-  });
-
-  for(const key of [...blockMeshes.keys()]){
-    if(!key.startsWith(`${x}_`)||present.has(key))continue;
-    const [bx,bz,by]=key.split("_").map(Number);
-    removeBlockMesh(bx,bz,by);
+  if(!force&&state.blockStreamCenterX!==null){
+    const dx=Math.abs(centerX-state.blockStreamCenterX);
+    const dz=Math.abs(centerZ-state.blockStreamCenterZ);
+    if(dx<3&&dz<3)return;
   }
-}
 
-function clearWorldBlockColumn(x){
-  for(const key of [...blockMeshes.keys()]){
-    if(!key.startsWith(`${x}_`))continue;
-    const [bx,bz,by]=key.split("_").map(Number);
-    removeBlockMesh(bx,bz,by);
+  state.blockStreamCenterX=centerX;
+  state.blockStreamCenterZ=centerZ;
+
+  const wanted=new Set();
+
+  for(let x=centerX-BLOCK_STREAM_RADIUS;x<=centerX+BLOCK_STREAM_RADIUS;x++){
+    if(x<0||x>=WORLD_SIZE)continue;
+
+    for(let z=centerZ-BLOCK_STREAM_RADIUS;z<=centerZ+BLOCK_STREAM_RADIUS;z++){
+      if(z<0||z>=WORLD_SIZE)continue;
+
+      const id=`${x}_${z}`;
+      wanted.add(id);
+      watchColumn(x,z);
+    }
   }
-}
 
-function updateNearbyBlockSubscriptions(){
+  for(const id of [...columnListeners.keys()]){
+    if(!wanted.has(id)){
+      const [x,z]=id.split("_").map(Number);
+      unwatchColumn(x,z);
+    }
+  }
 }
 
 function startBlockSync(){
-  if(!refs.db||worldBlockStops.length)return;
-  const blocksRef=ref(state.db,`${WORLD_PATH}/blocks`);
-  worldBlockStops.push(onChildAdded(blocksRef,applyWorldBlockColumnSnapshot));
-  worldBlockStops.push(onChildChanged(blocksRef,applyWorldBlockColumnSnapshot));
-  worldBlockStops.push(onChildRemoved(blocksRef,snapshot=>{
-    const x=Number(snapshot.key);
-    if(Number.isInteger(x))clearWorldBlockColumn(x);
-  }));
+  updateNearbyBlockSubscriptions(true);
 }
 
 async function canvasFromImageData(data){
@@ -2322,14 +2279,6 @@ async function deleteCustomBlock(id){
 
 function updateRemoteData(remote,data){
   if(!data)return;
-  if(!remote?.avatar){
-    const id=remote?.id;
-    if(id){
-      removeRemotePlayer(id);
-      addRemotePlayer(id,data);
-    }
-    return;
-  }
 
   remote.targetX=Number(data.x)||0;
   remote.targetY=Number(data.y)||0;
@@ -2342,26 +2291,17 @@ function updateRemoteData(remote,data){
   const nextSlim=!!data.slim;
 
   if(remote.slim!==nextSlim){
-    const previousSlim=remote.slim;
     remote.slim=nextSlim;
-    try{
-      rebuildRemoteAvatar(remote);
-    }catch(error){
-      remote.slim=previousSlim;
-      console.error("Remote avatar model update failed",remote.id,error);
-    }
+    rebuildRemoteAvatar(remote);
   }
 
   const nextPose=normalizePose(data.pose);
-  const nextSneakPose=normalizePose(data.sneakPose||makeDefaultSneakPose());
-  const poseText=JSON.stringify({pose:nextPose,sneakPose:nextSneakPose});
+  const poseText=JSON.stringify(nextPose);
 
   if(remote.poseText!==poseText){
     remote.pose=nextPose;
-    remote.sneakPose=nextSneakPose;
     remote.poseText=poseText;
     remote.avatar.pose=cloneData(nextPose);
-    remote.avatar.sneakPose=cloneData(nextSneakPose);
     if(!remote.avatar.ragdoll?.active)applyPoseTransforms(remote.avatar);
   }
 
@@ -2381,20 +2321,12 @@ function updateRemoteData(remote,data){
   }
 
   applyRemoteRagdollData(remote,data.ragdoll);
-  processRemoteSwingEvent(remote,data.swingEvent);
   processRemoteHitEvent(remote,data.hitEvent);
   drawNameTag(remote.avatar.tag,remote.name);
 }
 
 function rebuildRemoteAvatar(remote){
-  if(!remote?.id)return null;
   const old=remote.avatar;
-  const oldRagdoll=old?.ragdoll?.active?old.ragdoll:null;
-  const oldPosition=old?.root?.position?.clone()||new THREE.Vector3(remote.x,remote.y,remote.z);
-  const oldQuaternion=old?.root?.quaternion?.clone()||new THREE.Quaternion();
-  const oldScale=old?.root?.scale?.clone()||new THREE.Vector3(1,1,1);
-  const oldVisible=old?.root?.visible!==false;
-  const oldBubble=old?.chatBubble||null;
 
   const replacement=createAvatar(
     remote.name,
@@ -2405,102 +2337,40 @@ function rebuildRemoteAvatar(remote){
 
   replacement.uid=remote.id;
   replacement.pose=cloneData(remote.pose||makeDefaultPose());
-  replacement.sneakPose=cloneData(remote.sneakPose||makeDefaultSneakPose());
   replacement.sneaking=!!remote.sneaking;
-  replacement.root.position.copy(oldPosition);
-  replacement.root.quaternion.copy(oldQuaternion);
-  replacement.root.scale.copy(oldScale);
-  replacement.root.visible=oldVisible;
-  replacement.batSwingUntil=old?.batSwingUntil||0;
 
-  try{
-    applyPoseTransforms(replacement);
-    updateAvatarHeldBlock(replacement,remote.heldBlock);
-    setAvatarLook(replacement,remote.yaw,remote.bodyYaw,remote.pitch);
-  }catch(error){
-    console.error("Remote avatar rebuild pose failed",remote.id,error);
-    replacement.pose=makeDefaultPose();
-    replacement.sneakPose=makeDefaultSneakPose();
-    replacement.sneaking=false;
-    applyPoseTransforms(replacement);
-    setAvatarLook(replacement,remote.yaw,remote.bodyYaw,remote.pitch);
-  }
+  applyPoseTransforms(replacement);
+  updateAvatarHeldBlock(replacement,remote.heldBlock);
+  replacement.root.position.set(remote.x,remote.y,remote.z);
 
-  if(oldBubble){
-    if(old?.root)old.root.remove(oldBubble.sprite);
-    replacement.chatBubble=oldBubble;
-    replacement.root.add(oldBubble.sprite);
-    old.chatBubble=null;
-  }
+  setAvatarLook(
+    replacement,
+    remote.yaw,
+    remote.bodyYaw,
+    remote.pitch
+  );
+
+  replacement.root.visible=old.root.visible;
 
   remote.avatar=replacement;
   scene.add(replacement.root);
-  if(old?.root)scene.remove(old.root);
-  if(old?.texture)old.texture.dispose();
+  scene.remove(old.root);
+  old.texture.dispose();
 
-  if(oldRagdoll){
-    const oldRagdollState=oldRagdoll;
-    const force=remote.ragdollData?.active&&Array.isArray(remote.ragdollData.velocity)
-      ?remote.ragdollData.velocity
-      :[0,0,0];
-    startRagdoll(replacement,force,remote.ragdollData?.hitPoint||null);
-
-    const nextRagdoll=replacement.ragdoll;
-    if(nextRagdoll){
-      for(const key of PART_KEYS){
-        const previous=oldRagdollState.bodies[key];
-        const next=nextRagdoll.bodies[key];
-        if(!previous||!next)continue;
-        next.position.copy(previous.position);
-        next.quaternion.copy(previous.quaternion);
-        next.velocity.copy(previous.velocity);
-        next.angularVelocity.copy(previous.angularVelocity);
-        next.grounded=!!previous.grounded;
-        next.sleeping=!!previous.sleeping;
-      }
-      nextRagdoll.age=oldRagdollState.age;
-      nextRagdoll.sleeping=!!oldRagdollState.sleeping;
-      nextRagdoll.quietTime=oldRagdollState.quietTime||0;
-      nextRagdoll.id=oldRagdollState.id;
-      nextRagdoll.hitPlayers=new Set(oldRagdollState.hitPlayers||[]);
-      nextRagdoll.hitPoint=oldRagdollState.hitPoint?.clone?.()||null;
-      nextRagdoll.wakeRequested=!!oldRagdollState.wakeRequested;
-      nextRagdoll.groundedTime=oldRagdollState.groundedTime||0;
-      nextRagdoll.predicted=!!oldRagdollState.predicted;
-      for(const key of PART_KEYS)nextRagdoll.bodies[key].sleeping=!!oldRagdollState.bodies[key]?.sleeping;
-      if(remote.ragdollData?.active){
-        const parts=remote.ragdollData.parts||{};
-        for(const key of PART_KEYS){
-          const entry=parts[key];
-          const body=nextRagdoll.bodies[key];
-          if(!entry||!body||!Array.isArray(entry.p)||!Array.isArray(entry.q))continue;
-          body.position.fromArray(entry.p);
-          body.quaternion.fromArray(entry.q).normalize();
-          if(Array.isArray(entry.v))body.velocity.fromArray(entry.v);
-          if(Array.isArray(entry.w))body.angularVelocity.fromArray(entry.w);
-        }
-      }
-      nextRagdoll.local=false;
-      nextRagdoll.remote=true;
-      applyRagdollRootPosition(replacement,nextRagdoll);
-      syncRagdollTransforms(replacement,nextRagdoll);
-    }
-  }else if(remote.ragdollData?.active){
-    applyRemoteRagdollData(remote,remote.ragdollData);
+  if(old.chatBubble){
+    old.chatBubble.texture.dispose();
+    old.chatBubble.material.dispose();
   }
 
-  updateAvatarVisibility(replacement,false);
-  return replacement;
+  if(remote.ragdollData?.active)applyRemoteRagdollData(remote,remote.ragdollData);
 }
-function addRemotePlayer(id,data){
-  if(remotePlayers.has(id))return remotePlayers.get(id);
-  if(!data||typeof data!=="object"||Array.isArray(data))return null;
 
-  const pose=normalizePose(data.pose);
-  const sneakPose=normalizePose(data.sneakPose||makeDefaultSneakPose());
+function addRemotePlayer(id,data){
+  if(remotePlayers.has(id))return;
+
   const remote={
     id,
-    name:String(data.name||"Player").slice(0,16),
+    name:String(data.name||"Player"),
     slim:!!data.slim,
     legacy:false,
     skinCanvas:null,
@@ -2519,161 +2389,99 @@ function addRemotePlayer(id,data){
     moving:0,
     walkTime:0,
     sneaking:!!data.sneak,
-    pose,
-    sneakPose,
-    poseText:JSON.stringify({pose,sneakPose}),
+    pose:normalizePose(data.pose),
+    poseText:JSON.stringify(normalizePose(data.pose)),
     heldBlock:typeof data.heldBlock==="string"?data.heldBlock:null,
     ragdollData:null,
-    ragdollPredictionUntil:0,
-    ragdollDataUpdatedAt:0,
     lastHitEventId:"",
-    lastSwingEventId:"",
     skinStop:null,
     avatar:null
   };
 
-  try{
-    remote.avatar=createAvatar(
-      remote.name,
-      createDefaultSkin(),
-      remote.slim,
-      false
-    );
-    if(!remote.avatar?.root)throw new Error("Avatar root was not created");
-    remoteLoadErrors.delete(id);
-    remote.avatar.uid=id;
-    remote.avatar.root.position.set(remote.x,remote.y,remote.z);
-    remote.avatar.root.rotation.y=remote.bodyYaw;
-    remote.avatar.root.visible=true;
-    scene.add(remote.avatar.root);
-    remotePlayers.set(id,remote);
-  }catch(error){
-    if(remote.avatar?.root)scene.remove(remote.avatar.root);
-    if(remote.avatar?.texture)remote.avatar.texture.dispose();
-    remotePlayers.delete(id);
-    remoteLoadErrors.set(id,error?.stack||error?.message||String(error));
-    console.error("Remote player avatar creation failed",id,error);
-    return null;
-  }
+  remote.avatar=createAvatar(
+    remote.name,
+    createDefaultSkin(),
+    remote.slim,
+    false
+  );
+  remote.avatar.uid=id;
 
-  try{
-    remote.avatar.pose=cloneData(remote.pose);
-    remote.avatar.sneakPose=cloneData(remote.sneakPose);
-    remote.avatar.sneaking=remote.sneaking;
-    applyPoseTransforms(remote.avatar);
-    setAvatarLook(remote.avatar,remote.yaw,remote.bodyYaw,remote.pitch);
-  }catch(error){
-    console.error("Remote player pose initialization failed",id,error);
-    remote.avatar.pose=makeDefaultPose();
-    remote.avatar.sneakPose=makeDefaultSneakPose();
-    remote.avatar.sneaking=false;
-    try{
-      applyPoseTransforms(remote.avatar);
-      setAvatarLook(remote.avatar,remote.yaw,remote.bodyYaw,remote.pitch);
-    }catch(fallbackError){
-      console.error("Remote player default pose failed",id,fallbackError);
-    }
-  }
+  remote.avatar.pose=cloneData(remote.pose);
+  remote.avatar.sneaking=remote.sneaking;
 
-  try{
-    updateAvatarHeldBlock(remote.avatar,remote.heldBlock);
-  }catch(error){
-    console.warn("Remote held item initialization failed",id,error);
-  }
+  applyPoseTransforms(remote.avatar);
+  updateAvatarHeldBlock(remote.avatar,remote.heldBlock);
 
-  try{
-    if(data.ragdoll)applyRemoteRagdollData(remote,data.ragdoll);
-  }catch(error){
-    console.warn("Remote ragdoll initialization failed",id,error);
-  }
+  remote.avatar.root.position.set(remote.x,remote.y,remote.z);
 
-  try{
-    processRemoteSwingEvent(remote,data.swingEvent);
-  }catch(error){
-    console.warn("Remote swing initialization failed",id,error);
-  }
+  setAvatarLook(
+    remote.avatar,
+    remote.yaw,
+    remote.bodyYaw,
+    remote.pitch
+  );
 
-  try{
-    processRemoteHitEvent(remote,data.hitEvent);
-  }catch(error){
-    console.warn("Remote hit initialization failed",id,error);
-  }
+  scene.add(remote.avatar.root);
+  remotePlayers.set(id,remote);
+  applyRemoteRagdollData(remote,data.ragdoll);
+  processRemoteHitEvent(remote,data.hitEvent);
 
   const pending=pendingChatBubbles.get(id);
   if(pending&&pending.expires>performance.now()){
-    try{createChatBubble(remote.avatar,pending.text);}catch(error){console.warn("Pending chat bubble failed",id,error);}
+    createChatBubble(remote.avatar,pending.text);
     pendingChatBubbles.delete(id);
   }
 
-  try{
-    remote.skinStop=onValue(
-      ref(refs.db,`${WORLD_PATH}/skins/${id}`),
-      async snapshot=>{
-        const skin=snapshot.val();
-        if(!skin?.image)return;
+  remote.skinStop=onValue(
+    ref(refs.db,`${WORLD_PATH}/skins/${id}`),
+    async snapshot=>{
+      const skin=snapshot.val();
+      if(!skin?.image)return;
 
-        try{
-          const result=await imageFromData(skin.image);
-          if(remotePlayers.get(id)!==remote)return;
+      try{
+        const result=await imageFromData(skin.image);
+        if(!remotePlayers.has(id))return;
 
-          remote.skinCanvas=result.canvas;
-          remote.legacy=!!skin.legacy;
+        remote.skinCanvas=result.canvas;
+        remote.legacy=!!skin.legacy;
 
-          if(typeof skin.slim==="boolean"){
-            remote.slim=skin.slim;
-          }else{
-            remote.slim=result.legacy?false:detectSlimSkin(result.canvas);
-          }
-
-          rebuildRemoteAvatar(remote);
-
-          const pendingBubble=pendingChatBubbles.get(id);
-          if(pendingBubble&&pendingBubble.expires>performance.now()){
-            createChatBubble(remote.avatar,pendingBubble.text);
-            pendingChatBubbles.delete(id);
-          }
-        }catch(error){
-          console.warn("Player skin failed",id,error);
+        if(typeof skin.slim==="boolean"){
+          remote.slim=skin.slim;
+        }else{
+          remote.slim=result.legacy?false:detectSlimSkin(result.canvas);
         }
-      },
-      error=>console.warn("Player skin listener failed",id,error)
-    );
-  }catch(error){
-    console.warn("Player skin listener could not start",id,error);
-  }
 
-  return remote;
+        rebuildRemoteAvatar(remote);
+
+        const pendingBubble=pendingChatBubbles.get(id);
+        if(pendingBubble&&pendingBubble.expires>performance.now()){
+          createChatBubble(remote.avatar,pendingBubble.text);
+          pendingChatBubbles.delete(id);
+        }
+      }catch(error){
+        console.warn("Player skin failed",error);
+      }
+    }
+  );
 }
+
 function removeRemotePlayer(id){
   const remote=remotePlayers.get(id);
-  if(!remote){
-    pendingChatBubbles.delete(id);
-    knownPlayers.delete(id);
-    return;
+  if(!remote)return;
+
+  if(remote.skinStop)remote.skinStop();
+
+  if(remote.avatar.chatBubble){
+    remote.avatar.chatBubble.texture.dispose();
+    remote.avatar.chatBubble.material.dispose();
   }
 
+  scene.remove(remote.avatar.root);
+  remote.avatar.texture.dispose();
   remotePlayers.delete(id);
-  remoteLoadErrors.delete(id);
-  knownPlayers.delete(id);
-
-  if(remote.skinStop){
-    try{remote.skinStop();}catch(error){console.warn("Player skin listener cleanup failed",id,error);}
-    remote.skinStop=null;
-  }
-
-  const avatar=remote.avatar;
-  if(avatar){
-    if(avatar.chatBubble){
-      avatar.chatBubble.texture.dispose();
-      avatar.chatBubble.material.dispose();
-      avatar.chatBubble=null;
-    }
-    if(avatar.root)scene.remove(avatar.root);
-    if(avatar.texture)avatar.texture.dispose();
-  }
-
   pendingChatBubbles.delete(id);
 }
+
 function addChatMessage(name,text,isSystem=false){
   const line=document.createElement("div");
   line.className=isSystem?"chatline system":"chatline";
@@ -2755,84 +2563,61 @@ async function cleanOldChat(){
   }
 }
 
-function updateOnlinePlayerCount(){
-  const selfCount=state.started?1:0;
-  const loaded=remotePlayers.size;
-  const total=playersSnapshotCount+selfCount;
-  const failed=Math.max(0,playersSnapshotCount-loaded);
-  const suffix=failed>0?` / 読込失敗: ${failed}`:` / 読込: ${loaded}`;
-  $("onlineCount").textContent=`オンライン: ${total}${suffix}`;
-  const firstError=remoteLoadErrors.values().next().value;
-  $("onlineCount").title=firstError?String(firstError).slice(0,1200):"";
-}
-
 function setupPlayers(){
   if(playersUpdateStop){
     playersUpdateStop();
     playersUpdateStop=null;
   }
 
-  playersSnapshotReady=false;
-  playersSnapshotCount=0;
-
   playersUpdateStop=onValue(refs.players,snapshot=>{
     const currentIds=new Set();
     let count=0;
 
     snapshot.forEach(child=>{
-      const id=child.key;
-      const data=child.val();
-      if(!id||id===state.uid||!data||typeof data!=="object"||Array.isArray(data))return;
-
-      currentIds.add(id);
       count++;
 
+      const id=child.key;
+      const data=child.val();
+
+      if(id===state.uid)return;
+
+      currentIds.add(id);
+
       const existing=remotePlayers.get(id);
-      try{
-        if(existing?.avatar?.root){
-          updateRemoteData(existing,data);
-        }else{
-          if(existing)removeRemotePlayer(id);
-          const created=addRemotePlayer(id,data);
-          if(!created)console.error("Remote player avatar was not created",id);
-        }
-      }catch(error){
-        console.error("Remote player load failed",id,error);
-        const current=remotePlayers.get(id);
-        if(!current?.avatar?.root){
-          removeRemotePlayer(id);
-          try{
-            addRemotePlayer(id,data);
-          }catch(retryError){
-            console.error("Remote player recovery failed",id,retryError);
-          }
-        }
+
+      if(existing){
+        updateRemoteData(existing,data);
+      }else{
+        addRemotePlayer(id,data);
       }
     });
 
-    const departed=[...knownPlayers].filter(id=>!currentIds.has(id));
-    const departedNames=new Map(departed.map(id=>[id,remotePlayers.get(id)?.name||"Player"]));
+    for(const id of [...knownPlayers]){
+      if(!currentIds.has(id)){
+        const oldRemote=remotePlayers.get(id);
+        const oldName=oldRemote?.name||"Player";
 
-    for(const id of [...remotePlayers.keys()]){
-      if(!currentIds.has(id))removeRemotePlayer(id);
+        knownPlayers.delete(id);
+        removeRemotePlayer(id);
+
+        const leaders=[...knownPlayers,state.uid].filter(Boolean).sort();
+
+        if(leaders[0]===state.uid){
+          sendChat(`${oldName} が退出しました`,true);
+        }
+      }
     }
 
     knownPlayers.clear();
     for(const id of currentIds)knownPlayers.add(id);
 
-    for(const id of departed){
-      const leaders=[...knownPlayers,state.uid].filter(Boolean).sort();
-      if(leaders[0]===state.uid)sendChat(`${departedNames.get(id)||"Player"} が退出しました`,true);
-    }
-
-    playersSnapshotReady=true;
-    playersSnapshotCount=count;
-    updateOnlinePlayerCount();
+    $("onlineCount").textContent=`オンライン: ${count}`;
   },error=>{
-    console.error("Player list sync failed",error);
-    $("onlineCount").textContent="オンライン同期エラー";
+    console.warn("Player list sync failed",error);
+    $("onlineCount").textContent="オンライン: --";
   });
 }
+
 function safeNameKey(name){
   return encodeURIComponent(name.toLowerCase());
 }
@@ -2923,22 +2708,21 @@ async function changePlayerName(requested){
 const RAGDOLL_SYNC_INTERVAL=70;
 const RAGDOLL_GRAVITY=19.6;
 const RAGDOLL_JOINTS=[
-  ["body","head",[0,0,0],[0,0,0]],
-  ["body","rightArm",[-4/16,0,0],[1/16,2/16,0]],
-  ["body","leftArm",[4/16,0,0],[-1/16,2/16,0]],
-  ["body","rightLeg",[-1.9/16,-12/16,0],[0,0,0]],
-  ["body","leftLeg",[1.9/16,-12/16,0],[0,0,0]]
+  ["body","head"],
+  ["body","rightArm"],
+  ["body","leftArm"],
+  ["body","rightLeg"],
+  ["body","leftLeg"]
 ];
 const RAGDOLL_MASS={head:.8,body:2.4,rightArm:.62,leftArm:.62,rightLeg:.95,leftLeg:.95};
 const RAGDOLL_PART_CENTER={
   head:[0,4/16,0],
   body:[0,-6/16,0],
-  rightArm:[-2/16,-2/16,0],
-  leftArm:[2/16,-2/16,0],
+  rightArm:[0,-6/16,0],
+  leftArm:[0,-6/16,0],
   rightLeg:[0,-6/16,0],
   leftLeg:[0,-6/16,0]
 };
-const RAGDOLL_CONNECTED_PAIRS=new Set(RAGDOLL_JOINTS.map(([a,b])=>[a,b].sort().join(":")));
 
 function getAvatarHitboxes(avatar){
   if(!avatar?.parts)return [];
@@ -3028,46 +2812,13 @@ function collidesWithPlayersAt(x,y,z){
 function getPlayerHitMeshes(){
   const meshes=[];
   for(const remote of remotePlayers.values()){
-    const avatar=remote.avatar;
-    if(!avatar?.root||avatar.root.visible===false)continue;
-    avatar.root.updateWorldMatrix(true,true);
-    for(const key of PART_KEYS){
-      const part=avatar.parts?.[key];
-      if(!part)continue;
-      part.traverse(object=>{
-        if(!object.isMesh)return;
-        object.userData.hitboxPart=key;
-        object.userData.avatarRef=avatar;
-        meshes.push(object);
+    if(remote.avatar?.root){
+      remote.avatar.root.traverse(object=>{
+        if(object.isMesh&&object.userData.hitboxPart)meshes.push(object);
       });
     }
   }
   return meshes;
-}
-
-function findAvatarRayBoxHit(ray,maxDistance){
-  let best=null;
-  for(const remote of remotePlayers.values()){
-    const avatar=remote.avatar;
-    if(!avatar?.root||avatar.root.visible===false)continue;
-    const hitboxes=getAvatarHitboxes(avatar);
-    for(const hitbox of hitboxes){
-      const point=ray.intersectBox(hitbox.box,new THREE.Vector3());
-      if(!point)continue;
-      const distance=camera.position.distanceTo(point);
-      if(distance>maxDistance||distance<0)continue;
-      if(!best||distance<best.distance){
-        const part=avatar.parts?.[hitbox.part];
-        let mesh=null;
-        part?.traverse(object=>{
-          if(!mesh&&object.isMesh)mesh=object;
-        });
-        if(!mesh)continue;
-        best={object:mesh,point,distance,face:null};
-      }
-    }
-  }
-  return best;
 }
 
 function createHitId(){
@@ -3103,12 +2854,11 @@ function createRagdollBodies(avatar,impulse,hitPoint){
     const position=part.getWorldPosition(new THREE.Vector3());
     const quaternion=part.getWorldQuaternion(new THREE.Quaternion()).normalize();
     const mass=RAGDOLL_MASS[key]||1;
-    const localCenterOffset=part.userData.physicsCenterOffset||RAGDOLL_PART_CENTER[key]||[0,0,0];
-    const centerOffset=localCenterOffset.map((value,index)=>
+    const centerOffset=(RAGDOLL_PART_CENTER[key]||[0,0,0]).map((value,index)=>
       value*(part.scale.getComponent(index)||1)*avatar.root.scale.getComponent(index)
     );
     const center=position.clone().add(new THREE.Vector3(...centerOffset).applyQuaternion(quaternion));
-    initial[key]={part,position,center,centerOffset,quaternion,mass};
+    initial[key]={part,position,center,quaternion,mass};
     weightedCenter.addScaledVector(center,mass);
     totalMass+=mass;
   }
@@ -3129,7 +2879,9 @@ function createRagdollBodies(avatar,impulse,hitPoint){
       const skinSeamInset=(1/32)*partScale*rootScale;
       return Math.max(.025,raw-skinSeamInset);
     });
-    const offset=item.centerOffset;
+    const offset=(RAGDOLL_PART_CENTER[key]||[0,0,0]).map((value,index)=>
+      value*(part.scale.getComponent(index)||1)*avatar.root.scale.getComponent(index)
+    );
     const lever=item.center.clone().sub(weightedCenter);
     const impactDistance=item.center.distanceTo(impactPoint);
     const localImpact=THREE.MathUtils.clamp(Math.exp(-impactDistance/.72),.08,1);
@@ -3252,7 +3004,7 @@ function getRagdollJointAnchor(body,local){
 
 function solveRagdollJoints(ragdoll,dt){
   const bodies=ragdoll.bodies;
-  for(let iteration=0;iteration<8;iteration++){
+  for(let iteration=0;iteration<5;iteration++){
     for(const joint of ragdoll.joints){
       const a=bodies[joint.a];
       const b=bodies[joint.b];
@@ -3260,26 +3012,17 @@ function solveRagdollJoints(ragdoll,dt){
       const anchorB=getRagdollJointAnchor(b,joint.anchorB);
       const error=anchorB.sub(anchorA);
       const distance=error.length();
-      if(distance<.0005)continue;
-      const inverseMass=a.invMass+b.invMass;
-      const correction=error.multiplyScalar(Math.min(distance,.12)*.36/Math.max(distance,.0001));
-      a.position.addScaledVector(correction,a.invMass/Math.max(inverseMass,.001));
-      b.position.addScaledVector(correction,-b.invMass/Math.max(inverseMass,.001));
+      if(distance<.0001)continue;
+      const invMass=a.invMass+b.invMass;
+      const correction=error.multiplyScalar(.72/Math.max(invMass,.001));
+      a.position.addScaledVector(correction,a.invMass);
+      b.position.addScaledVector(correction,-b.invMass);
+      if(iteration===0&&dt>0){
+        const velocityCorrection=correction.multiplyScalar(.12/Math.max(dt,.001));
+        a.velocity.addScaledVector(velocityCorrection,a.invMass);
+        b.velocity.addScaledVector(velocityCorrection,-b.invMass);
+      }
     }
-  }
-  for(const joint of ragdoll.joints){
-    const a=bodies[joint.a];
-    const b=bodies[joint.b];
-    const anchorA=getRagdollJointAnchor(a,joint.anchorA);
-    const anchorB=getRagdollJointAnchor(b,joint.anchorB);
-    const offsetA=anchorA.clone().sub(a.position);
-    const offsetB=anchorB.clone().sub(b.position);
-    const velocityA=a.velocity.clone().add(a.angularVelocity.clone().cross(offsetA));
-    const velocityB=b.velocity.clone().add(b.angularVelocity.clone().cross(offsetB));
-    const inverseMass=a.invMass+b.invMass;
-    const velocityCorrection=velocityB.sub(velocityA).multiplyScalar(.16/Math.max(inverseMass,.001));
-    a.velocity.addScaledVector(velocityCorrection,a.invMass);
-    b.velocity.addScaledVector(velocityCorrection,-b.invMass);
   }
 }
 
@@ -3316,9 +3059,9 @@ function resolveRagdollWorld(avatar,ragdoll){
         body.grounded=true;
         reflectRagdollBody(body,new THREE.Vector3(0,1,0),.08,.68,new THREE.Vector3(body.position.x,0,body.position.z));
         if(Math.abs(body.velocity.y)<.95)body.velocity.y=0;
-        body.velocity.x*=.78;
-        body.velocity.z*=.78;
-        body.angularVelocity.multiplyScalar(.72);
+        body.velocity.x*=.94;
+        body.velocity.z*=.94;
+        body.angularVelocity.multiplyScalar(.94);
         box=bodyAABB(body);
       }
 
@@ -3373,7 +3116,6 @@ function resolveRagdollSelfCollisions(avatar,ragdoll){
       for(let j=i+1;j<PART_KEYS.length;j++){
         const keyA=PART_KEYS[i];
         const keyB=PART_KEYS[j];
-        if(RAGDOLL_CONNECTED_PAIRS.has([keyA,keyB].sort().join(":")))continue;
         const a=bodies[keyA];
         const b=bodies[keyB];
         const contact=intersectRagdollOBB(getRagdollOBB(a),getRagdollOBB(b));
@@ -3410,50 +3152,11 @@ function applyRagdollRootPosition(avatar,ragdoll){
     player.y=avatar.root.position.y;
     player.z=avatar.root.position.z;
     player.vy=torso.velocity.y;
-  }else{
-    const remote=avatar.uid?remotePlayers.get(avatar.uid):null;
-    if(remote){
-      remote.x=avatar.root.position.x;
-      remote.y=avatar.root.position.y;
-      remote.z=avatar.root.position.z;
-    }
   }
-}
-
-function applyImpulseToRagdoll(avatar,impulse=[0,5,0],hitPoint=null){
-  const ragdoll=avatar?.ragdoll;
-  if(!ragdoll?.active)return false;
-  const force=new THREE.Vector3(
-    THREE.MathUtils.clamp(Number(impulse[0])||0,-24,24),
-    THREE.MathUtils.clamp(Number(impulse[1])||0,-24,24),
-    THREE.MathUtils.clamp(Number(impulse[2])||0,-24,24)
-  );
-  const point=hitPoint?new THREE.Vector3(...(Array.isArray(hitPoint)?hitPoint:hitPoint.toArray())):ragdoll.bodies.body.position.clone();
-  for(const key of PART_KEYS){
-    const body=ragdoll.bodies[key];
-    const center=body.position.clone().add(new THREE.Vector3(...body.centerOffset).applyQuaternion(body.quaternion));
-    const lever=center.clone().sub(point);
-    const weight=THREE.MathUtils.clamp(Math.exp(-lever.length()/.82),.12,1);
-    body.sleeping=false;
-    body.velocity.addScaledVector(force,(.18+.48*weight)/Math.max(body.mass,.35));
-    body.angularVelocity.addScaledVector(lever.clone().cross(force),.035/Math.max(body.mass,.35));
-    clampVectorLength(body.velocity,18);
-    clampVectorLength(body.angularVelocity,12);
-  }
-  ragdoll.sleeping=false;
-  ragdoll.quietTime=0;
-  ragdoll.groundedTime=0;
-  ragdoll.hitPoint=point;
-  if(avatar===localAvatar){
-    state.ragdollNetworkTime=0;
-    syncPlayer(true);
-  }
-  return true;
 }
 
 function startRagdoll(avatar,impulse=[0,5,0],hitPoint=null){
-  if(!avatar)return false;
-  if(avatar.ragdoll?.active)return applyImpulseToRagdoll(avatar,impulse,hitPoint);
+  if(!avatar||avatar.ragdoll?.active)return false;
   const force=Array.isArray(impulse)?impulse:[0,5,0];
   const safeForce=force.slice(0,3).map(value=>THREE.MathUtils.clamp(Number(value)||0,-24,24));
   while(safeForce.length<3)safeForce.push(0);
@@ -3464,18 +3167,16 @@ function startRagdoll(avatar,impulse=[0,5,0],hitPoint=null){
     avatar.upperBody.position.z*avatar.root.scale.z
   );
   const physical=createRagdollBodies(avatar,safeForce,point);
-  const scaledJoints=RAGDOLL_JOINTS.map(([a,b,anchorA,anchorB])=>({
-    a,
-    b,
-    anchorA:new THREE.Vector3(...anchorA).multiply(avatar.parts[a].scale).multiply(avatar.root.scale),
-    anchorB:new THREE.Vector3(...anchorB).multiply(avatar.parts[b].scale).multiply(avatar.root.scale)
-  }));
+  const scaledJoints=RAGDOLL_JOINTS.map(([a,b])=>{
+    const bodyA=physical.bodies[a];
+    const bodyB=physical.bodies[b];
+    const anchorA=bodyB.position.clone().sub(bodyA.position).applyQuaternion(bodyA.quaternion.clone().invert());
+    return {a,b,anchorA,anchorB:new THREE.Vector3()};
+  });
   avatar.ragdoll={
     active:true,
     local:avatar===localAvatar,
     age:0,
-    sleeping:false,
-    quietTime:0,
     id:createHitId(),
     hitPlayers:new Set(),
     bodies:physical.bodies,
@@ -3487,7 +3188,7 @@ function startRagdoll(avatar,impulse=[0,5,0],hitPoint=null){
     groundedTime:0,
     remote:false
   };
-  updateAvatarVisibility(avatar,avatar===localAvatar);
+  avatar.root.visible=true;
   applyRagdollRootPosition(avatar,avatar.ragdoll);
   syncRagdollTransforms(avatar,avatar.ragdoll);
   if(avatar===localAvatar){
@@ -3538,7 +3239,7 @@ function endRagdoll(avatar,send=true,jump=false){
     player.vy=jump?8.2:0;
     player.onGround=!jump;
     player.moving=0;
-    updateAvatarVisibility(avatar,true);
+    avatar.root.visible=state.viewMode!=="first";
     if(firstPersonHands)firstPersonHands.visible=state.viewMode==="first";
     if(jump)keys.delete("Space");
     if(send)syncPlayer(true);
@@ -3557,30 +3258,12 @@ function applyRemoteRagdollData(remote,data){
     if(!remote.avatar.ragdoll?.active)startRagdoll(remote.avatar,velocity,data.hitPoint||null);
     remote.avatar.ragdoll.local=false;
     remote.avatar.ragdoll.remote=true;
-    remote.avatar.ragdoll.predicted=false;
-    remote.ragdollPredictionUntil=0;
-    remote.ragdollDataUpdatedAt=performance.now();
     remote.ragdollData=data;
   }else{
     const hadAuthoritativeRagdoll=!!remote.ragdollData?.active;
     remote.ragdollData=null;
-    remote.ragdollDataUpdatedAt=0;
-    if(hadAuthoritativeRagdoll&&remote.avatar.ragdoll){
-      endRagdoll(remote.avatar,false,false);
-      remote.ragdollPredictionUntil=0;
-    }
+    if(hadAuthoritativeRagdoll&&remote.avatar.ragdoll)endRagdoll(remote.avatar,false,false);
   }
-}
-
-function processRemoteSwingEvent(remote,event){
-  if(!remote||!event||typeof event.id!=="string"||remote.lastSwingEventId===event.id)return;
-  const at=Number(event.at)||0;
-  if(!at||Date.now()-at>8000||at-Date.now()>3000){
-    remote.lastSwingEventId=event.id;
-    return;
-  }
-  remote.lastSwingEventId=event.id;
-  remote.avatar.batSwingUntil=performance.now()+520;
 }
 
 function processRemoteHitEvent(remote,event){
@@ -3591,7 +3274,7 @@ function processRemoteHitEvent(remote,event){
     remote.lastHitEventId=event.id;
     return;
   }
-  if(event.kind==="bat")remote.avatar.batSwingUntil=Math.max(remote.avatar.batSwingUntil,performance.now()+520);
+  if(event.kind==="bat")remote.avatar.batSwingUntil=performance.now()+420;
   const targetUid=String(event.target||"");
   if(!targetUid)return;
   const target=targetUid===state.uid?localAvatar:remotePlayers.get(targetUid)?.avatar;
@@ -3599,63 +3282,31 @@ function processRemoteHitEvent(remote,event){
   remote.lastHitEventId=event.id;
   const impulse=Array.isArray(event.impulse)?event.impulse:[0,5,0];
   startRagdoll(target,impulse,event.hitPoint||null);
-  if(target!==localAvatar){
-    const targetRemote=remotePlayers.get(targetUid);
-    if(targetRemote?.avatar===target&&target.ragdoll){
-      target.ragdoll.predicted=true;
-      targetRemote.ragdollPredictionUntil=performance.now()+1800;
-    }
-  }
 }
 
-async function attackPlayerWithBat(){
+function attackPlayerWithBat(){
   if(!camera||!state.selectedBlock||state.selectedBlock!=="bat")return false;
   const now=performance.now();
   if(now<state.batSwingUntil)return true;
-  state.batSwingUntil=now+520;
-  state.swingEvent={id:createHitId(),at:Date.now()};
-  if(localAvatar)localAvatar.batSwingUntil=state.batSwingUntil;
-  syncPlayer(true);
-
-  if(remotePlayers.size===0){
-    if(!playersSnapshotReady){
-      toast("プレイヤー一覧を同期中です。少し待ってからもう一度攻撃してください");
-    }else if(playersSnapshotCount>0){
-      toast(`オンライン相手 ${playersSnapshotCount} 人のモデル読み込みに失敗しています`);
-    }else{
-      toast("オンラインの相手がいません");
-    }
-    return true;
-  }
-
   raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
   raycaster.near=0;
   raycaster.far=4.2;
   const meshes=getPlayerHitMeshes();
-  let hit=null;
-  if(meshes.length){
-    hit=raycaster.intersectObjects(meshes,false).find(item=>
-      item.object.userData.hitboxPart&&item.object.visible!==false
-    )||null;
-  }
-  if(!hit)hit=findAvatarRayBoxHit(raycaster.ray,4.2);
-
+  const hit=raycaster.intersectObjects(meshes,false).find(item=>
+    item.object.userData.hitboxPart&&item.object.visible!==false
+  );
   const blockHit=raycaster.intersectObjects(blockMeshList,false)[0];
+  state.batSwingUntil=now+520;
+  if(localAvatar)localAvatar.batSwingUntil=state.batSwingUntil;
   if(!hit||blockHit&&blockHit.distance<hit.distance){
-    if(remotePlayers.size===0){
-      toast("オンラインの相手を読み込めていません（読込0人）");
-    }else{
-      toast(`プレイヤーは${remotePlayers.size}人読み込み済みですが、照準内にいません`);
-    }
+    toast("バットが届く範囲にプレイヤーがいません");
     return true;
   }
-
   const targetAvatar=findAvatarForMesh(hit.object);
   if(!targetAvatar||targetAvatar.uid===state.uid){
-    toast("攻撃対象のプレイヤー情報が不完全です");
+    toast("攻撃対象が見つかりません");
     return true;
   }
-
   const direction=camera.getWorldDirection(new THREE.Vector3()).normalize();
   const contact=hit.point.clone();
   const targetCenter=targetAvatar.root.position.clone().add(new THREE.Vector3(0,.92,0));
@@ -3689,7 +3340,6 @@ function performPrimaryAction(){
 
 function resolveRagdollAvatarPair(source,candidate){
   if(!source?.ragdoll?.active||!candidate?.ragdoll?.active)return;
-  if(source.ragdoll.sleeping&&candidate.ragdoll.sleeping)return;
   const bodiesA=source.ragdoll.bodies;
   const bodiesB=candidate.ragdoll.bodies;
   for(let pass=0;pass<2;pass++){
@@ -3699,16 +3349,6 @@ function resolveRagdollAvatarPair(source,candidate){
         const bodyB=bodiesB[keyB];
         const contact=intersectRagdollOBB(getRagdollOBB(bodyA),getRagdollOBB(bodyB));
         if(!contact)continue;
-        if(source.ragdoll.sleeping||candidate.ragdoll.sleeping){
-          source.ragdoll.sleeping=false;
-          candidate.ragdoll.sleeping=false;
-          for(const key of PART_KEYS){
-            source.ragdoll.bodies[key].sleeping=false;
-            candidate.ragdoll.bodies[key].sleeping=false;
-          }
-        }
-        bodyA.sleeping=false;
-        bodyB.sleeping=false;
         const normal=contact.normal;
         const inverseMass=bodyA.invMass+bodyB.invMass;
         bodyA.position.addScaledVector(normal,(contact.penetration+.002)*bodyA.invMass/inverseMass);
@@ -3775,10 +3415,9 @@ function checkRagdollPlayerCollisions(source){
 }
 
 function integrateRagdollBody(body,dt){
-  if(body.sleeping)return;
   body.velocity.y-=RAGDOLL_GRAVITY*dt;
-  body.velocity.multiplyScalar(Math.exp(-2.2*dt));
-  body.angularVelocity.multiplyScalar(Math.exp(-3.6*dt));
+  body.velocity.multiplyScalar(Math.exp(-.035*dt));
+  body.angularVelocity.multiplyScalar(Math.exp(-.24*dt));
   body.position.addScaledVector(body.velocity,dt);
   const angularSpeed=body.angularVelocity.length();
   if(angularSpeed>.0001){
@@ -3787,63 +3426,22 @@ function integrateRagdollBody(body,dt){
   }
 }
 
-function getRagdollJointError(ragdoll){
-  let maximum=0;
-  for(const joint of ragdoll.joints){
-    const a=ragdoll.bodies[joint.a];
-    const b=ragdoll.bodies[joint.b];
-    const pointA=getRagdollJointAnchor(a,joint.anchorA);
-    const pointB=getRagdollJointAnchor(b,joint.anchorB);
-    maximum=Math.max(maximum,pointA.distanceTo(pointB));
-  }
-  return maximum;
-}
-
 function updateRagdollAvatar(avatar,dt){
   const ragdoll=avatar?.ragdoll;
   if(!ragdoll?.active||!ragdoll.local)return;
   ragdoll.age+=dt;
   if(keys.has("Space"))ragdoll.wakeRequested=true;
-
-  if(!ragdoll.sleeping){
-    const stepCount=Math.max(1,Math.min(4,Math.ceil(dt/(1/60))));
-    const step=dt/stepCount;
-    for(let stepIndex=0;stepIndex<stepCount;stepIndex++){
-      for(const key of PART_KEYS)integrateRagdollBody(ragdoll.bodies[key],step);
-      solveRagdollJoints(ragdoll,step);
-      syncRagdollTransforms(avatar,ragdoll);
-      resolveRagdollWorld(avatar,ragdoll);
-      resolveRagdollSelfCollisions(avatar,ragdoll);
-    }
-
-    const grounded=PART_KEYS.some(key=>ragdoll.bodies[key].grounded);
-    ragdoll.groundedTime=grounded?ragdoll.groundedTime+dt:0;
-    let maxSpeed=0;
-    let maxSpin=0;
-    for(const key of PART_KEYS){
-      const body=ragdoll.bodies[key];
-      maxSpeed=Math.max(maxSpeed,body.velocity.length());
-      maxSpin=Math.max(maxSpin,body.angularVelocity.length());
-    }
-    if(grounded&&ragdoll.groundedTime>.45&&maxSpeed<.42&&maxSpin<.72&&getRagdollJointError(ragdoll)<.065){
-      ragdoll.quietTime+=dt;
-    }else{
-      ragdoll.quietTime=0;
-    }
-    const settled=ragdoll.quietTime>.28;
-    const groundedFallback=grounded&&ragdoll.groundedTime>2.1&&maxSpeed<1.15&&maxSpin<2.8;
-    const longFallFallback=grounded&&ragdoll.age>5.5&&ragdoll.groundedTime>.8;
-    if(settled||groundedFallback||longFallFallback){
-      ragdoll.sleeping=true;
-      for(const key of PART_KEYS){
-        ragdoll.bodies[key].velocity.set(0,0,0);
-        ragdoll.bodies[key].angularVelocity.set(0,0,0);
-        ragdoll.bodies[key].sleeping=true;
-      }
-    }
+  const stepCount=Math.max(1,Math.min(4,Math.ceil(dt/(1/60))));
+  const step=dt/stepCount;
+  for(let stepIndex=0;stepIndex<stepCount;stepIndex++){
+    for(const key of PART_KEYS)integrateRagdollBody(ragdoll.bodies[key],step);
+    solveRagdollJoints(ragdoll,step);
+    syncRagdollTransforms(avatar,ragdoll);
+    resolveRagdollWorld(avatar,ragdoll);
+    resolveRagdollSelfCollisions(avatar,ragdoll);
   }
-
   const grounded=PART_KEYS.some(key=>ragdoll.bodies[key].grounded);
+  ragdoll.groundedTime=grounded?ragdoll.groundedTime+dt:0;
   applyRagdollRootPosition(avatar,ragdoll);
   syncRagdollTransforms(avatar,ragdoll);
   checkRagdollPlayerCollisions(avatar);
@@ -3854,24 +3452,9 @@ function updateRagdollAvatar(avatar,dt){
 }
 
 function updateRemoteRagdoll(remote,dt){
-  const avatar=remote?.avatar;
+  const avatar=remote.avatar;
   const ragdoll=avatar?.ragdoll;
   if(!ragdoll?.active)return;
-
-  if(
-    !remote.ragdollData?.active&&
-    ragdoll.predicted&&
-    remote.ragdollPredictionUntil>0&&
-    performance.now()>=remote.ragdollPredictionUntil
-  ){
-    remote.ragdollPredictionUntil=0;
-    endRagdoll(avatar,false,false);
-    remote.x=avatar.root.position.x;
-    remote.y=avatar.root.position.y;
-    remote.z=avatar.root.position.z;
-    return;
-  }
-
   if(remote.ragdollData?.active){
     const dataParts=remote.ragdollData.parts||{};
     const factor=1-Math.exp(-24*dt);
@@ -3879,45 +3462,32 @@ function updateRemoteRagdoll(remote,dt){
       const entry=dataParts[key];
       if(entry&&Array.isArray(entry.p)&&Array.isArray(entry.q)){
         const body=ragdoll.bodies[key];
-        if(!body)continue;
         body.position.lerp(new THREE.Vector3().fromArray(entry.p),factor);
         body.quaternion.slerp(new THREE.Quaternion().fromArray(entry.q).normalize(),factor);
         if(Array.isArray(entry.v))body.velocity.fromArray(entry.v);
         if(Array.isArray(entry.w))body.angularVelocity.fromArray(entry.w);
-      }else if(Array.isArray(entry)&&entry.length>=3&&avatar.parts[key]){
+      }else if(Array.isArray(entry)&&entry.length>=3){
         avatar.parts[key].rotation.set(Number(entry[0])||0,Number(entry[1])||0,Number(entry[2])||0);
       }
     }
-  }else if(!ragdoll.local&&!ragdoll.sleeping){
+    syncRagdollTransforms(avatar,ragdoll);
+  }else if(!ragdoll.local){
     const stepCount=Math.max(1,Math.min(4,Math.ceil(dt/(1/60))));
     const step=dt/stepCount;
     for(let stepIndex=0;stepIndex<stepCount;stepIndex++){
       for(const key of PART_KEYS)integrateRagdollBody(ragdoll.bodies[key],step);
       solveRagdollJoints(ragdoll,step);
+      syncRagdollTransforms(avatar,ragdoll);
       resolveRagdollWorld(avatar,ragdoll);
       resolveRagdollSelfCollisions(avatar,ragdoll);
     }
   }
-
-  applyRagdollRootPosition(avatar,ragdoll);
-  syncRagdollTransforms(avatar,ragdoll);
 }
 
 function updateAllRagdollCollisions(){
   if(localAvatar?.ragdoll?.active)checkRagdollPlayerCollisions(localAvatar);
   for(const remote of remotePlayers.values()){
     if(remote.avatar?.ragdoll?.active)checkRagdollPlayerCollisions(remote.avatar);
-  }
-  if(localAvatar?.ragdoll?.active){
-    applyRagdollRootPosition(localAvatar,localAvatar.ragdoll);
-    syncRagdollTransforms(localAvatar,localAvatar.ragdoll);
-  }
-  for(const remote of remotePlayers.values()){
-    const avatar=remote.avatar;
-    if(avatar?.ragdoll?.active){
-      applyRagdollRootPosition(avatar,avatar.ragdoll);
-      syncRagdollTransforms(avatar,avatar.ragdoll);
-    }
   }
 }
 
@@ -3933,10 +3503,8 @@ function makePlayerPayload(){
     slim:state.slim,
     sneak:getSneaking(),
     pose:cloneData(state.currentPose),
-    sneakPose:cloneData(state.sneakPose),
     heldBlock:state.selectedBlock||null,
     hitEvent:state.hitEvent,
-    swingEvent:state.swingEvent,
     ragdoll:localAvatar?.ragdoll?.active?{
       active:true,
       id:localAvatar.ragdoll.id,
@@ -3960,11 +3528,9 @@ function syncPlayer(force=false){
 
   const now=performance.now();
   const current=makePlayerPayload();
-  const poseText=JSON.stringify({pose:current.pose,sneakPose:current.sneakPose});
+  const poseText=JSON.stringify(current.pose);
   const ragdollText=JSON.stringify(current.ragdoll);
   const hitEventId=current.hitEvent?.id||"";
-  const swingEventId=current.swingEvent?.id||"";
-  const swingEventChanged=swingEventId!==(state.lastSentSwingEvent||"");
 
   let moved=false;
   let sneakChanged=false;
@@ -3996,7 +3562,7 @@ function syncPlayer(force=false){
     return;
   }
 
-  if(!force&&!moved&&!sneakChanged&&!poseChanged&&!heldChanged&&!ragdollChanged&&!hitEventChanged&&!swingEventChanged&&now-state.networkTime<1500)return;
+  if(!force&&!moved&&!sneakChanged&&!poseChanged&&!heldChanged&&!ragdollChanged&&!hitEventChanged&&now-state.networkTime<1500)return;
 
   if(
     !force&&
@@ -4006,7 +3572,6 @@ function syncPlayer(force=false){
     !heldChanged&&
     !ragdollChanged&&
     !hitEventChanged&&
-    !swingEventChanged&&
     now-state.poseNetworkTime<120
   ){
     return;
@@ -4016,15 +3581,12 @@ function syncPlayer(force=false){
     ...current,
     pose:cloneData(current.pose),
     ragdoll:cloneData(current.ragdoll),
-    hitEvent:cloneData(current.hitEvent),
-    swingEvent:cloneData(current.swingEvent)
+    hitEvent:cloneData(current.hitEvent)
   };
 
   state.lastSentPose=poseText;
   state.lastSentRagdoll=ragdollText;
-  saveStorage("voxel-sneak-pose",state.sneakPose);
   state.lastSentHitEvent=hitEventId;
-  state.lastSentSwingEvent=swingEventId;
   state.networkTime=now;
   if(poseChanged)state.poseNetworkTime=now;
   if(localAvatar?.ragdoll?.active)state.ragdollNetworkTime=now;
@@ -4249,7 +3811,7 @@ function updateViewUI(){
   $("mobileViewButton").textContent=viewModeName();
 
   if(firstPersonHands)firstPersonHands.visible=state.viewMode==="first"&&!localAvatar?.ragdoll?.active;
-  if(localAvatar)updateAvatarVisibility(localAvatar,true);
+  if(localAvatar)localAvatar.root.visible=state.viewMode!=="first"||!!localAvatar.ragdoll?.active;
 }
 
 function toggleView(){
@@ -4317,7 +3879,7 @@ function updateCamera(){
     localAvatar.root.position.set(player.x,player.y,player.z);
     localAvatar.sneaking=getSneaking();
     if(!localAvatar.ragdoll?.active)localAvatar.root.rotation.y=player.bodyYaw;
-    updateAvatarVisibility(localAvatar,true);
+    localAvatar.root.visible=state.viewMode!=="first"||!!localAvatar.ragdoll?.active;
   }
 
   if(firstPersonHands)firstPersonHands.visible=state.viewMode==="first"&&!localAvatar?.ragdoll?.active;
@@ -4544,9 +4106,6 @@ function updateLocalBody(){
 
 function updateRemotePlayers(dt){
   for(const remote of remotePlayers.values()){
-    const avatar=remote?.avatar;
-    if(!avatar?.root)continue;
-
     const oldX=remote.x;
     const oldZ=remote.z;
     const factor=1-Math.exp(-13*dt);
@@ -4565,16 +4124,14 @@ function updateRemotePlayers(dt){
     );
 
     remote.walkTime+=dt;
-    avatar.sneaking=remote.sneaking;
-    avatar.root.rotation.y=remote.bodyYaw;
-    updateAvatarVisibility(avatar,false);
-
-    if(avatar.ragdoll?.active){
+    remote.avatar.root.position.set(remote.x,remote.y,remote.z);
+    remote.avatar.sneaking=remote.sneaking;
+    remote.avatar.root.rotation.y=remote.bodyYaw;
+    if(remote.avatar.ragdoll?.active){
       updateRemoteRagdoll(remote,dt);
     }else{
-      avatar.root.position.set(remote.x,remote.y,remote.z);
-      setAvatarLook(avatar,remote.yaw,remote.bodyYaw,remote.pitch);
-      animateAvatar(avatar,remote.walkTime,remote.moving);
+      setAvatarLook(remote.avatar,remote.yaw,remote.bodyYaw,remote.pitch);
+      animateAvatar(remote.avatar,remote.walkTime,remote.moving);
     }
   }
   updateAllRagdollCollisions();
@@ -5056,7 +4613,7 @@ function updateSneakVisuals(){
   const sneak=getSneaking();
 
   if(localAvatar){
-    localAvatar.sneaking=state.poseMode?state.poseEditMode==="sneak":sneak;
+    localAvatar.sneaking=sneak;
     applyPoseTransforms(localAvatar);
     setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
   }
@@ -5065,68 +4622,6 @@ function updateSneakVisuals(){
   $("mobileSneak").classList.toggle("active",sneak);
 
   syncPlayer();
-}
-
-async function leaveWorld(){
-  if(!state.started)return;
-
-  state.paused=true;
-  state.started=false;
-  state.chatOpen=false;
-  state.inventoryOpen=false;
-  state.poseMode=false;
-  keys.clear();
-  state.touchMoveX=0;
-  state.touchMoveY=0;
-  state.touchSneak=false;
-
-  if(document.pointerLockElement)document.exitPointerLock();
-
-  try{
-    if(refs.player)await remove(refs.player);
-  }catch(error){
-    console.error("Player presence removal failed",error);
-  }
-
-  try{
-    if(refs.player)await onDisconnect(refs.player).cancel();
-  }catch(error){
-    console.warn("Player disconnect cleanup cancellation failed",error);
-  }
-
-  if(localAvatar){
-    if(localAvatar.chatBubble){
-      localAvatar.chatBubble.texture.dispose();
-      localAvatar.chatBubble.material.dispose();
-    }
-    scene.remove(localAvatar.root);
-    localAvatar.texture.dispose();
-    localAvatar=null;
-  }
-
-  if(firstPersonHands){
-    firstPersonHands.visible=false;
-    camera.remove(firstPersonHands);
-    firstPersonHands=null;
-    firstPersonArmRoot=null;
-    firstPersonItem=null;
-  }
-
-  state.paused=false;
-  state.lastSent=null;
-  state.lastSentPose="";
-  state.lastSentRagdoll="";
-  state.lastSentHitEvent="";
-  state.lastSentSwingEvent="";
-
-  $("pauseScreen").classList.add("hidden");
-  $("poseEditor").classList.add("hidden");
-  $("poseQuickList").classList.add("hidden");
-  $("blockPicker").classList.add("hidden");
-  $("hud").classList.add("hidden");
-  $("joinScreen").classList.remove("hidden");
-  $("joinStatus").textContent="退出しました。再参加できます。";
-  updateOnlinePlayerCount();
 }
 
 function openPause(){
@@ -5157,7 +4652,6 @@ function closePause(){
 }
 
 $("resumeButton").addEventListener("click",closePause);
-$("leaveWorldButton").addEventListener("click",leaveWorld);
 
 $("applyName").addEventListener("click",async()=>{
   try{
@@ -5204,34 +4698,17 @@ function applyCurrentPose(){
   if(!localAvatar)return;
 
   localAvatar.pose=cloneData(state.currentPose);
-  localAvatar.sneakPose=cloneData(state.sneakPose);
-  localAvatar.sneaking=state.poseMode?state.poseEditMode==="sneak":getSneaking();
+  localAvatar.sneaking=getSneaking();
 
   applyPoseTransforms(localAvatar);
   setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
-  animateAvatar(localAvatar,state.movementTime,0);
+
   syncPlayer();
 }
 
 function selectedPoseData(){
-  const source=state.poseEditMode==="sneak"?state.sneakPose:state.currentPose;
-  return source[state.selectedPosePart];
+  return state.currentPose[state.selectedPosePart];
 }
-
-function setPoseEditMode(mode){
-  state.poseEditMode=mode==="sneak"?"sneak":"normal";
-  saveStorage("voxel-sneak-pose",state.sneakPose);
-  $("poseEditMode").value=state.poseEditMode;
-  if(localAvatar){
-    localAvatar.sneaking=state.poseEditMode==="sneak";
-    applyPoseTransforms(localAvatar);
-    setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
-    animateAvatar(localAvatar,state.movementTime,0);
-  }
-  refreshPoseControls();
-}
-
-$("poseEditMode").addEventListener("change",event=>setPoseEditMode(event.target.value));
 
 const poseFields=[
   {id:"posePX",number:"posePXValue",group:"p",index:0},
@@ -5278,7 +4755,6 @@ function setPoseField(field,value){
   }else{
     data[field.group][field.index]=value;
   }
-  if(state.poseEditMode==="sneak")saveStorage("voxel-sneak-pose",state.sneakPose);
 
   $(field.number).value=String(value);
 
@@ -5384,7 +4860,6 @@ function renderPoseQuickList(){
 
     button.addEventListener("click",()=>{
       state.currentPose=normalizePose(pose.data);
-      if(pose.sneakData)state.sneakPose=normalizePose(pose.sneakData);
       applyCurrentPose();
       refreshPoseControls();
       toast(`${pose.name}を適用しました`);
@@ -5441,8 +4916,7 @@ $("savePose").addEventListener("click",()=>{
   state.savedPoses.push({
     id:crypto.randomUUID(),
     name,
-    data:cloneData(state.currentPose),
-    sneakData:cloneData(state.sneakPose)
+    data:cloneData(state.currentPose)
   });
 
   saveStorage("voxel-saved-poses",state.savedPoses);
@@ -5455,7 +4929,6 @@ $("loadPose").addEventListener("click",()=>{
   if(!pose)return;
 
   state.currentPose=normalizePose(pose.data);
-  if(pose.sneakData)state.sneakPose=normalizePose(pose.sneakData);
   applyCurrentPose();
   refreshPoseControls();
   toast(`${pose.name}を読み込みました`);
@@ -5470,62 +4943,10 @@ $("deletePose").addEventListener("click",()=>{
 });
 
 $("resetPose").addEventListener("click",()=>{
-  if(state.poseEditMode==="sneak"){
-    state.sneakPose=makeDefaultSneakPose();
-    saveStorage("voxel-sneak-pose",state.sneakPose);
-  }else{
-    state.currentPose=makeDefaultPose();
-  }
+  state.currentPose=makeDefaultPose();
   applyCurrentPose();
   refreshPoseControls();
   toast("ポーズをリセットしました");
-});
-
-function exportPoseFile(){
-  const data={
-    format:"ANARCHY_VOXEL_POSE",
-    version:1,
-    name:$("poseNameInput").value.trim()||"Custom Pose",
-    pose:cloneData(state.currentPose),
-    sneakPose:cloneData(state.sneakPose)
-  };
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement("a");
-  const safeName=data.name.replace(/[\\/:*?"<>|]/g,"_").slice(0,40)||"pose";
-  link.href=url;
-  link.download=`${safeName}.json`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  toast("通常・スニーク両方のポーズを書き出しました");
-}
-
-$("exportPose").addEventListener("click",exportPoseFile);
-
-$("importPoseButton").addEventListener("click",()=>$("importPoseFile").click());
-
-$("importPoseFile").addEventListener("change",async event=>{
-  const file=event.target.files?.[0];
-  if(!file)return;
-  try{
-    const parsed=JSON.parse(await file.text());
-    const normal=parsed.pose||parsed.normalPose;
-    const sneak=parsed.sneakPose||parsed.sneak;
-    if(!normal||typeof normal!=="object")throw new Error("通常ポーズがありません");
-    state.currentPose=normalizePose(normal);
-    if(sneak)state.sneakPose=normalizePose(sneak);
-    saveStorage("voxel-sneak-pose",state.sneakPose);
-    applyCurrentPose();
-    refreshPoseControls();
-    toast("ポーズJSONを読み込みました");
-  }catch(error){
-    console.error("Pose import failed",error);
-    toast("ポーズJSONを読み込めませんでした");
-  }finally{
-    event.target.value="";
-  }
 });
 
 function addAnimationFrame(){
@@ -5673,8 +5094,6 @@ $("deleteAnimation").addEventListener("click",()=>{
 function openPoseMode(){
   if(!state.started)return;
 
-  state.poseEditMode="normal";
-  $("poseEditMode").value="normal";
   state.posePreviousView=state.viewMode;
   state.paused=false;
   state.inventoryOpen=false;
@@ -5691,11 +5110,6 @@ function openPoseMode(){
 
   updateViewUI();
   updateCamera();
-  if(localAvatar){
-    localAvatar.sneaking=false;
-    applyPoseTransforms(localAvatar);
-    setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
-  }
   refreshPoseControls();
   renderSavedPoses();
   renderSavedAnimations();
@@ -5709,11 +5123,6 @@ function closePoseMode(){
 
   stopAnimation();
   state.viewMode=state.posePreviousView||"first";
-  if(localAvatar){
-    localAvatar.sneaking=getSneaking();
-    applyPoseTransforms(localAvatar);
-    setAvatarLook(localAvatar,player.yaw,player.bodyYaw,player.pitch);
-  }
 
   updateViewUI();
   updateCamera();
@@ -6459,9 +5868,9 @@ function updateFirstPersonAnimation(){
   const batProgress=state.batSwingUntil>performance.now()
     ?(state.batSwingUntil-performance.now())/520
     :0;
-  const batSwing=batProgress>0?Math.sin((1-batProgress)*Math.PI)*1.75:0;
+  const batSwing=batProgress>0?Math.sin((1-batProgress)*Math.PI)*-1.55:0;
   firstPersonArmRoot.rotation.x=
-    -.2+swing*.66+(sneak?-.12:0)-batSwing;
+    -.2+swing*.66+(sneak?-.12:0)+batSwing;
 
   firstPersonArmRoot.rotation.z=-.2+swing*.12;
 }
@@ -6485,7 +5894,7 @@ function animate(now){
 
     if(localAvatar){
       localAvatar.root.position.set(player.x,player.y,player.z);
-      localAvatar.sneaking=state.poseMode?state.poseEditMode==="sneak":getSneaking();
+      localAvatar.sneaking=getSneaking();
 
       if(!localAvatar.ragdoll?.active){
         applyPoseTransforms(localAvatar);
@@ -6502,7 +5911,7 @@ function animate(now){
         );
       }else{
         localAvatar.root.rotation.y=player.bodyYaw;
-        updateAvatarVisibility(localAvatar,true);
+        localAvatar.root.visible=true;
       }
     }
 
@@ -6531,12 +5940,6 @@ $("joinName").value=
 $("pauseName").value=$("joinName").value;
 $("joinSkinModel").value="auto";
 $("pauseSkinModel").value="auto";
-
-window.addEventListener("pagehide",()=>{
-  if(state.started&&refs.player){
-    remove(refs.player).catch(error=>console.warn("Page exit presence cleanup failed",error));
-  }
-});
 
 renderHotbar();
 renderInventoryBlocks();
