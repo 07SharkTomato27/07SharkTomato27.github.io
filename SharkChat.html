@@ -174,11 +174,22 @@ button {
   height: 16px;
 }
 .channel {
+  position: relative;
   padding: 8px 9px;
   color: #d5d7dc;
   cursor: pointer;
   border-radius: 5px;
   user-select: none;
+}
+.channel.has-unread::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 3px;
+  background: #fff;
+  border-radius: 3px;
 }
 .channel:hover {
   background: #40444b;
@@ -900,28 +911,34 @@ button:active { transform: scale(.96); }
 
 
 #chat {
-  flex-direction: row;
+  display: flex;
+  flex-direction: row !important;
+  align-items: stretch;
   overflow: hidden;
 }
 #chat-main {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-direction: column;
+  width: 0;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
 #online-panel {
-  display: flex;
+  display: flex !important;
   flex: 0 0 210px;
   flex-direction: column;
   gap: 10px;
   width: 210px;
-  min-width: 0;
+  min-width: 150px;
   min-height: 0;
+  height: 100%;
+  align-self: stretch;
   padding: 13px 9px;
   overflow-y: auto;
-  background: rgba(28,30,38,.94);
+  visibility: visible;
+  background: rgba(28,30,38,.98);
   border-left: 1px solid rgba(255,255,255,.1);
 }
 #online-panel[hidden] { display: none !important; }
@@ -936,6 +953,8 @@ button:active { transform: scale(.96); }
   font-size: 12px;
   font-weight: 700;
 }
+#online-panel-heading { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+#online-connection-status { color: #8f9aaa; font-size: 10px; font-weight: 400; overflow-wrap: anywhere; }
 #online-count { color: #9da5b4; font-size: 11px; }
 #online-members { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .online-member { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 4px; border-radius: 6px; }
@@ -946,13 +965,35 @@ button:active { transform: scale(.96); }
 .online-name { min-width: 0; overflow: hidden; color: #e5e8ef; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .online-empty { padding: 5px 4px; color: #858b96; font-size: 11px; }
 #online-toggle { flex: 0 0 auto; margin-left: auto; padding: 5px 8px; color: #dfe3eb; background: #393c43; border: 0; border-radius: 5px; font-size: 12px; }
+#notification-enable { flex: 0 0 auto; padding: 5px 8px; color: #dfe3eb; background: #393c43; border: 0; border-radius: 5px; font-size: 12px; }
+#notification-enable.permission-granted { color: #8de0a8; }
+#notification-enable.permission-denied { color: #ff9b9b; }
 #typing-indicator { display: none; flex: 0 0 auto; min-height: 0; padding: 0 14px 7px; color: #aeb6c4; font-size: 11px; line-height: 1.4; }
 #settings-panel #typing-format-setting { width: 100%; min-width: 0; padding: 7px; color: #fff; background: #202225; border: 1px solid #50535d; border-radius: 5px; font: inherit; font-size: 11px; }
+#layout-toggle-button {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 1500;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 8px 12px;
+  color: #fff;
+  background: rgba(35,38,48,.94);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 9px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.3);
+  font-size: 16px;
+}
+#layout-toggle-button:hover { background: #4a5060; }
+@media (max-width: 430px) {
+  #layout-toggle-button { right: 9px; bottom: 9px; min-width: 38px; min-height: 38px; }
+}
 @media (max-width: 650px) {
   #online-panel { flex-basis: 165px; width: 165px; padding: 10px 6px; }
 }
 @media (max-width: 430px) {
-  #online-panel { flex-basis: 125px; width: 125px; padding: 8px 4px; }
+  #online-panel { flex-basis: 125px; width: 125px; min-width: 125px; padding: 8px 4px; }
   .online-member { gap: 5px; padding: 4px 2px; }
   .online-avatar-wrap, .online-avatar { width: 25px; height: 25px; }
   .online-avatar-wrap { flex-basis: 25px; }
@@ -968,7 +1009,7 @@ button:active { transform: scale(.96); }
 </head>
 <body>
 <div id="login">
-  <h2>Password</h2>
+  <h2>SharkChat</h2>
   <input type="password" id="password" placeholder="パスワード" autocomplete="current-password">
   <button id="enter-button" type="button">入る</button>
   <div id="login-status" aria-live="polite"></div>
@@ -1043,6 +1084,7 @@ button:active { transform: scale(.96); }
       <div id="chat-header">
         <span id="channel-title"># 喋る1</span>
         <button id="online-toggle" type="button" title="オンライン一覧を非表示" aria-label="オンライン一覧を表示/非表示" aria-expanded="true">👥</button>
+        <button id="notification-enable" type="button" title="通知を有効にする" aria-label="通知を有効にする">🔔</button>
         <button id="resetBtn" type="button" title="このチャンネルをリセット">🗑️</button>
       </div>
       <div id="messages" aria-live="polite"></div>
@@ -1099,11 +1141,12 @@ button:active { transform: scale(.96); }
       </div>
       </div>
       <aside id="online-panel" aria-label="オンラインユーザー">
-        <div id="online-panel-header"><span>オンライン</span><span id="online-count">0</span></div>
+        <div id="online-panel-header"><span id="online-panel-heading"><span>オンライン</span><span id="online-connection-status">接続待ち</span></span><span id="online-count">0</span></div>
         <div id="online-members"><div class="online-empty">オンラインの人はいません</div></div>
       </aside>
     </main>
   </div>
+  <button id="layout-toggle-button" type="button" title="サイドバーとヘッダーを隠す（Shift+H）" aria-label="サイドバーとヘッダーを表示/非表示" aria-pressed="false">⇤</button>
 </div>
 <script>
 const firebaseConfig = {
@@ -1111,7 +1154,7 @@ const firebaseConfig = {
   authDomain: "sharkchat-9a0a5.firebaseapp.com",
   databaseURL: "https://sharkchat-9a0a5-default-rtdb.firebaseio.com",
   projectId: "sharkchat-9a0a5",
-  storageBucket: "sharkchat-9a0a5.appspot.com",
+  storageBucket: "sharkchat-9a0a5.firebasestorage.app",
   messagingSenderId: "932358584876",
   appId: "1:932358584876:web:afa8b9f8515c0ac6826f89"
 };
@@ -1140,7 +1183,11 @@ let notificationChannelRefs = [];
 let onlineMembersRef = null;
 let onlineConnectionRef = null;
 let onlinePresenceRef = null;
+let localOnlineMember = null;
+let onlinePresenceRegistering = false;
+let onlinePresenceReady = false;
 let onlineMembers = new Map();
+let unreadChannels = new Set();
 let typingChannelRef = null;
 let ownTypingRef = null;
 let ownTypingChannel = -1;
@@ -1322,7 +1369,7 @@ async function loginWithPass() {
   button.disabled = true;
   setLoginStatus("ログイン中...");
   primeChatSounds();
-  requestNotificationPermission();
+  updateNotificationButton();
   try {
     await auth.signInAnonymously();
     document.getElementById("login").style.display = "none";
@@ -1357,6 +1404,8 @@ function switchChannel(index) {
   stopTyping();
   currentView = "chat";
   currentChannel = index;
+  unreadChannels.delete(index);
+  renderUnreadChannels();
   document.getElementById("channel-title").textContent = CHANNEL_NAMES[index];
   document.getElementById("voice-view").style.display = "none";
   document.getElementById("messages").style.display = "block";
@@ -1539,23 +1588,116 @@ function playChatSound(type) {
   }
 }
 
-function requestNotificationPermission() {
-  if (!("Notification" in window) || Notification.permission !== "default") return;
+function updateNotificationButton() {
+  const button = document.getElementById("notification-enable");
+  if (!button) return;
+  button.classList.remove("permission-granted", "permission-denied");
+  if (!("Notification" in window)) {
+    button.textContent = "🔕";
+    button.title = "このブラウザーでは通知を使用できません";
+    button.disabled = true;
+    return;
+  }
+  button.disabled = false;
+  if (Notification.permission === "granted") {
+    button.textContent = "🔔";
+    button.classList.add("permission-granted");
+    button.title = "通知は有効です";
+  } else if (Notification.permission === "denied") {
+    button.textContent = "🔕";
+    button.classList.add("permission-denied");
+    button.title = "通知がブロックされています。ブラウザーのサイト設定から許可してください";
+  } else {
+    button.textContent = "🔔";
+    button.title = "クリックして通知を許可する";
+  }
+}
+
+function requestNotificationPermission(showFeedback = true) {
+  if (!("Notification" in window)) {
+    updateNotificationButton();
+    if (showFeedback) alert("このブラウザーでは通知APIを使用できません。Brave/ChromeのHTTPSまたはlocalhostで開いてください。");
+    return;
+  }
+  if (!window.isSecureContext) {
+    updateNotificationButton();
+    if (showFeedback) alert("通知にはHTTPSまたはlocalhostが必要です。file:// で開いている場合はローカルサーバーまたはHTTPSで開いてください。");
+    return;
+  }
+  if (Notification.permission === "granted") {
+    updateNotificationButton();
+    if (showFeedback) alert("通知はすでに有効です。");
+    return;
+  }
+  if (Notification.permission === "denied") {
+    updateNotificationButton();
+    if (showFeedback) alert("通知がブラウザーでブロックされています。アドレスバー左側のサイト設定から、このサイトの通知を「許可」に変更して再読み込みしてください。");
+    return;
+  }
   try {
-    const permission = Notification.requestPermission();
-    if (permission && typeof permission.catch === "function") permission.catch(error => console.warn("通知許可を取得できませんでした", error));
+    const request = Notification.requestPermission();
+    Promise.resolve(request).then(permission => {
+      updateNotificationButton();
+      if (showFeedback) {
+        if (permission === "granted") alert("通知を有効にしました。");
+        else if (permission === "denied") alert("通知が拒否されました。ブラウザーのサイト設定から許可してください。");
+      }
+    }).catch(error => {
+      console.warn("通知許可を取得できませんでした", error);
+      updateNotificationButton();
+    });
   } catch (error) {
     console.warn("通知許可を取得できませんでした", error);
+    updateNotificationButton();
+    if (showFeedback) alert("通知の許可を取得できませんでした: " + (error.message || error));
   }
+}
+
+function isWindowAway() {
+  return document.visibilityState !== "visible" || !document.hasFocus();
+}
+
+function isOwnChatMessage(message) {
+  if (!message) return false;
+  const uid = getVoiceUid();
+  if (message.senderUid && uid) return String(message.senderUid) === uid;
+  return !message.senderUid && String(message.name || "") === username;
+}
+
+function renderUnreadChannels() {
+  document.querySelectorAll(".channel[data-index]").forEach(element => {
+    const index = Number(element.dataset.index);
+    if (!Number.isInteger(index) || index < 0 || index >= CHANNEL_NAMES.length) return;
+    const unread = unreadChannels.has(index);
+    element.classList.toggle("has-unread", unread);
+    element.title = unread ? `${CHANNEL_NAMES[index]} に新着メッセージがあります` : CHANNEL_NAMES[index];
+    element.setAttribute("aria-label", unread ? `${CHANNEL_NAMES[index]}、新着メッセージあり` : CHANNEL_NAMES[index]);
+  });
+}
+
+function markChannelUnread(channel, message) {
+  if (!Number.isInteger(channel) || channel < 0 || channel >= CHANNEL_NAMES.length) return;
+  if (!message || isOwnChatMessage(message)) return;
+  if (currentView === "chat" && currentChannel === channel) return;
+  unreadChannels.add(channel);
+  renderUnreadChannels();
+}
+
+function processIncomingNotification(message, channel) {
+  if (!message || !isWindowAway() || isOwnChatMessage(message)) return;
+  playChatSound("message");
+  showMessageNotification(message, channel);
 }
 
 function showMessageNotification(message, channel) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
+  if (!window.isSecureContext) return;
   try {
-    const notification = new Notification(`${String(message.name || "新しいメッセージ")} · ${CHANNEL_NAMES[channel]}`, {
+    const notification = new Notification(`${String(message.name || "新しいメッセージ")} · ${CHANNEL_NAMES[channel] || "SharkChat"}`, {
       body: String(message.text || "メディアが送信されました").slice(0, 180),
       icon: safeImageSource(message.avatar),
-      tag: `sharkchat-channel-${channel}`
+      tag: `sharkchat-channel-${channel}-${Date.now()}`,
+      renotify: true
     });
     notification.onclick = () => {
       window.focus();
@@ -1571,25 +1713,46 @@ function listenNotifications() {
   stopNotificationListeners();
   CHANNEL_NAMES.forEach((channelName, channel) => {
     const ref = db.ref("channel" + channel);
+    const state = { active: true, seen: new Set(), handler: null };
+    const record = { ref, handler: null, state };
+    state.handler = childSnapshot => {
+      if (!state.active) return;
+      const key = childSnapshot.key;
+      const message = childSnapshot.val();
+      if (!key || key === "_lastOrder" || !isChatMessageRecord(message) || state.seen.has(key)) return;
+      state.seen.add(key);
+      markChannelUnread(channel, message);
+      processIncomingNotification(message, channel);
+    };
+    notificationChannelRefs.push(record);
     ref.once("value").then(snapshot => {
-      const knownKeys = new Set(getMessageEntries(snapshot.val() || {}).map(entry => entry.key));
-      const handler = ref.on("child_added", childSnapshot => {
-        const key = childSnapshot.key;
-        const message = childSnapshot.val();
-        if (!key || key === "_lastOrder" || !isChatMessageRecord(message) || knownKeys.has(key)) return;
-        knownKeys.add(key);
-        if (message.name === username) return;
-        if (!document.hidden && document.hasFocus()) return;
-        playChatSound("message");
-        showMessageNotification(message, channel);
-      }, error => console.warn(`${channelName} の通知監視エラー`, error));
-      notificationChannelRefs.push({ ref, handler });
-    }).catch(error => console.warn(`${channelName} の通知初期化エラー`, error));
+      if (!state.active) return null;
+      getMessageEntries(snapshot.val() || {}).forEach(entry => state.seen.add(entry.key));
+      ref.on("child_added", state.handler, error => {
+        console.warn(`${channelName} の通知監視エラー`, error);
+        updateNotificationButton();
+      });
+      record.handler = state.handler;
+      return ref.once("value");
+    }).then(snapshot => {
+      if (!state.active || !snapshot) return;
+      getMessageEntries(snapshot.val() || {}).forEach(entry => {
+        if (state.seen.has(entry.key)) return;
+        state.handler({ key: entry.key, val: () => entry.message });
+      });
+    }).catch(error => {
+      console.warn(`${channelName} の通知初期化エラー`, error);
+      updateNotificationButton();
+    });
   });
+  updateNotificationButton();
 }
 
 function stopNotificationListeners() {
-  notificationChannelRefs.forEach(item => item.ref.off("child_added", item.handler));
+  notificationChannelRefs.forEach(item => {
+    item.state.active = false;
+    if (item.handler) item.ref.off("child_added", item.handler);
+  });
   notificationChannelRefs = [];
 }
 
@@ -1623,14 +1786,45 @@ function listenServerTimeOffset() {
   serverTimeOffsetRef.on("value", snapshot => { serverTimeOffset = Number(snapshot.val()) || 0; });
 }
 
+function setOnlineConnectionStatus(message, isError = false) {
+  const status = document.getElementById("online-connection-status");
+  if (!status) return;
+  status.textContent = message;
+  status.style.color = isError ? "#ff9b9b" : "#8f9aaa";
+}
+
 function listenOnlineMembers() {
   if (onlineMembersRef) onlineMembersRef.off();
   onlineMembersRef = db.ref("presence/main/members");
   onlineMembersRef.on("value", snapshot => {
-    onlineMembers = new Map(Object.entries(snapshot.val() || {}).filter(([, member]) => member && typeof member === "object" && member.uid));
+    const data = snapshot.val() || {};
+    const sessions = new Map();
+    for (const [uidOrSession, value] of Object.entries(data)) {
+      if (!value || typeof value !== "object") continue;
+      if (value.uid) {
+        const member = { ...value, uid: String(value.uid) };
+        const sessionId = String(value.sessionId || uidOrSession);
+        sessions.set(`${member.uid}:${sessionId}`, member);
+        continue;
+      }
+      for (const [sessionId, memberValue] of Object.entries(value)) {
+        if (!memberValue || typeof memberValue !== "object") continue;
+        sessions.set(`${uidOrSession}:${sessionId}`, {
+          ...memberValue,
+          uid: String(memberValue.uid || uidOrSession),
+          sessionId
+        });
+      }
+    }
+    if (onlinePresenceReady && localOnlineMember) {
+      sessions.set(`${localOnlineMember.uid}:${localOnlineMember.sessionId}`, { ...localOnlineMember });
+    }
+    onlineMembers = sessions;
     renderOnlineMembers();
+    if (onlinePresenceReady) setOnlineConnectionStatus("接続中");
   }, error => {
     console.error("オンライン一覧を取得できませんでした", error);
+    setOnlineConnectionStatus("取得失敗: " + (error.code || error.message || "権限を確認してください"), true);
     const container = document.getElementById("online-members");
     if (container) container.textContent = "オンライン情報を取得できません";
   });
@@ -1638,33 +1832,84 @@ function listenOnlineMembers() {
 
 function startOnlinePresence() {
   const uid = getVoiceUid();
-  if (!uid) return;
+  if (!uid) {
+    setOnlineConnectionStatus("ログイン待ち", true);
+    return;
+  }
   if (onlineConnectionRef) onlineConnectionRef.off();
+  const userSessionsRef = db.ref(`presence/main/members/${uid}`);
+  const sessionKey = userSessionsRef.push().key;
+  if (!sessionKey) {
+    setOnlineConnectionStatus("セッションを作成できません", true);
+    return;
+  }
+  localOnlineMember = null;
+  onlinePresenceRef = userSessionsRef.child(sessionKey);
+  onlinePresenceRegistering = false;
+  onlinePresenceReady = false;
   onlineConnectionRef = db.ref(".info/connected");
   onlineConnectionRef.on("value", snapshot => {
     if (snapshot.val() !== true) {
-      onlinePresenceRef = null;
+      onlinePresenceReady = false;
+      onlinePresenceRegistering = false;
+      localOnlineMember = null;
+      onlineMembers.delete(`${uid}:${sessionKey}`);
+      renderOnlineMembers();
+      setOnlineConnectionStatus("接続待ち");
       return;
     }
-    if (onlinePresenceRef) return;
-    const presenceRef = db.ref("presence/main/members").push();
-    onlinePresenceRef = presenceRef;
+    if (onlinePresenceReady || onlinePresenceRegistering) return;
+    onlinePresenceRegistering = true;
+    setOnlineConnectionStatus("登録中...");
+    const presenceRef = onlinePresenceRef;
     presenceRef.onDisconnect().remove().then(() => presenceRef.set({
       uid,
+      sessionId: sessionKey,
       name: username || "名無し",
       avatar: avatarURL || "",
       connectedAt: firebase.database.ServerValue.TIMESTAMP,
       updatedAt: firebase.database.ServerValue.TIMESTAMP
-    })).catch(error => {
+    })).then(() => {
+      const now = Date.now();
+      localOnlineMember = {
+        uid,
+        sessionId: sessionKey,
+        name: username || "名無し",
+        avatar: avatarURL || "",
+        connectedAt: now,
+        updatedAt: now
+      };
+      onlineMembers.set(`${uid}:${sessionKey}`, { ...localOnlineMember });
+      onlinePresenceReady = true;
+      setOnlineConnectionStatus("接続中");
+      renderOnlineMembers();
+    }).catch(error => {
       console.error("オンライン状態を登録できませんでした", error);
-      if (onlinePresenceRef === presenceRef) onlinePresenceRef = null;
+      onlinePresenceReady = false;
+      localOnlineMember = null;
+      onlineMembers.delete(`${uid}:${sessionKey}`);
+      renderOnlineMembers();
+      setOnlineConnectionStatus("登録失敗: " + (error.code || error.message || "Firebaseルールを確認"), true);
+    }).finally(() => {
+      onlinePresenceRegistering = false;
     });
+  }, error => {
+    console.error("接続状態を取得できませんでした", error);
+    setOnlineConnectionStatus("接続状態を取得できません", true);
   });
 }
 
 function updateOnlinePresence(values) {
-  if (!onlinePresenceRef) return;
-  onlinePresenceRef.update({ ...values, updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(error => console.warn("オンラインプロフィールの更新に失敗しました", error));
+  if (!onlinePresenceRef || !onlinePresenceReady) return;
+  onlinePresenceRef.update({ ...values, updatedAt: firebase.database.ServerValue.TIMESTAMP }).then(() => {
+    if (!localOnlineMember) return;
+    localOnlineMember = { ...localOnlineMember, ...values, updatedAt: Date.now() };
+    onlineMembers.set(`${localOnlineMember.uid}:${localOnlineMember.sessionId}`, { ...localOnlineMember });
+    renderOnlineMembers();
+  }).catch(error => {
+    console.warn("オンラインプロフィールの更新に失敗しました", error);
+    setOnlineConnectionStatus("更新失敗: " + (error.code || error.message || "Firebaseルールを確認"), true);
+  });
 }
 
 function renderOnlineMembers() {
@@ -1686,7 +1931,7 @@ function renderOnlineMembers() {
   if (!rows.length) {
     const empty = document.createElement("div");
     empty.className = "online-empty";
-    empty.textContent = "オンラインの人はいません";
+    empty.textContent = onlinePresenceReady ? "ほかにオンラインの人はいません" : "オンライン接続を確認中...";
     container.appendChild(empty);
     return;
   }
@@ -1715,7 +1960,7 @@ function applyOnlinePanelVisibility() {
   const panel = document.getElementById("online-panel");
   const toggle = document.getElementById("online-toggle");
   if (!panel || !toggle) return;
-  const preference = localStorage.getItem("onlinePanelVisible") !== "false";
+  const preference = localStorage.getItem("onlinePanelVisibleV2") !== "false";
   const visible = currentView === "chat" && preference;
   panel.hidden = !visible;
   toggle.style.display = currentView === "chat" ? "inline-block" : "none";
@@ -1724,8 +1969,8 @@ function applyOnlinePanelVisibility() {
 }
 
 function toggleOnlinePanel() {
-  const visible = localStorage.getItem("onlinePanelVisible") !== "false";
-  safeLocalSet("onlinePanelVisible", String(!visible));
+  const visible = localStorage.getItem("onlinePanelVisibleV2") !== "false";
+  safeLocalSet("onlinePanelVisibleV2", String(!visible));
   applyOnlinePanelVisibility();
 }
 
@@ -1740,24 +1985,32 @@ function listenTyping() {
   }, error => console.warn("入力中状態を取得できませんでした", error));
 }
 
+function getTypingFormat() {
+  const format = localStorage.getItem("typingFormat") || "{name} さんが入力中";
+  return String(format).slice(0, 100) || "{name} さんが入力中";
+}
+
 function renderTypingIndicator() {
   const indicator = document.getElementById("typing-indicator");
   if (!indicator) return;
   const serverNow = Date.now() + serverTimeOffset;
   const ownUid = getVoiceUid();
-  const names = Object.values(typingUsers || {}).filter(member => {
+  const members = Object.values(typingUsers || {}).filter(member => {
     if (!member || !member.uid || member.uid === ownUid || !member.name) return false;
     const updatedAt = Number(member.updatedAt) || 0;
     return !updatedAt || serverNow - updatedAt < 10000;
-  }).map(member => String(member.name));
-  const uniqueNames = Array.from(new Set(names));
-  if (!uniqueNames.length || currentView !== "chat") {
+  });
+  const messages = Array.from(new Set(members.map(member => {
+    const name = String(member.name);
+    const format = typeof member.format === "string" && member.format.trim() ? member.format.slice(0, 100) : "{name} さんが入力中";
+    return format.replace(/\{name\}/g, name);
+  })));
+  if (!messages.length || currentView !== "chat") {
     indicator.textContent = "";
     indicator.style.display = "none";
     return;
   }
-  const format = localStorage.getItem("typingFormat") || "{name} さんが入力中";
-  indicator.textContent = uniqueNames.slice(0, 4).map(name => format.replace(/\{name\}/g, name)).join("、") + (uniqueNames.length > 4 ? ` ほか${uniqueNames.length - 4}人` : "");
+  indicator.textContent = messages.slice(0, 4).join("、") + (messages.length > 4 ? ` ほか${messages.length - 4}人` : "");
   indicator.style.display = "block";
 }
 
@@ -1783,7 +2036,7 @@ function startTyping() {
     const ready = ownTypingReadyPromise;
     typingWriteQueue = typingWriteQueue.then(() => ready).then(() => {
       if (ownTypingRef === ref && input.value.trim()) {
-        return ref.set({ uid, name: username, updatedAt: firebase.database.ServerValue.TIMESTAMP });
+        return ref.set({ uid, name: username, format: getTypingFormat(), updatedAt: firebase.database.ServerValue.TIMESTAMP });
       }
     }).catch(error => console.warn("入力中状態を登録できませんでした", error));
   } else {
@@ -1791,7 +2044,7 @@ function startTyping() {
     const ready = ownTypingReadyPromise;
     typingWriteQueue = typingWriteQueue.then(() => ready).then(() => {
       if (ownTypingRef === ref && input.value.trim()) {
-        return ref.set({ uid, name: username, updatedAt: firebase.database.ServerValue.TIMESTAMP });
+        return ref.set({ uid, name: username, format: getTypingFormat(), updatedAt: firebase.database.ServerValue.TIMESTAMP });
       }
     }).catch(error => console.warn("入力中状態を更新できませんでした", error));
   }
@@ -1831,6 +2084,7 @@ function createMessageElement(entry) {
 
   const content = document.createElement("div");
   content.className = "msg-content";
+
   const meta = document.createElement("div");
   meta.className = "msg-meta";
 
@@ -1854,7 +2108,7 @@ function createMessageElement(entry) {
     meta.appendChild(status);
   }
 
-  const isOwnMessage = message.name === username;
+  const isOwnMessage = isOwnChatMessage(message);
   if (!isPending && (isOwnMessage || isAdmin())) {
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
@@ -2157,6 +2411,7 @@ async function sendMsg() {
   }
   const message = {
     name: username,
+    senderUid: getVoiceUid(),
     avatar: avatarURL || "",
     text: value,
     timestamp: firebase.database.ServerValue.TIMESTAMP,
@@ -2180,7 +2435,7 @@ async function deleteMsg(key) {
     const snapshot = await ref.once("value");
     const message = snapshot.val();
     if (!message) return;
-    if (message.name !== username && !isAdmin()) return;
+    if (!isOwnChatMessage(message) && !isAdmin()) return;
     if (!confirm("このメッセージを削除しますか？")) return;
     await ref.remove();
   } catch (error) {
@@ -2194,7 +2449,7 @@ async function editMsg(key) {
   try {
     const snapshot = await ref.once("value");
     const message = snapshot.val();
-    if (!message || message.name !== username) return;
+    if (!message || !isOwnChatMessage(message)) return;
     const nextText = prompt("メッセージを編集:", String(message.text || ""));
     if (nextText === null) return;
     const cleanText = nextText.trim();
@@ -2230,6 +2485,7 @@ async function trimChannelMessages(channel) {
 function pushSystemMessage(channel, text, options = {}) {
   const message = {
     name: options.name || "システム",
+    senderUid: getVoiceUid(),
     avatar: "",
     text: text || "",
     timestamp: firebase.database.ServerValue.TIMESTAMP,
@@ -2304,7 +2560,7 @@ function command(cmd) {
   if (cmd === "/nyancat") {
     pushSystemMessage(channel, "\n" +
       "•.,¸,.•*¯`•.,¸¸,.•*¯╭━━━━╮\n" +
-      "•.,¸,.•*¯`•.,¸,.•¯.|:::::::::: /\\___/\\\n" +
+      "•.,¸,.•*¯`•.,¸,.•*¯.|:::::::::: /\\___/\\\n" +
       "•.,¸,.•*¯`•.,¸,.•* <|:::::::::(｡ ●ω●｡)\n" +
       "•.,¸,.•*¯`•.,¸,.•* ╰し------し---   Ｊ");
     return true;
@@ -2332,6 +2588,24 @@ async function resetCurrentChannel() {
 function toggleSettings() {
   const panel = document.getElementById("settings-panel");
   panel.style.display = panel.style.display === "flex" ? "none" : "flex";
+}
+
+function applyHiddenUIState() {
+  const channels = document.getElementById("channels");
+  const header = document.getElementById("chat-header");
+  const button = document.getElementById("layout-toggle-button");
+  if (channels) channels.style.display = hiddenUI ? "none" : "flex";
+  if (header) header.style.display = hiddenUI ? "none" : "flex";
+  if (button) {
+    button.textContent = hiddenUI ? "☰" : "⇤";
+    button.title = hiddenUI ? "サイドバーとヘッダーを表示する（Shift+H）" : "サイドバーとヘッダーを隠す（Shift+H）";
+    button.setAttribute("aria-pressed", String(hiddenUI));
+  }
+}
+
+function toggleHiddenUI() {
+  hiddenUI = !hiddenUI;
+  applyHiddenUIState();
 }
 
 function setupSettings() {
@@ -3470,12 +3744,18 @@ function setupEvents() {
   document.getElementById("background-clear").addEventListener("click", clearBackgroundImage);
   document.getElementById("settings-button").addEventListener("click", toggleSettings);
   document.getElementById("online-toggle").addEventListener("click", toggleOnlinePanel);
+  document.getElementById("notification-enable").addEventListener("click", () => {
+    primeChatSounds();
+    requestNotificationPermission(true);
+  });
   document.getElementById("msg").addEventListener("input", startTyping);
   document.getElementById("msg").addEventListener("blur", stopTyping);
   document.getElementById("typing-format-setting").addEventListener("input", event => {
     safeLocalSet("typingFormat", event.target.value || "{name} さんが入力中");
+    if (document.getElementById("msg").value.trim()) startTyping();
     renderTypingIndicator();
   });
+  document.getElementById("layout-toggle-button").addEventListener("click", toggleHiddenUI);
   document.getElementById("join-voice").addEventListener("click", joinVoice);
   document.getElementById("leave-voice").addEventListener("click", leaveVoice);
   document.getElementById("toggle-mic").addEventListener("click", toggleMicrophone);
@@ -3506,6 +3786,7 @@ function setupEvents() {
   document.querySelectorAll(".channel").forEach(element => {
     element.addEventListener("click", () => switchChannel(Number(element.dataset.index)));
   });
+  renderUnreadChannels();
   document.getElementById("send-button").addEventListener("click", sendMsg);
   document.getElementById("msg").addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -3530,11 +3811,10 @@ function setupEvents() {
 document.addEventListener("keydown", event => {
   if (event.key.toLowerCase() !== "h" || !event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
   const active = document.activeElement;
-  if (active && ["input", "textarea"].includes(active.tagName.toLowerCase())) return;
+  if (active && ["input", "textarea", "select"].includes(active.tagName.toLowerCase())) return;
   if (active && active.isContentEditable) return;
-  hiddenUI = !hiddenUI;
-  document.getElementById("channels").style.display = hiddenUI ? "none" : "flex";
-  document.getElementById("chat-header").style.display = hiddenUI ? "none" : "flex";
+  event.preventDefault();
+  toggleHiddenUI();
 });
 
 window.addEventListener("beforeunload", () => {
