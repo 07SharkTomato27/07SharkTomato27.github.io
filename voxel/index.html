@@ -482,6 +482,7 @@ import {
   push,
   onValue,
   onChildAdded,
+  onChildRemoved,
   onDisconnect,
   query,
   limitToLast,
@@ -548,13 +549,8 @@ function makeDefaultSneakPose(){
 
 function getAvatarPartPose(avatar,key){
   const base=avatar?.pose?.[key]||makeDefaultPose()[key];
-  const extra=avatar?.sneaking?avatar?.sneakPose?.[key]:null;
-  if(!extra)return base;
-  return {
-    p:base.p.map((value,index)=>value+(extra.p[index]||0)),
-    r:base.r.map((value,index)=>value+(extra.r[index]||0)),
-    s:base.s.map((value,index)=>value*(extra.s[index]??1))
-  };
+  const sneak=avatar?.sneaking?avatar?.sneakPose?.[key]:null;
+  return sneak||base;
 }
 
 function cloneData(value){
@@ -672,6 +668,7 @@ const state={
   inventoryOpen:false,
   poseMode:false,
   posePreviousView:"first",
+  cameraPitch:0,
   viewMode:"first",
   name:"Guest",
   slim:false,
@@ -709,7 +706,7 @@ const state={
   mouseX:0,
   mouseY:0,
   currentPose:makeDefaultPose(),
-  sneakPose:normalizePose(readStorage("voxel-sneak-pose",makeDefaultSneakPose())),
+  sneakPose:makeDefaultSneakPose(),
   poseEditMode:"normal",
   selectedPosePart:"head",
   savedPoses:readStorage("voxel-saved-poses",[]),
@@ -727,20 +724,7 @@ const state={
   blockStreamTime:0
 };
 
-const previousSneakPose=readStorage("voxel-sneak-pose",null);
-if(previousSneakPose){
-  const previousDefault=makeDefaultPose();
-  previousDefault.head.r[0]=.14;
-  previousDefault.body.r[0]=-.38;
-  previousDefault.rightArm.r[0]=-.18;
-  previousDefault.leftArm.r[0]=-.18;
-  previousDefault.rightLeg.r[0]=-.08;
-  previousDefault.leftLeg.r[0]=-.08;
-  if(JSON.stringify(normalizePose(previousSneakPose))===JSON.stringify(previousDefault)){
-    state.sneakPose=makeDefaultSneakPose();
-    saveStorage("voxel-sneak-pose",state.sneakPose);
-  }
-}
+saveStorage("voxel-sneak-pose",state.sneakPose);
 
 if(!Array.isArray(state.hotbar)||state.hotbar.length!==9){
   state.hotbar=["grass","dirt","stone","wood","sand","bat",null,null,null];
@@ -777,6 +761,7 @@ const blockOperations=new Set();
 const pendingChatBubbles=new Map();
 
 let playersUpdateStop=null;
+let playerChildRemovedStop=null;
 let playersSnapshotReady=false;
 let playersSnapshotCount=0;
 let scene;
@@ -1445,44 +1430,44 @@ function createAvatar(name,skinCanvas,slim,legacy){
   body.userData.posePart="body";
   upperBody.add(body);
   parts.body=body;
-  createSkinBox(body,[8,12,4],[0,-6/16,0],skinRects("body",slim,legacy),material,0,{2:{flipV:true}});
-  if(!legacy)createSkinBox(body,[8,12,4],[0,-6/16,0],skinRects("bodyOuter",slim,legacy),material,.35,{2:{flipV:true}});
+  createSkinBox(body,[8,12,4],[0,-6/16,0],skinRects("body",slim,legacy),material,0,{2:{flipU:true,flipV:true}});
+  if(!legacy)createSkinBox(body,[8,12,4],[0,-6/16,0],skinRects("bodyOuter",slim,legacy),material,.35,{2:{flipU:true,flipV:true}});
 
   const armWidth=slim&&!legacy?3:4;
   const armOffset=avatarArmOffset(slim,legacy);
-  const armMeshOffset=slim&&!legacy?1.5/16:2/16;
+  const armMeshOffset=(armWidth/2-1)/16;
 
   const rightArm=new THREE.Group();
   rightArm.userData.posePart="rightArm";
-  rightArm.position.set(-armOffset,-2/16,0);
+  rightArm.position.set(-armOffset,-4/16,0);
   upperBody.add(rightArm);
   parts.rightArm=rightArm;
-  createSkinBox(rightArm,[armWidth,12,4],[-armMeshOffset,-2/16,0],skinRects("rightArm",slim,legacy),material);
-  if(!legacy)createSkinBox(rightArm,[armWidth,12,4],[-armMeshOffset,-2/16,0],skinRects("rightArmOuter",slim,legacy),material,.35);
+  createSkinBox(rightArm,[armWidth,12,4],[-armMeshOffset,-2/16,0],skinRects(legacy?"rightArm":"leftArm",slim,legacy),material,0,{2:{flipU:true},3:{flipU:true}});
+  if(!legacy)createSkinBox(rightArm,[armWidth,12,4],[-armMeshOffset,-2/16,0],skinRects("leftArmOuter",slim,legacy),material,.35,{2:{flipU:true},3:{flipU:true}});
 
   const leftArm=new THREE.Group();
   leftArm.userData.posePart="leftArm";
-  leftArm.position.set(armOffset,-2/16,0);
+  leftArm.position.set(armOffset,-4/16,0);
   upperBody.add(leftArm);
   parts.leftArm=leftArm;
-  createSkinBox(leftArm,[armWidth,12,4],[armMeshOffset,-2/16,0],skinRects("leftArm",slim,legacy),material);
-  if(!legacy)createSkinBox(leftArm,[armWidth,12,4],[armMeshOffset,-2/16,0],skinRects("leftArmOuter",slim,legacy),material,.35);
+  createSkinBox(leftArm,[armWidth,12,4],[armMeshOffset,-2/16,0],skinRects(legacy?"leftArm":"rightArm",slim,legacy),material,0,{2:{flipU:true},3:{flipU:true}});
+  if(!legacy)createSkinBox(leftArm,[armWidth,12,4],[armMeshOffset,-2/16,0],skinRects("rightArmOuter",slim,legacy),material,.35,{2:{flipU:true},3:{flipU:true}});
 
   const rightLeg=new THREE.Group();
   rightLeg.userData.posePart="rightLeg";
   rightLeg.position.set(-1.9/16,12/16,0);
   root.add(rightLeg);
   parts.rightLeg=rightLeg;
-  createSkinBox(rightLeg,[4,12,4],[0,-6/16,0],skinRects("rightLeg",slim,legacy),material);
-  if(!legacy)createSkinBox(rightLeg,[4,12,4],[0,-6/16,0],skinRects("rightLegOuter",slim,legacy),material,.3);
+  createSkinBox(rightLeg,[4,12,4],[0,-6/16,0],skinRects(legacy?"rightLeg":"leftLeg",slim,legacy),material,0,{2:{flipU:true},3:{flipU:true}});
+  if(!legacy)createSkinBox(rightLeg,[4,12,4],[0,-6/16,0],skinRects("leftLegOuter",slim,legacy),material,.3,{2:{flipU:true},3:{flipU:true}});
 
   const leftLeg=new THREE.Group();
   leftLeg.userData.posePart="leftLeg";
   leftLeg.position.set(1.9/16,12/16,0);
   root.add(leftLeg);
   parts.leftLeg=leftLeg;
-  createSkinBox(leftLeg,[4,12,4],[0,-6/16,0],skinRects("leftLeg",slim,legacy),material);
-  if(!legacy)createSkinBox(leftLeg,[4,12,4],[0,-6/16,0],skinRects("leftLegOuter",slim,legacy),material,.3);
+  createSkinBox(leftLeg,[4,12,4],[0,-6/16,0],skinRects(legacy?"leftLeg":"rightLeg",slim,legacy),material,0,{2:{flipU:true},3:{flipU:true}});
+  if(!legacy)createSkinBox(leftLeg,[4,12,4],[0,-6/16,0],skinRects("rightLegOuter",slim,legacy),material,.3,{2:{flipU:true},3:{flipU:true}});
 
   const heldBlock=new THREE.Mesh(heldBlockGeometry,blockMaterials.stone);
   heldBlock.position.set(0,-.58,-.2);
@@ -1526,15 +1511,14 @@ function createAvatar(name,skinCanvas,slim,legacy){
 function applyPoseTransforms(avatar){
   if(!avatar)return;
 
-  const crouch=!!avatar.sneaking;
-  avatar.upperBody.position.set(0,24/16-(crouch?1/16:0),crouch?-.055:0);
-  avatar.upperBody.rotation.set(crouch?-.36:0,0,0);
+  avatar.upperBody.position.set(0,24/16,0);
+  avatar.upperBody.rotation.set(0,0,0);
 
   const base={
     head:[0,0,0],
     body:[0,0,0],
-    rightArm:[-avatar.armOffset,-2/16,0],
-    leftArm:[avatar.armOffset,-2/16,0],
+    rightArm:[-avatar.armOffset,-4/16,0],
+    leftArm:[avatar.armOffset,-4/16,0],
     rightLeg:[-1.9/16,12/16,0],
     leftLeg:[1.9/16,12/16,0]
   };
@@ -1572,7 +1556,8 @@ function setAvatarLook(avatar,yaw,bodyYaw,pitch){
   const rightLegPose=getAvatarPartPose(avatar,"rightLeg");
   const leftLegPose=getAvatarPartPose(avatar,"leftLeg");
 
-  avatar.parts.head.rotation.set(headPose.r[0]+pitch,headPose.r[1],headPose.r[2]);
+  const lookPitch=avatar===localAvatar?(state.poseMode?0:state.cameraPitch):pitch;
+  avatar.parts.head.rotation.set(headPose.r[0]+lookPitch,headPose.r[1],headPose.r[2]);
   avatar.parts.body.rotation.set(bodyPose.r[0],bodyPose.r[1],bodyPose.r[2]);
   avatar.parts.rightArm.rotation.set(rightArmPose.r[0],rightArmPose.r[1],rightArmPose.r[2]);
   avatar.parts.leftArm.rotation.set(leftArmPose.r[0],leftArmPose.r[1],leftArmPose.r[2]);
@@ -1593,7 +1578,7 @@ function animateAvatar(avatar,time,moving){
   const rightLegPose=getAvatarPartPose(avatar,"rightLeg");
   const leftLegPose=getAvatarPartPose(avatar,"leftLeg");
 
-  avatar.parts.rightArm.rotation.set(rightArmPose.r[0]+walk-batSwing,rightArmPose.r[1],rightArmPose.r[2]);
+  avatar.parts.rightArm.rotation.set(rightArmPose.r[0]+walk+batSwing,rightArmPose.r[1],rightArmPose.r[2]);
   avatar.parts.leftArm.rotation.set(leftArmPose.r[0]-walk,leftArmPose.r[1],leftArmPose.r[2]);
   avatar.parts.rightLeg.rotation.set(rightLegPose.r[0]-walk,rightLegPose.r[1],rightLegPose.r[2]);
   avatar.parts.leftLeg.rotation.set(leftLegPose.r[0]+walk,leftLegPose.r[1],leftLegPose.r[2]);
@@ -1728,7 +1713,9 @@ function rebuildFirstPersonHands(){
     [armWidth,12,4],
     [0,-.35,0],
     skinRects("rightArm",state.slim,state.legacySkin),
-    material
+    material,
+    0,
+    {2:{flipU:true},3:{flipU:true}}
   );
 
   arm.material=material;
@@ -1741,7 +1728,8 @@ function rebuildFirstPersonHands(){
       [0,-.35,0],
       skinRects("rightArmOuter",state.slim,state.legacySkin),
       material,
-      .035
+      .035,
+      {2:{flipU:true},3:{flipU:true}}
     );
 
     sleeve.renderOrder=999;
@@ -2092,12 +2080,6 @@ function unwatchColumn(x,z){
   if(stop)stop();
   columnListeners.delete(id);
 
-  for(const key of [...blockMeshes.keys()]){
-    if(key.startsWith(`${x}_${z}_`)){
-      const parts=key.split("_").map(Number);
-      removeBlockMesh(parts[0],parts[1],parts[2]);
-    }
-  }
 }
 
 
@@ -2704,8 +2686,25 @@ function setupPlayers(){
     playersUpdateStop=null;
   }
 
+  if(playerChildRemovedStop){
+    playerChildRemovedStop();
+    playerChildRemovedStop=null;
+  }
+
   playersSnapshotReady=false;
   playersSnapshotCount=0;
+
+  playerChildRemovedStop=onChildRemoved(refs.players,snapshot=>{
+    const id=snapshot.key;
+    if(!id||id===state.uid)return;
+
+    removeRemotePlayer(id);
+    updateOnlinePlayerCount();
+  },error=>{
+    remotePlayerLoadError=`Firebase player removal sync failed: ${error?.code||error?.message||error}`;
+    console.error("Player child-removed listener failed",error);
+    updateOnlinePlayerCount();
+  });
 
   playersUpdateStop=onValue(refs.players,snapshot=>{
     const currentIds=new Set();
@@ -2871,8 +2870,8 @@ const RAGDOLL_SYNC_INTERVAL=70;
 const RAGDOLL_GRAVITY=19.6;
 const RAGDOLL_JOINTS=[
   ["body","head",[0,0,0],[0,0,0]],
-  ["body","rightArm",[-4/16,0,0],[1/16,2/16,0]],
-  ["body","leftArm",[4/16,0,0],[-1/16,2/16,0]],
+  ["body","rightArm",[-4/16,0,0],[1/16,4/16,0]],
+  ["body","leftArm",[4/16,0,0],[-1/16,4/16,0]],
   ["body","rightLeg",[-1.9/16,-12/16,0],[0,0,0]],
   ["body","leftLeg",[1.9/16,-12/16,0],[0,0,0]]
 ];
@@ -3063,7 +3062,7 @@ function createRagdollBodies(avatar,impulse,hitPoint){
 
   const impactPoint=point||weightedCenter.clone().add(new THREE.Vector3(0,.15,0));
   const torque=new THREE.Vector3().subVectors(impactPoint,weightedCenter).cross(force);
-  const globalSpin=clampVectorLength(torque.multiplyScalar(.72),8.5);
+  const globalSpin=clampVectorLength(torque.multiplyScalar(1.0),10.5);
   const bodies={};
 
   for(const key of PART_KEYS){
@@ -3084,15 +3083,15 @@ function createRagdollBodies(avatar,impulse,hitPoint){
       .add(globalSpin.clone().cross(lever).multiplyScalar(.55));
     const side=key.includes("right")?-1:key.includes("left")?1:0;
     const angularKick=new THREE.Vector3(
-      globalSpin.x+(key.includes("Arm")?side*1.6:key.includes("Leg")?-side*.9:0),
+      globalSpin.x+(key.includes("Arm")?side*3.0:key.includes("Leg")?-side*1.5:0),
       globalSpin.y+(key==="head"?.45:0),
-      globalSpin.z+(key.includes("Arm")?-side*1.35:key.includes("Leg")?side*.75:0)
+      globalSpin.z+(key.includes("Arm")?-side*2.6:key.includes("Leg")?side*1.25:0)
     );
     bodies[key]={
       position:item.position.clone(),
       quaternion:item.quaternion.clone(),
       velocity,
-      angularVelocity:clampVectorLength(angularKick,11),
+      angularVelocity:clampVectorLength(angularKick,15),
       mass:item.mass,
       invMass:1/item.mass,
       halfSize:half,
@@ -3199,7 +3198,7 @@ function getRagdollJointAnchor(body,local){
 
 function solveRagdollJoints(ragdoll,dt){
   const bodies=ragdoll.bodies;
-  for(let iteration=0;iteration<8;iteration++){
+  for(let iteration=0;iteration<5;iteration++){
     for(const joint of ragdoll.joints){
       const a=bodies[joint.a];
       const b=bodies[joint.b];
@@ -3209,7 +3208,7 @@ function solveRagdollJoints(ragdoll,dt){
       const distance=error.length();
       if(distance<.0005)continue;
       const inverseMass=a.invMass+b.invMass;
-      const correction=error.multiplyScalar(Math.min(distance,.12)*.36/Math.max(distance,.0001));
+      const correction=error.multiplyScalar(Math.min(distance,.12)*.16/Math.max(distance,.0001));
       a.position.addScaledVector(correction,a.invMass/Math.max(inverseMass,.001));
       b.position.addScaledVector(correction,-b.invMass/Math.max(inverseMass,.001));
     }
@@ -3224,7 +3223,7 @@ function solveRagdollJoints(ragdoll,dt){
     const velocityA=a.velocity.clone().add(a.angularVelocity.clone().cross(offsetA));
     const velocityB=b.velocity.clone().add(b.angularVelocity.clone().cross(offsetB));
     const inverseMass=a.invMass+b.invMass;
-    const velocityCorrection=velocityB.sub(velocityA).multiplyScalar(.16/Math.max(inverseMass,.001));
+    const velocityCorrection=velocityB.sub(velocityA).multiplyScalar(.07/Math.max(inverseMass,.001));
     a.velocity.addScaledVector(velocityCorrection,a.invMass);
     b.velocity.addScaledVector(velocityCorrection,-b.invMass);
   }
@@ -3265,7 +3264,7 @@ function resolveRagdollWorld(avatar,ragdoll){
         if(Math.abs(body.velocity.y)<.95)body.velocity.y=0;
         body.velocity.x*=.78;
         body.velocity.z*=.78;
-        body.angularVelocity.multiplyScalar(.72);
+        body.angularVelocity.multiplyScalar(.94);
         box=bodyAABB(body);
       }
 
@@ -3320,24 +3319,30 @@ function resolveRagdollSelfCollisions(avatar,ragdoll){
       for(let j=i+1;j<PART_KEYS.length;j++){
         const keyA=PART_KEYS[i];
         const keyB=PART_KEYS[j];
-        if(RAGDOLL_CONNECTED_PAIRS.has([keyA,keyB].sort().join(":")))continue;
+        const connected=RAGDOLL_CONNECTED_PAIRS.has([keyA,keyB].sort().join(":"));
         const a=bodies[keyA];
         const b=bodies[keyB];
         const contact=intersectRagdollOBB(getRagdollOBB(a),getRagdollOBB(b));
         if(!contact)continue;
         const normal=contact.normal;
         const inverseMass=a.invMass+b.invMass;
-        a.position.addScaledVector(normal,(contact.penetration+.002)*a.invMass/inverseMass);
-        b.position.addScaledVector(normal,-(contact.penetration+.002)*b.invMass/inverseMass);
+        const penetration=connected
+          ?Math.max(0,contact.penetration-.035)
+          :contact.penetration;
+        if(penetration<=.001)continue;
+        const correction=(penetration+.002)*(connected?.62:1);
+        a.position.addScaledVector(normal,correction*a.invMass/inverseMass);
+        b.position.addScaledVector(normal,-correction*b.invMass/inverseMass);
         const relativeVelocity=a.velocity.clone().sub(b.velocity).dot(normal);
         if(relativeVelocity<0){
-          const impulse=-(1.08)*relativeVelocity/inverseMass;
+          const impulse=-(connected?.42:1.08)*relativeVelocity/inverseMass;
           a.velocity.addScaledVector(normal,impulse*a.invMass);
           b.velocity.addScaledVector(normal,-impulse*b.invMass);
-          a.angularVelocity.add(contact.point.clone().sub(a.position).cross(normal.clone().multiplyScalar(impulse*.18)));
-          b.angularVelocity.add(contact.point.clone().sub(b.position).cross(normal.clone().multiplyScalar(-impulse*.18)));
-          clampVectorLength(a.angularVelocity,13);
-          clampVectorLength(b.angularVelocity,13);
+          const angularFactor=connected?.08:.18;
+          a.angularVelocity.add(contact.point.clone().sub(a.position).cross(normal.clone().multiplyScalar(impulse*angularFactor)));
+          b.angularVelocity.add(contact.point.clone().sub(b.position).cross(normal.clone().multiplyScalar(-impulse*angularFactor)));
+          clampVectorLength(a.angularVelocity,18);
+          clampVectorLength(b.angularVelocity,18);
         }
       }
     }
@@ -3386,10 +3391,10 @@ function applyImpulseToRagdoll(avatar,impulse=[0,5,0],hitPoint=null){
     const lever=center.clone().sub(point);
     const weight=THREE.MathUtils.clamp(Math.exp(-lever.length()/.82),.12,1);
     body.sleeping=false;
-    body.velocity.addScaledVector(force,(.18+.48*weight)/Math.max(body.mass,.35));
-    body.angularVelocity.addScaledVector(lever.clone().cross(force),.035/Math.max(body.mass,.35));
-    clampVectorLength(body.velocity,18);
-    clampVectorLength(body.angularVelocity,12);
+    body.velocity.addScaledVector(force,(.18+.48*weight)*2.0/Math.max(body.mass,.35));
+    body.angularVelocity.addScaledVector(lever.clone().cross(force),.075/Math.max(body.mass,.35));
+    clampVectorLength(body.velocity,26);
+    clampVectorLength(body.angularVelocity,18);
   }
   ragdoll.sleeping=false;
   ragdoll.quietTime=0;
@@ -3738,8 +3743,8 @@ function checkRagdollPlayerCollisions(source){
 function integrateRagdollBody(body,dt){
   if(body.sleeping)return;
   body.velocity.y-=RAGDOLL_GRAVITY*dt;
-  body.velocity.multiplyScalar(Math.exp(-2.2*dt));
-  body.angularVelocity.multiplyScalar(Math.exp(-3.6*dt));
+  body.velocity.multiplyScalar(Math.exp(-1.15*dt));
+  body.angularVelocity.multiplyScalar(Math.exp(-.72*dt));
   body.position.addScaledVector(body.velocity,dt);
   const angularSpeed=body.angularVelocity.length();
   if(angularSpeed>.0001){
@@ -3792,8 +3797,8 @@ function updateRagdollAvatar(avatar,dt){
       ragdoll.quietTime=0;
     }
     const settled=ragdoll.quietTime>.28;
-    const groundedFallback=grounded&&ragdoll.groundedTime>2.1&&maxSpeed<1.15&&maxSpin<2.8;
-    const longFallFallback=grounded&&ragdoll.age>5.5&&ragdoll.groundedTime>.8;
+    const groundedFallback=grounded&&ragdoll.groundedTime>3.2&&maxSpeed<.9&&maxSpin<2.2;
+    const longFallFallback=grounded&&ragdoll.age>8&&ragdoll.groundedTime>1.2;
     if(settled||groundedFallback||longFallFallback){
       ragdoll.sleeping=true;
       for(const key of PART_KEYS){
@@ -4289,10 +4294,22 @@ function updateCamera(){
     camera.lookAt(target);
   }
 
+  const viewDirection=camera.getWorldDirection(new THREE.Vector3());
+  const actualCameraPitch=Math.asin(THREE.MathUtils.clamp(viewDirection.y,-1,1));
+  state.cameraPitch=state.viewMode==="thirdFront"?-actualCameraPitch:actualCameraPitch;
+
   if(localAvatar){
     localAvatar.root.position.set(player.x,player.y,player.z);
-    localAvatar.sneaking=getSneaking();
-    if(!localAvatar.ragdoll?.active)localAvatar.root.rotation.y=player.bodyYaw;
+    localAvatar.sneaking=state.poseMode?state.poseEditMode==="sneak":getSneaking();
+    if(!localAvatar.ragdoll?.active){
+      localAvatar.root.rotation.y=player.bodyYaw;
+      const headPose=getAvatarPartPose(localAvatar,"head");
+      localAvatar.parts.head.rotation.set(
+        headPose.r[0]+(state.poseMode?0:state.cameraPitch),
+        headPose.r[1],
+        headPose.r[2]
+      );
+    }
     localAvatar.root.visible=state.viewMode!=="first"||!!localAvatar.ragdoll?.active;
   }
 
@@ -4514,7 +4531,7 @@ function updateLocalBody(){
   if(localAvatar&&!localAvatar.ragdoll?.active){
     localAvatar.moving=player.moving;
     localAvatar.walkTime=state.movementTime;
-    animateAvatar(localAvatar,state.movementTime,player.moving);
+    animateAvatar(localAvatar,state.movementTime,state.poseMode?0:player.moving);
   }
 }
 
@@ -5859,6 +5876,13 @@ function setupMobileControls(){
 }
 
 document.addEventListener("keydown",event=>{
+  const target=event.target;
+  const editingText=target instanceof HTMLElement&&(
+    target.isContentEditable||
+    target.matches("input:not([type=range]):not([type=button]):not([type=checkbox]),textarea,select")
+  );
+  if(state.poseMode&&editingText&&["KeyW","KeyA","KeyS","KeyD"].includes(event.code))return;
+
   if(event.code==="Escape"){
     if(state.chatOpen){
       event.preventDefault();
@@ -6438,7 +6462,7 @@ function updateFirstPersonAnimation(){
     :0;
   const batSwing=batProgress>0?Math.sin((1-batProgress)*Math.PI)*1.75:0;
   firstPersonArmRoot.rotation.x=
-    -.2+swing*.66+(sneak?-.12:0)-batSwing;
+    -.2+swing*.66+(sneak?-.12:0)+batSwing;
 
   firstPersonArmRoot.rotation.z=-.2+swing*.12;
 }
@@ -6452,7 +6476,7 @@ function animate(now){
   if(state.started&&!state.paused&&!state.inventoryOpen){
     if(localAvatar?.ragdoll?.active){
       updateRagdollAvatar(localAvatar,dt);
-    }else if(!state.poseMode){
+    }else{
       movePlayer(dt);
       updateLocalBody();
     }
