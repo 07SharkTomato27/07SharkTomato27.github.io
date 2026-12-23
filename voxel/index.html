@@ -104,6 +104,14 @@ select.input{cursor:pointer}
 .fileImportLabel{display:block;text-align:center;background:#34485f;color:white;border-radius:7px;padding:9px 8px;font-size:12px;cursor:pointer}
 .fileImportLabel input{display:none}
 #poseEditor{position:fixed;right:12px;top:78px;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 95px);overflow-y:auto;background:#111f30f5;border:1px solid #6b8097;border-radius:12px;padding:18px;z-index:16;pointer-events:auto;text-shadow:none;box-shadow:0 12px 35px #0008}
+.mobForm{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:center;margin-top:12px}
+#mobSkinPreview{width:88px;height:88px;image-rendering:pixelated;background:#26374a;border:1px solid #60748a;border-radius:7px}
+.mobList{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.mobCard{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#20354b;border:1px solid #40566d;border-radius:8px}
+.mobCardInfo{min-width:0;display:flex;flex-direction:column;gap:3px}
+.mobCardInfo strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mobCardInfo span{font-size:11px;color:#afc2d4}
+.mobDelete{background:#794b55;flex:none}
 #poseListButton{position:absolute;right:12px;top:58px;z-index:10;pointer-events:auto}
 #poseQuickList{position:absolute;right:12px;top:101px;width:min(300px,calc(100vw - 24px));max-height:45vh;overflow:auto;background:#152335f5;border:1px solid #60748a;border-radius:10px;padding:10px;z-index:16;pointer-events:auto;text-shadow:none}
 .poseQuickItem{display:flex;gap:8px;margin:5px 0;width:100%;text-align:left;align-items:center;padding:10px}
@@ -215,6 +223,7 @@ select.input{cursor:pointer}
     <div class="tabs">
       <button class="tabButton active" data-tab="settings">設定</button>
       <button class="tabButton" data-tab="skin">スキン</button>
+      <button class="tabButton" data-tab="mobs">モブ</button>
     </div>
     <section class="tabContent" id="tab-settings">
       <div class="sectionTitle">プレイヤー設定</div>
@@ -259,6 +268,35 @@ select.input{cursor:pointer}
       </select>
       <div class="muted" style="margin-top:10px">64×64または64×32のPNGに対応。自動判定が間違っている場合は手動で変更できます。</div>
       <button id="resetSkin" style="margin-top:14px">白いデフォルトスキンに戻す</button>
+    </section>
+    <section class="tabContent hidden" id="tab-mobs">
+      <div class="sectionTitle">モブを召喚</div>
+      <div class="muted">スキンPNGを設定して、襲ってくるモブか、その場から動かないモブを選べます。召喚したモブはワールド内で他のプレイヤーにも表示されます。</div>
+      <div class="mobForm">
+        <canvas id="mobSkinPreview" width="64" height="64"></canvas>
+        <div>
+          <label class="label" for="mobSkinFile">モブのスキン PNG</label>
+          <input type="file" id="mobSkinFile" accept="image/png">
+          <div class="muted" id="mobSkinInfo">64×64または64×32 PNG</div>
+        </div>
+      </div>
+      <label class="label" for="mobNameInput">モブの名前</label>
+      <input class="input" id="mobNameInput" maxlength="16" value="Mob" placeholder="モブの名前">
+      <label class="label" for="mobSkinModel">腕のモデル形式</label>
+      <select class="input" id="mobSkinModel">
+        <option value="auto">自動判定</option>
+        <option value="classic">Classic（太い腕）</option>
+        <option value="slim">Slim（細い腕）</option>
+      </select>
+      <label class="label" for="mobBehavior">モブの動作</label>
+      <select class="input" id="mobBehavior">
+        <option value="hostile">襲ってくる（近づいて攻撃）</option>
+        <option value="static">動かない（その場に立つ）</option>
+      </select>
+      <button id="createMobButton" class="primary wide">モブを召喚</button>
+      <div class="muted" id="mobStatus" style="margin-top:8px">モブは最大8体まで作成できます。</div>
+      <div class="sectionTitle" style="margin-top:20px">自分が召喚したモブ</div>
+      <div id="mobList" class="mobList"><div class="muted">まだモブを召喚していません。</div></div>
     </section>
   </div>
 </div>
@@ -482,7 +520,6 @@ import {
   push,
   onValue,
   onChildAdded,
-  onChildRemoved,
   onDisconnect,
   query,
   limitToLast,
@@ -678,7 +715,7 @@ const state={
   skinData:null,
   skinCanvas:null,
   selectedBlock:"grass",
-  hotbar:readStorage("voxel-hotbar",["grass","dirt","stone","wood","sand","bat",null,null,null]),
+  hotbar:readStorage("voxel-hotbar",["grass","dirt","stone","wood","sand","bat","tnt",null,null]),
   hotbarIndex:0,
   hitEvent:null,
   swingEvent:null,
@@ -721,17 +758,22 @@ const state={
   editorShape:defaultBlockShape(),
   blockStreamCenterX:null,
   blockStreamCenterZ:null,
-  blockStreamTime:0
+  blockStreamTime:0,
+  mobSkinData:null
 };
 
 saveStorage("voxel-sneak-pose",state.sneakPose);
 
 if(!Array.isArray(state.hotbar)||state.hotbar.length!==9){
-  state.hotbar=["grass","dirt","stone","wood","sand","bat",null,null,null];
+  state.hotbar=["grass","dirt","stone","wood","sand","bat","tnt",null,null];
 }
 if(!Array.isArray(state.savedPoses))state.savedPoses=[];
 if(!Array.isArray(state.savedAnimations))state.savedAnimations=[];
 state.hotbar=state.hotbar.slice(0,9);
+if(!state.hotbar.includes("tnt")){
+  const emptyHotbarSlot=state.hotbar.findIndex(type=>!type);
+  if(emptyHotbarSlot>=0)state.hotbar[emptyHotbarSlot]="tnt";
+}
 state.selectedBlock=state.hotbar[0]||null;
 
 const refs={
@@ -741,6 +783,7 @@ const refs={
   chat:null,
   skins:null,
   customBlocks:null,
+  mobs:null,
   player:null,
   skin:null,
   nameLock:null
@@ -751,6 +794,7 @@ const blockMeshes=new Map();
 const blockMeshList=[];
 const columnListeners=new Map();
 const remotePlayers=new Map();
+const mobs=new Map();
 const knownPlayers=new Set();
 let remotePlayerLoadError=null;
 let playerWriteError=null;
@@ -759,9 +803,10 @@ const customDefinitions=new Map();
 const customMaterials=new Map();
 const blockOperations=new Set();
 const pendingChatBubbles=new Map();
+const explosionEffects=[];
 
 let playersUpdateStop=null;
-let playerChildRemovedStop=null;
+let mobUpdateStop=null;
 let playersSnapshotReady=false;
 let playersSnapshotCount=0;
 let scene;
@@ -801,6 +846,7 @@ const blockInfo={
   stone:{name:"石ブロック",color:"#898989"},
   wood:{name:"木材",color:"#a87743"},
   sand:{name:"砂ブロック",color:"#d8c17b"},
+  tnt:{name:"TNT",color:"#d93632"},
   bat:{name:"木製バット",color:"#9a6738"}
 };
 
@@ -905,6 +951,27 @@ function createBlockMaterials(){
   const wood=makeTexture("#a8753e","#d2a064",20,"wood");
   const woodTop=makeTexture("#a87843","#654522",24);
   const sand=makeTexture("#d4c17b","#f0dda0",28);
+  const tntCanvas=document.createElement("canvas");
+  tntCanvas.width=16;
+  tntCanvas.height=16;
+  const tntContext=tntCanvas.getContext("2d");
+  tntContext.fillStyle="#d93632";
+  tntContext.fillRect(0,0,16,16);
+  tntContext.fillStyle="#9f211f";
+  tntContext.fillRect(0,0,16,2);
+  tntContext.fillRect(0,14,16,2);
+  tntContext.fillStyle="#f0e7d2";
+  tntContext.fillRect(0,5,16,6);
+  tntContext.fillStyle="#252525";
+  tntContext.font="bold 5px Arial";
+  tntContext.textAlign="center";
+  tntContext.textBaseline="middle";
+  tntContext.fillText("TNT",8,8);
+  const tntTexture=new THREE.CanvasTexture(tntCanvas);
+  tntTexture.colorSpace=THREE.SRGBColorSpace;
+  tntTexture.magFilter=THREE.NearestFilter;
+  tntTexture.minFilter=THREE.NearestFilter;
+  tntTexture.generateMipmaps=false;
 
   blockMaterials.grass=[
     makeMaterial(grassSide),makeMaterial(grassSide),
@@ -922,6 +989,7 @@ function createBlockMaterials(){
   ];
 
   blockMaterials.sand=Array.from({length:6},()=>makeMaterial(sand));
+  blockMaterials.tnt=Array.from({length:6},()=>makeMaterial(tntTexture));
 }
 
 function initializeThree(){
@@ -2589,6 +2657,522 @@ function removeRemotePlayer(id){
 
   pendingChatBubbles.delete(id);
 }
+function renderMobList(){
+  const list=$("mobList");
+  if(!list)return;
+  list.replaceChildren();
+  const own=[...mobs.values()].filter(mob=>mob.owner===state.uid);
+  if(!own.length){
+    const empty=document.createElement("div");
+    empty.className="muted";
+    empty.textContent="まだモブを召喚していません。";
+    list.appendChild(empty);
+    return;
+  }
+  for(const mob of own){
+    const card=document.createElement("div");
+    card.className="mobCard";
+    const info=document.createElement("div");
+    info.className="mobCardInfo";
+    const title=document.createElement("strong");
+    title.textContent=mob.name;
+    const detail=document.createElement("span");
+    detail.textContent=mob.behavior==="hostile"?"襲ってくる":"動かない";
+    info.append(title,detail);
+    const removeButton=document.createElement("button");
+    removeButton.className="mobDelete";
+    removeButton.textContent="削除";
+    removeButton.addEventListener("click",()=>deleteMob(mob.id));
+    card.append(info,removeButton);
+    list.appendChild(card);
+  }
+}
+
+function removeMobEntity(id){
+  const mob=mobs.get(id);
+  if(!mob)return;
+  mobs.delete(id);
+  if(mob.avatar){
+    if(mob.avatar.chatBubble){
+      mob.avatar.chatBubble.texture.dispose();
+      mob.avatar.chatBubble.material.dispose();
+    }
+    if(mob.avatar.root)scene.remove(mob.avatar.root);
+    if(mob.avatar.texture)mob.avatar.texture.dispose();
+    if(mob.avatar.tag?.texture)mob.avatar.tag.texture.dispose();
+  }
+  renderMobList();
+}
+
+function clearMobEntities(){
+  for(const id of [...mobs.keys()])removeMobEntity(id);
+}
+
+function startMobRagdoll(mob,hit){
+  if(!mob?.avatar?.root||!hit)return false;
+  const at=Number(hit.at)||Date.now();
+  const age=Date.now()-at;
+  if(age>10500||age< -1000)return false;
+  const impulse=Array.isArray(hit.impulse)?hit.impulse:[0,5,0];
+  const hitPoint=Array.isArray(hit.hitPoint)&&hit.hitPoint.length>=3?hit.hitPoint:null;
+  const hitPart=PART_KEYS.includes(hit.hitPart)?hit.hitPart:null;
+  startRagdoll(mob.avatar,impulse,hitPoint,hitPart);
+  if(mob.avatar.ragdoll){
+    mob.avatar.ragdoll.local=true;
+    mob.avatar.ragdoll.remote=false;
+    mob.avatar.ragdoll.mob=true;
+  }
+  mob.ragdollWakeAt=at+10000;
+  mob.moving=0;
+  mob.avatar.batSwingUntil=performance.now()+520;
+  mob.lastNetworkTime=0;
+  return true;
+}
+
+function processMobHitEvents(mob,hits){
+  if(!mob||!mob.avatar?.root||!hits||typeof hits!=="object")return;
+  if(!(mob.lastProcessedHitIds instanceof Set))mob.lastProcessedHitIds=new Set();
+  const entries=Object.entries(hits).filter(([id,value])=>id&&value&&typeof value==="object")
+    .sort((a,b)=>(Number(a[1].at)||0)-(Number(b[1].at)||0));
+  for(const [id,hit] of entries){
+    if(mob.lastProcessedHitIds.has(id))continue;
+    mob.lastProcessedHitIds.add(id);
+    if(mob.lastProcessedHitIds.size>160){
+      const oldest=mob.lastProcessedHitIds.values().next().value;
+      mob.lastProcessedHitIds.delete(oldest);
+    }
+    startMobRagdoll(mob,hit);
+  }
+  if(mob.owner===state.uid&&Date.now()-(mob.lastHitCleanupAt||0)>12000){
+    mob.lastHitCleanupAt=Date.now();
+    for(const [id,hit] of entries){
+      if(Date.now()-(Number(hit.at)||0)>30000){
+        remove(ref(state.db,`${WORLD_PATH}/mobs/${mob.id}/hits/${id}`)).catch(error=>console.warn("Mob hit cleanup failed",error));
+      }
+    }
+  }
+}
+
+function processMobAttack(mob,attack){
+  if(!attack||typeof attack.id!=="string"||!attack.id||attack.id===mob.lastAttackId)return;
+  mob.lastAttackId=attack.id;
+  if(mob.avatar)mob.avatar.batSwingUntil=performance.now()+520;
+  const age=Date.now()-(Number(attack.at)||0);
+  if(attack.target!==state.uid||!state.started||!localAvatar||age>2200||age< -500)return;
+  const impulse=Array.isArray(attack.impulse)?attack.impulse:[0,5,0];
+  const hitPoint=Array.isArray(attack.hitPoint)?attack.hitPoint:null;
+  startRagdoll(localAvatar,impulse,hitPoint);
+}
+
+async function loadMobAvatar(mob,skinData){
+  const token=++mob.loadToken;
+  mob.loadingSkin=true;
+  try{
+    const result=await imageFromData(skinData.image);
+    if(mobs.get(mob.id)!==mob||mob.loadToken!==token)return;
+    const slim=typeof skinData.slim==="boolean"?skinData.slim:result.legacy?false:detectSlimSkin(result.canvas);
+    const legacy=!!skinData.legacy||result.legacy;
+    const avatar=createAvatar(mob.name,result.canvas,slim,legacy);
+    avatar.uid=`mob:${mob.id}`;
+    avatar.root.position.set(mob.x,mob.y,mob.z);
+    avatar.root.rotation.y=mob.yaw;
+    avatar.root.visible=true;
+    const old=mob.avatar;
+    mob.avatar=avatar;
+    mob.skinImage=skinData.image;
+    scene.add(avatar.root);
+    if(old){
+      if(old.root)scene.remove(old.root);
+      if(old.texture)old.texture.dispose();
+      if(old.tag?.texture)old.tag.texture.dispose();
+    }
+    processMobAttack(mob,mob.attack);
+    processMobHitEvents(mob,mob.hits);
+    renderMobList();
+  }catch(error){
+    console.warn("Mob skin load failed",mob.id,error);
+    mob.loadError=error?.message||String(error);
+  }finally{
+    if(mob.loadToken===token)mob.loadingSkin=false;
+    if(mobs.get(mob.id)===mob&&mob.pendingSkin&&mob.pendingSkin.image!==mob.skinImage){
+      const next=mob.pendingSkin;
+      mob.pendingSkin=null;
+      loadMobAvatar(mob,next);
+    }
+  }
+}
+
+function upsertMob(id,data){
+  if(!id||!data||typeof data!=="object"||Array.isArray(data)||typeof data.skin?.image!=="string")return;
+  let mob=mobs.get(id);
+  if(!mob){
+    mob={
+      id,
+      ref:ref(refs.db,`${WORLD_PATH}/mobs/${id}`),
+      owner:String(data.owner||""),
+      name:String(data.name||"Mob").slice(0,16),
+      behavior:data.behavior==="static"?"static":"hostile",
+      x:Number(data.x)||0,
+      y:Number(data.y)||0,
+      z:Number(data.z)||0,
+      yaw:Number(data.yaw)||0,
+      targetX:Number(data.x)||0,
+      targetY:Number(data.y)||0,
+      targetZ:Number(data.z)||0,
+      targetYaw:Number(data.yaw)||0,
+      moving:0,
+      walkTime:0,
+      nextAttackAt:0,
+      lastNetworkTime:0,
+      lastNetworkX:Number(data.x)||0,
+      lastNetworkZ:Number(data.z)||0,
+      lastAttackId:"",
+      attack:data.attack||null,
+      hits:data.hits||null,
+      lastProcessedHitIds:new Set(),
+      ragdollWakeAt:0,
+      lastHitCleanupAt:0,
+      loadToken:0,
+      avatar:null,
+      skinImage:null
+    };
+    mobs.set(id,mob);
+    loadMobAvatar(mob,data.skin);
+  }else{
+    mob.owner=String(data.owner||mob.owner);
+    mob.name=String(data.name||mob.name).slice(0,16);
+    mob.behavior=data.behavior==="static"?"static":"hostile";
+    mob.targetX=Number(data.x)||0;
+    mob.targetY=Number(data.y)||0;
+    mob.targetZ=Number(data.z)||0;
+    mob.targetYaw=Number(data.yaw)||0;
+    mob.attack=data.attack||null;
+    mob.hits=data.hits||null;
+    if(mob.skinImage!==data.skin.image){
+      mob.pendingSkin=data.skin;
+      if(!mob.loadingSkin){
+        const next=mob.pendingSkin;
+        mob.pendingSkin=null;
+        loadMobAvatar(mob,next);
+      }
+    }
+    if(mob.avatar&&mob.avatar.tag)drawNameTag(mob.avatar.tag,mob.name);
+    processMobAttack(mob,mob.attack);
+    processMobHitEvents(mob,mob.hits);
+  }
+}
+
+function startMobSync(){
+  if(!refs.mobs||mobUpdateStop)return;
+  mobUpdateStop=onValue(refs.mobs,snapshot=>{
+    const present=new Set();
+    snapshot.forEach(child=>{
+      const id=child.key;
+      const data=child.val();
+      if(!id||!data||typeof data!=="object"||Array.isArray(data))return;
+      present.add(id);
+      upsertMob(id,data);
+    });
+    for(const id of [...mobs.keys()]){
+      if(!present.has(id))removeMobEntity(id);
+    }
+    renderMobList();
+  },error=>{
+    console.error("Mob list sync failed",error);
+    $("mobStatus").textContent=`モブ同期エラー: ${error?.code||error?.message||"Firebaseルールを確認してください"}`;
+  });
+}
+
+function stopMobSync(){
+  if(mobUpdateStop){
+    mobUpdateStop();
+    mobUpdateStop=null;
+  }
+  clearMobEntities();
+}
+
+async function deleteMob(id){
+  const mob=mobs.get(id);
+  if(!mob||mob.owner!==state.uid)return;
+  try{
+    await remove(ref(state.db,`${WORLD_PATH}/mobs/${id}`));
+    toast(`${mob.name}を削除しました`);
+  }catch(error){
+    console.error("Mob delete failed",error);
+    toast(`モブ削除失敗: ${error?.code||error?.message||"Firebaseエラー"}`);
+  }
+}
+
+function processMobSkinFile(file){
+  if(!file||file.type!=="image/png"){
+    toast("モブのスキンはPNG画像を選択してください");
+    return;
+  }
+  const url=URL.createObjectURL(file);
+  const image=new Image();
+  image.onload=()=>{
+    try{
+      if(image.width!==64||(image.height!==64&&image.height!==32)){
+        toast("モブのスキンは64×64または64×32 PNGが必要です");
+        return;
+      }
+      const canvas=document.createElement("canvas");
+      canvas.width=64;
+      canvas.height=64;
+      const context=canvas.getContext("2d");
+      context.clearRect(0,0,64,64);
+      context.imageSmoothingEnabled=false;
+      context.drawImage(image,0,0,64,image.height);
+      const legacy=image.height===32;
+      const mode=$("mobSkinModel").value;
+      const detected=legacy?false:detectSlimSkin(canvas);
+      const slim=legacy?false:mode==="slim"?true:mode==="classic"?false:detected;
+      const imageData=canvas.toDataURL("image/png");
+      if(imageData.length>200000){
+        toast("スキン画像が大きすぎます。200000文字以下のPNGを使用してください");
+        return;
+      }
+      state.mobSkinData={image:imageData,slim,legacy};
+      const preview=$("mobSkinPreview");
+      const previewContext=preview.getContext("2d");
+      previewContext.clearRect(0,0,64,64);
+      previewContext.imageSmoothingEnabled=false;
+      previewContext.drawImage(canvas,0,0,64,64);
+      $("mobSkinInfo").textContent=`${legacy?"64×32旧形式":"64×64"}・${slim?"Slim":"Classic"}`;
+      toast("モブのスキンを設定しました");
+    }catch(error){
+      console.error("Mob skin processing failed",error);
+      toast("モブのスキンを読み込めませんでした");
+    }finally{
+      URL.revokeObjectURL(url);
+    }
+  };
+  image.onerror=()=>{
+    URL.revokeObjectURL(url);
+    toast("モブのスキン画像を読み込めませんでした");
+  };
+  image.src=url;
+}
+
+$("mobSkinFile").addEventListener("change",event=>processMobSkinFile(event.target.files?.[0]));
+$("mobSkinModel").addEventListener("change",()=>{
+  if(!state.mobSkinData)return;
+  const mode=$("mobSkinModel").value;
+  if(state.mobSkinData.legacy){
+    state.mobSkinData.slim=false;
+  }else if(mode==="slim"){
+    state.mobSkinData.slim=true;
+  }else if(mode==="classic"){
+    state.mobSkinData.slim=false;
+  }else{
+    imageFromData(state.mobSkinData.image).then(result=>{
+      state.mobSkinData.slim=detectSlimSkin(result.canvas);
+      $("mobSkinInfo").textContent=`64×64・${state.mobSkinData.slim?"Slim":"Classic"}`;
+    }).catch(console.warn);
+  }
+  if(mode!=="auto")$("mobSkinInfo").textContent=`${state.mobSkinData.legacy?"64×32旧形式":"64×64"}・${state.mobSkinData.slim?"Slim":"Classic"}`;
+});
+
+$("createMobButton").addEventListener("click",async()=>{
+  if(!state.started||!refs.mobs){
+    toast("ワールドに参加してからモブを召喚してください");
+    return;
+  }
+  if(!state.mobSkinData?.image){
+    toast("先にモブのスキンPNGを選択してください");
+    return;
+  }
+  const ownCount=[...mobs.values()].filter(mob=>mob.owner===state.uid).length;
+  if(ownCount>=8){
+    toast("自分が召喚できるモブは最大8体です");
+    return;
+  }
+  const name=$("mobNameInput").value.trim().slice(0,16)||"Mob";
+  const behavior=$("mobBehavior").value==="static"?"static":"hostile";
+  const skin=cloneData(state.mobSkinData);
+  if(skin.image.length>200000){
+    toast("モブのスキン画像がFirebaseの保存上限を超えています");
+    return;
+  }
+  let spawnX=player.x-Math.sin(player.yaw)*2.2;
+  let spawnZ=player.z-Math.cos(player.yaw)*2.2;
+  spawnX=THREE.MathUtils.clamp(spawnX,-30.5,30.5);
+  spawnZ=THREE.MathUtils.clamp(spawnZ,-30.5,30.5);
+  if(collidesAt(spawnX,0,spawnZ)){
+    let found=false;
+    for(const distance of [3,3.8,4.6,5.4]){
+      const testX=THREE.MathUtils.clamp(player.x-Math.sin(player.yaw)*distance,-30.5,30.5);
+      const testZ=THREE.MathUtils.clamp(player.z-Math.cos(player.yaw)*distance,-30.5,30.5);
+      if(!collidesAt(testX,0,testZ)){
+        spawnX=testX;
+        spawnZ=testZ;
+        found=true;
+        break;
+      }
+    }
+    if(!found){
+      toast("近くにモブを召喚できる空間がありません");
+      return;
+    }
+  }
+  const newMobRef=push(refs.mobs);
+  const record={
+    owner:state.uid,
+    name,
+    skin,
+    behavior,
+    x:Number(spawnX.toFixed(3)),
+    y:0,
+    z:Number(spawnZ.toFixed(3)),
+    yaw:Number(player.yaw.toFixed(3)),
+    createdAt:Date.now(),
+    attack:null
+  };
+  $("createMobButton").disabled=true;
+  $("mobStatus").textContent="モブを保存しています...";
+  try{
+    await set(newMobRef,record);
+    $("mobStatus").textContent="召喚したモブは他のプレイヤーにも同期されます。";
+    toast(`${name}を召喚しました`);
+  }catch(error){
+    console.error("Mob create failed",error);
+    $("mobStatus").textContent=`保存失敗: ${error?.code||error?.message||"Firebaseルールを確認してください"}`;
+    toast(`モブ召喚失敗: ${error?.code||error?.message||"Firebaseルールにmobsを追加してください"}`);
+  }finally{
+    $("createMobButton").disabled=false;
+  }
+});
+
+function mobTargetList(){
+  const result=[];
+  if(state.uid)result.push({uid:state.uid,x:player.x,y:player.y,z:player.z});
+  for(const remote of remotePlayers.values()){
+    if(remote?.id&&Number.isFinite(remote.x)&&Number.isFinite(remote.y)&&Number.isFinite(remote.z)){
+      result.push({uid:remote.id,x:remote.x,y:remote.y,z:remote.z});
+    }
+  }
+  return result;
+}
+
+function updateMobs(dt){
+  if(!mobs.size)return;
+  const now=performance.now();
+  const targets=mobTargetList();
+  for(const mob of mobs.values()){
+    const avatar=mob.avatar;
+    if(!avatar?.root)continue;
+    if(avatar.ragdoll?.active){
+      avatar.ragdoll.local=true;
+      avatar.ragdoll.mob=true;
+      if(mob.ragdollWakeAt&&Date.now()>=mob.ragdollWakeAt){
+        endRagdoll(avatar,false,false);
+        mob.ragdollWakeAt=0;
+        mob.moving=0;
+        mob.x=avatar.root.position.x;
+        mob.y=avatar.root.position.y;
+        mob.z=avatar.root.position.z;
+        mob.targetX=mob.x;
+        mob.targetY=mob.y;
+        mob.targetZ=mob.z;
+        mob.lastNetworkTime=0;
+      }else{
+        updateRagdollAvatar(avatar,dt);
+        mob.x=avatar.root.position.x;
+        mob.y=avatar.root.position.y;
+        mob.z=avatar.root.position.z;
+        mob.moving=0;
+        if(mob.owner===state.uid&&Date.now()-(mob.lastRagdollNetworkTime||0)>150){
+          mob.lastRagdollNetworkTime=Date.now();
+          update(mob.ref,{
+            x:Number(mob.x.toFixed(3)),
+            y:Number(mob.y.toFixed(3)),
+            z:Number(mob.z.toFixed(3)),
+            yaw:Number(mob.yaw.toFixed(3))
+          }).catch(error=>console.warn("Mob ragdoll position sync failed",mob.id,error));
+        }
+        continue;
+      }
+    }
+    if(mob.owner===state.uid){
+      mob.moving=0;
+      if(mob.behavior==="hostile"&&targets.length){
+        let target=null;
+        let bestDistance=Infinity;
+        for(const candidate of targets){
+          const verticalGap=Math.max(0,Math.abs((candidate.y||0)-mob.y)-.5);
+          const distance=Math.hypot(candidate.x-mob.x,candidate.z-mob.z,verticalGap*.7);
+          if(distance<bestDistance){bestDistance=distance;target=candidate;}
+        }
+        if(target){
+          const dx=target.x-mob.x;
+          const dz=target.z-mob.z;
+          const horizontalDistance=Math.max(.001,Math.hypot(dx,dz));
+          const verticalDifference=(target.y||0)-mob.y;
+          const canReachTarget=Math.abs(verticalDifference)<=1.65;
+          mob.yaw=Math.atan2(-dx,-dz);
+          if(horizontalDistance>1.15){
+            const step=Math.min(horizontalDistance-1.05,2.15*dt);
+            const nextX=THREE.MathUtils.clamp(mob.x+dx/horizontalDistance*step,-31.5,30.5);
+            const nextZ=THREE.MathUtils.clamp(mob.z+dz/horizontalDistance*step,-31.5,30.5);
+            let moved=false;
+            if(!collidesAt(nextX,0,mob.z)){
+              mob.x=nextX;
+              moved=true;
+            }
+            if(!collidesAt(mob.x,0,nextZ)){
+              mob.z=nextZ;
+              moved=true;
+            }
+            mob.moving=moved?Math.min(1,step/Math.max(dt,.001)/2.15):0;
+          }else if(canReachTarget&&now>=mob.nextAttackAt){
+            const impulse=[Number((dx/horizontalDistance*8.2).toFixed(3)),5.8,Number((dz/horizontalDistance*8.2).toFixed(3))];
+            const hitPoint=[Number(target.x.toFixed(3)),Number(((target.y||0)+.78).toFixed(3)),Number(target.z.toFixed(3))];
+            const attack={id:createHitId(),target:target.uid,impulse,hitPoint,at:Date.now()};
+            mob.nextAttackAt=now+1450;
+            avatar.batSwingUntil=now+520;
+            if(target.uid===state.uid){
+              mob.lastAttackId=attack.id;
+              startRagdoll(localAvatar,impulse,hitPoint);
+            }
+            update(mob.ref,{attack,x:Number(mob.x.toFixed(3)),y:Number(mob.y.toFixed(3)),z:Number(mob.z.toFixed(3)),yaw:Number(mob.yaw.toFixed(3))}).catch(error=>{
+              console.warn("Mob attack sync failed",mob.id,error);
+            });
+          }
+        }
+      }
+      if(now-mob.lastNetworkTime>180&&(
+        Math.abs(mob.x-mob.lastNetworkX)>.035||
+        Math.abs(mob.z-mob.lastNetworkZ)>.035||
+        mob.moving>0||
+        Math.abs(angleDifference(mob.yaw,mob.targetYaw))>.08
+      )){
+        mob.lastNetworkTime=now;
+        mob.lastNetworkX=mob.x;
+        mob.lastNetworkZ=mob.z;
+        update(mob.ref,{
+          x:Number(mob.x.toFixed(3)),
+          y:Number(mob.y.toFixed(3)),
+          z:Number(mob.z.toFixed(3)),
+          yaw:Number(mob.yaw.toFixed(3))
+        }).catch(error=>console.warn("Mob movement sync failed",mob.id,error));
+      }
+    }else{
+      const oldX=mob.x;
+      const oldZ=mob.z;
+      const factor=1-Math.exp(-12*dt);
+      mob.x+=(mob.targetX-mob.x)*factor;
+      mob.y+=(mob.targetY-mob.y)*factor;
+      mob.z+=(mob.targetZ-mob.z)*factor;
+      mob.yaw+=angleDifference(mob.targetYaw,mob.yaw)*factor;
+      mob.moving=Math.min(1,Math.hypot(mob.x-oldX,mob.z-oldZ)/Math.max(dt,.001)/2.15);
+    }
+    mob.walkTime+=dt;
+    avatar.root.position.set(mob.x,mob.y,mob.z);
+    avatar.root.rotation.y=mob.yaw;
+    animateAvatar(avatar,mob.walkTime,mob.moving);
+  }
+}
+
 function addChatMessage(name,text,isSystem=false){
   const line=document.createElement("div");
   line.className=isSystem?"chatline system":"chatline";
@@ -2686,25 +3270,8 @@ function setupPlayers(){
     playersUpdateStop=null;
   }
 
-  if(playerChildRemovedStop){
-    playerChildRemovedStop();
-    playerChildRemovedStop=null;
-  }
-
   playersSnapshotReady=false;
   playersSnapshotCount=0;
-
-  playerChildRemovedStop=onChildRemoved(refs.players,snapshot=>{
-    const id=snapshot.key;
-    if(!id||id===state.uid)return;
-
-    removeRemotePlayer(id);
-    updateOnlinePlayerCount();
-  },error=>{
-    remotePlayerLoadError=`Firebase player removal sync failed: ${error?.code||error?.message||error}`;
-    console.error("Player child-removed listener failed",error);
-    updateOnlinePlayerCount();
-  });
 
   playersUpdateStop=onValue(refs.players,snapshot=>{
     const currentIds=new Set();
@@ -2869,11 +3436,11 @@ async function changePlayerName(requested){
 const RAGDOLL_SYNC_INTERVAL=70;
 const RAGDOLL_GRAVITY=19.6;
 const RAGDOLL_JOINTS=[
-  ["body","head",[0,0,0],[0,0,0]],
-  ["body","rightArm",[-4/16,0,0],[1/16,4/16,0]],
-  ["body","leftArm",[4/16,0,0],[-1/16,4/16,0]],
-  ["body","rightLeg",[-1.9/16,-12/16,0],[0,0,0]],
-  ["body","leftLeg",[1.9/16,-12/16,0],[0,0,0]]
+  ["body","head",[0,0,0],[0,0,0],.88],
+  ["body","rightArm",[-4/16,0,0],[1/16,4/16,0],2.35],
+  ["body","leftArm",[4/16,0,0],[-1/16,4/16,0],2.35],
+  ["body","rightLeg",[-1.9/16,-12/16,0],[0,0,0],1.9],
+  ["body","leftLeg",[1.9/16,-12/16,0],[0,0,0],1.9]
 ];
 const RAGDOLL_MASS={head:.8,body:2.4,rightArm:.62,leftArm:.62,rightLeg:.95,leftLeg:.95};
 const RAGDOLL_PART_CENTER={
@@ -2885,6 +3452,7 @@ const RAGDOLL_PART_CENTER={
   leftLeg:[0,-6/16,0]
 };
 const RAGDOLL_CONNECTED_PAIRS=new Set(RAGDOLL_JOINTS.map(([a,b])=>[a,b].sort().join(":")));
+const RAGDOLL_SPIN_LIMITS={head:4.8,body:5.8,rightArm:7.2,leftArm:7.2,rightLeg:6.2,leftLeg:6.2};
 
 function getAvatarHitboxes(avatar){
   if(!avatar?.parts)return [];
@@ -2896,7 +3464,7 @@ function getAvatarHitboxes(avatar){
     const bounds=new THREE.Box3();
     let found=false;
     part.traverse(object=>{
-      if(!object.isMesh||object.userData.hitboxPart!==key)return;
+      if(!object.isMesh||object.visible===false)return;
       object.updateWorldMatrix(true,false);
       const box=new THREE.Box3().setFromObject(object);
       if(!box.isEmpty()){
@@ -2973,8 +3541,11 @@ function collidesWithPlayersAt(x,y,z){
 
 function getPlayerHitMeshes(){
   const meshes=[];
-  for(const remote of remotePlayers.values()){
-    const avatar=remote.avatar;
+  const avatars=[
+    ...[...remotePlayers.values()].map(remote=>remote.avatar),
+    ...[...mobs.values()].map(mob=>mob.avatar)
+  ];
+  for(const avatar of avatars){
     if(!avatar?.root||avatar.root.visible===false)continue;
     avatar.root.updateWorldMatrix(true,true);
     for(const key of PART_KEYS){
@@ -2993,8 +3564,11 @@ function getPlayerHitMeshes(){
 
 function findAvatarRayBoxHit(ray,maxDistance){
   let best=null;
-  for(const remote of remotePlayers.values()){
-    const avatar=remote.avatar;
+  const avatars=[
+    ...[...remotePlayers.values()].map(remote=>remote.avatar),
+    ...[...mobs.values()].map(mob=>mob.avatar)
+  ];
+  for(const avatar of avatars){
     if(!avatar?.root||avatar.root.visible===false)continue;
     const hitboxes=getAvatarHitboxes(avatar);
     for(const hitbox of hitboxes){
@@ -3009,6 +3583,8 @@ function findAvatarRayBoxHit(ray,maxDistance){
           if(!mesh&&object.isMesh)mesh=object;
         });
         if(!mesh)continue;
+        mesh.userData.hitboxPart=hitbox.part;
+        mesh.userData.avatarRef=avatar;
         best={object:mesh,point,distance,face:null};
       }
     }
@@ -3036,7 +3612,7 @@ function clampVectorLength(vector,maxLength){
   return vector;
 }
 
-function createRagdollBodies(avatar,impulse,hitPoint){
+function createRagdollBodies(avatar,impulse,hitPoint,hitPart=null){
   avatar.root.updateWorldMatrix(true,true);
   const force=new THREE.Vector3().fromArray(impulse);
   const point=hitPoint?new THREE.Vector3().fromArray(hitPoint):null;
@@ -3061,8 +3637,19 @@ function createRagdollBodies(avatar,impulse,hitPoint){
   weightedCenter.multiplyScalar(1/Math.max(totalMass,.001));
 
   const impactPoint=point||weightedCenter.clone().add(new THREE.Vector3(0,.15,0));
-  const torque=new THREE.Vector3().subVectors(impactPoint,weightedCenter).cross(force);
-  const globalSpin=clampVectorLength(torque.multiplyScalar(1.0),10.5);
+  let nearestPart=PART_KEYS.includes(hitPart)?hitPart:null;
+  let nearestDistance=Infinity;
+  if(!nearestPart){
+    for(const key of PART_KEYS){
+      const distance=initial[key].center.distanceToSquared(impactPoint);
+      if(distance<nearestDistance){
+        nearestDistance=distance;
+        nearestPart=key;
+      }
+    }
+  }
+  const globalTorque=impactPoint.clone().sub(weightedCenter).cross(force);
+  const globalSpin=clampVectorLength(globalTorque.multiplyScalar(.48),4.8);
   const bodies={};
 
   for(const key of PART_KEYS){
@@ -3072,35 +3659,41 @@ function createRagdollBodies(avatar,impulse,hitPoint){
       const partScale=Math.abs(part.scale.getComponent(index)||1);
       const rootScale=Math.abs(avatar.root.scale.getComponent(index)||1);
       const raw=Math.abs(value*partScale*rootScale);
-      const skinSeamInset=(1/32)*partScale*rootScale;
+      const skinSeamInset=(1/128)*partScale*rootScale;
       return Math.max(.025,raw-skinSeamInset);
     });
     const offset=item.centerOffset;
     const lever=item.center.clone().sub(weightedCenter);
+    const contactArm=impactPoint.clone().sub(item.center);
     const impactDistance=item.center.distanceTo(impactPoint);
-    const localImpact=THREE.MathUtils.clamp(Math.exp(-impactDistance/.72),.08,1);
-    const velocity=force.clone().multiplyScalar(.48+.72*localImpact)
-      .add(globalSpin.clone().cross(lever).multiplyScalar(.55));
+    const proximity=THREE.MathUtils.clamp(Math.exp(-impactDistance/.56),.025,1);
+    const directHit=key===nearestPart;
+    const localWeight=directHit?1.35:proximity;
+    const velocity=force.clone().multiplyScalar(.52+.22*proximity)
+      .add(globalSpin.clone().cross(lever).multiplyScalar(.42))
+      .addScaledVector(force,.30*localWeight/Math.max(item.mass,.45));
+    const localTorque=contactArm.cross(force).multiplyScalar((directHit?.16:.095)*proximity/Math.max(item.mass,.45));
     const side=key.includes("right")?-1:key.includes("left")?1:0;
     const angularKick=new THREE.Vector3(
-      globalSpin.x+(key.includes("Arm")?side*3.0:key.includes("Leg")?-side*1.5:0),
-      globalSpin.y+(key==="head"?.45:0),
-      globalSpin.z+(key.includes("Arm")?-side*2.6:key.includes("Leg")?side*1.25:0)
+      globalSpin.x+localTorque.x+(key.includes("Arm")?side*.9:key.includes("Leg")?-side*.45:0),
+      globalSpin.y+localTorque.y+(key==="head"?.08:0),
+      globalSpin.z+localTorque.z+(key.includes("Arm")?-side*.75:key.includes("Leg")?side*.4:0)
     );
     bodies[key]={
       position:item.position.clone(),
       quaternion:item.quaternion.clone(),
       velocity,
-      angularVelocity:clampVectorLength(angularKick,15),
+      angularVelocity:clampVectorLength(angularKick,12),
       mass:item.mass,
       invMass:1/item.mass,
       halfSize:half,
       centerOffset:offset,
+      partKey:key,
       grounded:false
     };
   }
 
-  return {bodies,center:weightedCenter,hitPoint:impactPoint};
+  return {bodies,center:weightedCenter,hitPoint:impactPoint,hitPart:nearestPart};
 }
 
 function setAvatarPartWorldTransform(avatar,key,body){
@@ -3196,9 +3789,27 @@ function getRagdollJointAnchor(body,local){
   return point.applyQuaternion(body.quaternion).add(body.position);
 }
 
+function constrainRagdollJointRotation(a,b,joint){
+  if(!joint.restRelative||!Number.isFinite(joint.maxAngle))return;
+  const inverseA=a.quaternion.clone().invert();
+  const currentRelative=inverseA.multiply(b.quaternion).normalize();
+  const delta=joint.restRelative.clone().invert().multiply(currentRelative).normalize();
+  if(delta.w<0)delta.set(-delta.x,-delta.y,-delta.z,-delta.w);
+  const angle=2*Math.acos(THREE.MathUtils.clamp(delta.w,-1,1));
+  if(angle<=joint.maxAngle)return;
+  const axis=new THREE.Vector3(delta.x,delta.y,delta.z);
+  if(axis.lengthSq()<1e-8)return;
+  axis.normalize();
+  const limitedDelta=new THREE.Quaternion().setFromAxisAngle(axis,joint.maxAngle);
+  const limitedRelative=joint.restRelative.clone().multiply(limitedDelta);
+  const targetWorld=a.quaternion.clone().multiply(limitedRelative).normalize();
+  b.quaternion.slerp(targetWorld,.82).normalize();
+  b.angularVelocity.lerp(a.angularVelocity,.42);
+}
+
 function solveRagdollJoints(ragdoll,dt){
   const bodies=ragdoll.bodies;
-  for(let iteration=0;iteration<5;iteration++){
+  for(let iteration=0;iteration<7;iteration++){
     for(const joint of ragdoll.joints){
       const a=bodies[joint.a];
       const b=bodies[joint.b];
@@ -3206,11 +3817,12 @@ function solveRagdollJoints(ragdoll,dt){
       const anchorB=getRagdollJointAnchor(b,joint.anchorB);
       const error=anchorB.sub(anchorA);
       const distance=error.length();
-      if(distance<.0005)continue;
+      if(distance<.00035)continue;
       const inverseMass=a.invMass+b.invMass;
-      const correction=error.multiplyScalar(Math.min(distance,.12)*.16/Math.max(distance,.0001));
+      const correction=error.multiplyScalar(Math.min(distance,.18)*.56/Math.max(distance,.0001));
       a.position.addScaledVector(correction,a.invMass/Math.max(inverseMass,.001));
       b.position.addScaledVector(correction,-b.invMass/Math.max(inverseMass,.001));
+      constrainRagdollJointRotation(a,b,joint);
     }
   }
   for(const joint of ragdoll.joints){
@@ -3223,12 +3835,11 @@ function solveRagdollJoints(ragdoll,dt){
     const velocityA=a.velocity.clone().add(a.angularVelocity.clone().cross(offsetA));
     const velocityB=b.velocity.clone().add(b.angularVelocity.clone().cross(offsetB));
     const inverseMass=a.invMass+b.invMass;
-    const velocityCorrection=velocityB.sub(velocityA).multiplyScalar(.07/Math.max(inverseMass,.001));
+    const velocityCorrection=velocityB.sub(velocityA).multiplyScalar(.13/Math.max(inverseMass,.001));
     a.velocity.addScaledVector(velocityCorrection,a.invMass);
     b.velocity.addScaledVector(velocityCorrection,-b.invMass);
   }
 }
-
 function reflectRagdollBody(body,normal,restitution=.12,friction=.82,contactPoint=null){
   const normalSpeed=body.velocity.dot(normal);
   if(normalSpeed<0){
@@ -3247,9 +3858,6 @@ function reflectRagdollBody(body,normal,restitution=.12,friction=.82,contactPoin
 
 function resolveRagdollWorld(avatar,ragdoll){
   const bodies=ragdoll.bodies;
-  const worldMin=-32;
-  const worldMax=32;
-
   for(const key of PART_KEYS)bodies[key].grounded=false;
   for(let pass=0;pass<2;pass++){
     for(const key of PART_KEYS){
@@ -3268,27 +3876,7 @@ function resolveRagdollWorld(avatar,ragdoll){
         box=bodyAABB(body);
       }
 
-      if(box.min.x<worldMin){
-        body.position.x+=worldMin-box.min.x;
-        reflectRagdollBody(body,new THREE.Vector3(1,0,0),.12,.72);
-        box=bodyAABB(body);
-      }
-      if(box.max.x>worldMax){
-        body.position.x-=box.max.x-worldMax;
-        reflectRagdollBody(body,new THREE.Vector3(-1,0,0),.12,.72);
-        box=bodyAABB(body);
-      }
-      if(box.min.z<worldMin){
-        body.position.z+=worldMin-box.min.z;
-        reflectRagdollBody(body,new THREE.Vector3(0,0,1),.12,.72);
-        box=bodyAABB(body);
-      }
-      if(box.max.z>worldMax){
-        body.position.z-=box.max.z-worldMax;
-        reflectRagdollBody(body,new THREE.Vector3(0,0,-1),.12,.72);
-        box=bodyAABB(body);
-      }
-
+      
       for(const mesh of blockMeshList){
         if(!mesh?.userData?.solid)continue;
         if(Math.abs(mesh.position.x-body.position.x)>1.7||
@@ -3320,29 +3908,28 @@ function resolveRagdollSelfCollisions(avatar,ragdoll){
         const keyA=PART_KEYS[i];
         const keyB=PART_KEYS[j];
         const connected=RAGDOLL_CONNECTED_PAIRS.has([keyA,keyB].sort().join(":"));
+        if(connected)continue;
         const a=bodies[keyA];
         const b=bodies[keyB];
         const contact=intersectRagdollOBB(getRagdollOBB(a),getRagdollOBB(b));
         if(!contact)continue;
         const normal=contact.normal;
         const inverseMass=a.invMass+b.invMass;
-        const penetration=connected
-          ?Math.max(0,contact.penetration-.035)
-          :contact.penetration;
+        const penetration=contact.penetration;
         if(penetration<=.001)continue;
-        const correction=(penetration+.002)*(connected?.62:1);
+        const correction=(penetration+.001)*.62;
         a.position.addScaledVector(normal,correction*a.invMass/inverseMass);
         b.position.addScaledVector(normal,-correction*b.invMass/inverseMass);
         const relativeVelocity=a.velocity.clone().sub(b.velocity).dot(normal);
         if(relativeVelocity<0){
-          const impulse=-(connected?.42:1.08)*relativeVelocity/inverseMass;
+          const impulse=-.62*relativeVelocity/inverseMass;
           a.velocity.addScaledVector(normal,impulse*a.invMass);
           b.velocity.addScaledVector(normal,-impulse*b.invMass);
           const angularFactor=connected?.08:.18;
           a.angularVelocity.add(contact.point.clone().sub(a.position).cross(normal.clone().multiplyScalar(impulse*angularFactor)));
           b.angularVelocity.add(contact.point.clone().sub(b.position).cross(normal.clone().multiplyScalar(-impulse*angularFactor)));
-          clampVectorLength(a.angularVelocity,18);
-          clampVectorLength(b.angularVelocity,18);
+          clampVectorLength(a.angularVelocity,RAGDOLL_SPIN_LIMITS[keyA]||7);
+          clampVectorLength(b.angularVelocity,RAGDOLL_SPIN_LIMITS[keyB]||7);
         }
       }
     }
@@ -3376,7 +3963,7 @@ function applyRagdollRootPosition(avatar,ragdoll){
   }
 }
 
-function applyImpulseToRagdoll(avatar,impulse=[0,5,0],hitPoint=null){
+function applyImpulseToRagdoll(avatar,impulse=[0,5,0],hitPoint=null,hitPart=null){
   const ragdoll=avatar?.ragdoll;
   if(!ragdoll?.active)return false;
   const force=new THREE.Vector3(
@@ -3385,21 +3972,39 @@ function applyImpulseToRagdoll(avatar,impulse=[0,5,0],hitPoint=null){
     THREE.MathUtils.clamp(Number(impulse[2])||0,-24,24)
   );
   const point=hitPoint?new THREE.Vector3(...(Array.isArray(hitPoint)?hitPoint:hitPoint.toArray())):ragdoll.bodies.body.position.clone();
+  let nearestPart=PART_KEYS.includes(hitPart)?hitPart:null;
+  let nearestDistance=Infinity;
+  if(!nearestPart){
+    for(const key of PART_KEYS){
+      const body=ragdoll.bodies[key];
+      const center=body.position.clone().add(new THREE.Vector3(...body.centerOffset).applyQuaternion(body.quaternion));
+      const distance=center.distanceToSquared(point);
+      if(distance<nearestDistance){
+        nearestDistance=distance;
+        nearestPart=key;
+      }
+    }
+  }
   for(const key of PART_KEYS){
     const body=ragdoll.bodies[key];
     const center=body.position.clone().add(new THREE.Vector3(...body.centerOffset).applyQuaternion(body.quaternion));
-    const lever=center.clone().sub(point);
-    const weight=THREE.MathUtils.clamp(Math.exp(-lever.length()/.82),.12,1);
+    const contactArm=point.clone().sub(center);
+    const distance=contactArm.length();
+    const proximity=THREE.MathUtils.clamp(Math.exp(-distance/.62),.025,1);
+    const directHit=key===nearestPart;
+    const linearWeight=directHit?1.2:.10+.26*proximity;
     body.sleeping=false;
-    body.velocity.addScaledVector(force,(.18+.48*weight)*2.0/Math.max(body.mass,.35));
-    body.angularVelocity.addScaledVector(lever.clone().cross(force),.075/Math.max(body.mass,.35));
-    clampVectorLength(body.velocity,26);
-    clampVectorLength(body.angularVelocity,18);
+    body.velocity.addScaledVector(force,linearWeight/Math.max(body.mass,.4));
+    const angularWeight=(directHit?.42:.16)*proximity/Math.max(body.mass,.4);
+    body.angularVelocity.addScaledVector(contactArm.clone().cross(force),angularWeight);
+    clampVectorLength(body.velocity,28);
+    clampVectorLength(body.angularVelocity,RAGDOLL_SPIN_LIMITS[key]||7);
   }
   ragdoll.sleeping=false;
   ragdoll.quietTime=0;
   ragdoll.groundedTime=0;
   ragdoll.hitPoint=point;
+  ragdoll.hitPart=nearestPart;
   if(avatar===localAvatar){
     state.ragdollNetworkTime=0;
     syncPlayer(true);
@@ -3407,24 +4012,32 @@ function applyImpulseToRagdoll(avatar,impulse=[0,5,0],hitPoint=null){
   return true;
 }
 
-function startRagdoll(avatar,impulse=[0,5,0],hitPoint=null){
+function startRagdoll(avatar,impulse=[0,5,0],hitPoint=null,hitPart=null){
   if(!avatar)return false;
-  if(avatar.ragdoll?.active)return applyImpulseToRagdoll(avatar,impulse,hitPoint);
+  const wasAlreadyRagdolling=!!avatar.ragdoll?.active;
   const force=Array.isArray(impulse)?impulse:[0,5,0];
   const safeForce=force.slice(0,3).map(value=>THREE.MathUtils.clamp(Number(value)||0,-24,24));
   while(safeForce.length<3)safeForce.push(0);
   const point=Array.isArray(hitPoint)?hitPoint.slice(0,3):hitPoint?.toArray?.()||null;
+  if(wasAlreadyRagdolling){
+    applyImpulseToRagdoll(avatar,safeForce,point,hitPart);
+    avatar.ragdoll.age=0;
+    avatar.ragdoll.wakeRequested=false;
+    return true;
+  }
   avatar.root.updateMatrixWorld(true);
   const rootWorldPosition=avatar.root.getWorldPosition(new THREE.Vector3());
   const torsoWorldPosition=avatar.parts.body.getWorldPosition(new THREE.Vector3());
   const rootQuaternion=avatar.root.getWorldQuaternion(new THREE.Quaternion());
   const rootOffsetLocal=torsoWorldPosition.sub(rootWorldPosition).applyQuaternion(rootQuaternion.invert());
-  const physical=createRagdollBodies(avatar,safeForce,point);
-  const scaledJoints=RAGDOLL_JOINTS.map(([a,b,anchorA,anchorB])=>({
+  const physical=createRagdollBodies(avatar,safeForce,point,hitPart);
+  const scaledJoints=RAGDOLL_JOINTS.map(([a,b,anchorA,anchorB,maxAngle])=>({
     a,
     b,
     anchorA:new THREE.Vector3(...anchorA).multiply(avatar.parts[a].scale).multiply(avatar.root.scale),
-    anchorB:new THREE.Vector3(...anchorB).multiply(avatar.parts[b].scale).multiply(avatar.root.scale)
+    anchorB:new THREE.Vector3(...anchorB).multiply(avatar.parts[b].scale).multiply(avatar.root.scale),
+    maxAngle,
+    restRelative:physical.bodies[a].quaternion.clone().invert().multiply(physical.bodies[b].quaternion).normalize()
   }));
   avatar.ragdoll={
     active:true,
@@ -3456,6 +4069,24 @@ function startRagdoll(avatar,impulse=[0,5,0],hitPoint=null){
     syncPlayer(true);
   }
   return true;
+}
+
+function findClearMobGroundPosition(originX,originZ){
+  const candidates=[[originX,originZ]];
+  for(let ring=1;ring<=10;ring++){
+    const radius=ring*.38;
+    const count=Math.max(10,Math.ceil(Math.PI*2*radius/.42));
+    for(let index=0;index<count;index++){
+      const angle=index/count*Math.PI*2;
+      candidates.push([originX+Math.cos(angle)*radius,originZ+Math.sin(angle)*radius]);
+    }
+  }
+  for(const [x,z] of candidates){
+    if(x<-31.2||x>31.2||z<-31.2||z>31.2)continue;
+    if(!collidesAt(x,0,z))return {x,y:0,z};
+  }
+  const spawn=findClearPlayerSpawn();
+  return {x:spawn.x,y:0,z:spawn.z};
 }
 
 function endRagdoll(avatar,send=true,jump=false){
@@ -3506,6 +4137,41 @@ function endRagdoll(avatar,send=true,jump=false){
     if(jump)keys.delete("Space");
     if(send)syncPlayer(true);
     toast(jump?"ジャンプしてラグドールから復帰しました":"ラグドールを解除しました");
+  }else if(ragdoll.mob&&typeof avatar.uid==="string"&&avatar.uid.startsWith("mob:")){
+    const mob=mobs.get(avatar.uid.slice(4));
+    const torso=ragdoll.bodies?.body;
+    const originX=torso?.position.x??avatar.root.position.x;
+    const originZ=torso?.position.z??avatar.root.position.z;
+    const safe=findClearMobGroundPosition(originX,originZ);
+    const yaw=mob?.yaw??avatar.root.rotation.y;
+
+    avatar.ragdoll=null;
+    avatar.root.position.set(safe.x,0,safe.z);
+    avatar.root.rotation.set(0,yaw,0);
+    if(avatar.upperBody){
+      avatar.upperBody.position.set(0,24/16,0);
+      avatar.upperBody.rotation.set(0,0,0);
+    }
+    applyPoseTransforms(avatar);
+    setAvatarLook(avatar,yaw,yaw,0);
+    avatar.root.visible=true;
+
+    if(mob){
+      mob.x=safe.x;
+      mob.y=0;
+      mob.z=safe.z;
+      mob.targetX=safe.x;
+      mob.targetY=0;
+      mob.targetZ=safe.z;
+      mob.moving=0;
+      mob.ragdollWakeAt=0;
+      mob.lastNetworkTime=0;
+      mob.lastNetworkX=NaN;
+      mob.lastNetworkZ=NaN;
+      if(mob.owner===state.uid&&mob.ref){
+        update(mob.ref,{x:Number(safe.x.toFixed(3)),y:0,z:Number(safe.z.toFixed(3)),yaw:Number(yaw.toFixed(3))}).catch(error=>console.warn("Mob wake sync failed",mob.id,error));
+      }
+    }
   }else{
     const body=ragdoll.bodies?.body;
     if(body){
@@ -3529,12 +4195,11 @@ function endRagdoll(avatar,send=true,jump=false){
     avatar.root.visible=true;
   }
 }
-
 function applyRemoteRagdollData(remote,data){
   if(!remote?.avatar)return;
   if(data?.active){
     const velocity=Array.isArray(data.velocity)?data.velocity:[0,4,0];
-    if(!remote.avatar.ragdoll?.active)startRagdoll(remote.avatar,velocity,data.hitPoint||null);
+    if(!remote.avatar.ragdoll?.active)startRagdoll(remote.avatar,velocity,data.hitPoint||null,data.hitPart||null);
     remote.avatar.ragdoll.local=false;
     remote.avatar.ragdoll.remote=true;
     remote.ragdollData=data;
@@ -3564,14 +4229,29 @@ function processRemoteHitEvent(remote,event){
     remote.lastHitEventId=event.id;
     return;
   }
-  if(event.kind==="bat")remote.avatar.batSwingUntil=Math.max(remote.avatar.batSwingUntil,performance.now()+520);
+  remote.lastHitEventId=event.id;
+  if(event.kind==="bat"&&remote.avatar){
+    remote.avatar.batSwingUntil=Math.max(remote.avatar.batSwingUntil,performance.now()+520);
+  }
+  if(event.kind==="tnt"&&Array.isArray(event.center)&&event.center.length>=3){
+    spawnExplosionVisual(new THREE.Vector3(...event.center));
+  }
+  if(Array.isArray(event.targets)){
+    for(const entry of event.targets){
+      if(!entry||typeof entry.uid!=="string")continue;
+      const target=entry.uid===state.uid?localAvatar:remotePlayers.get(entry.uid)?.avatar;
+      if(!target)continue;
+      const impulse=Array.isArray(entry.impulse)?entry.impulse:[0,5,0];
+      startRagdoll(target,impulse,entry.hitPoint||null,entry.hitPart||null);
+    }
+    return;
+  }
   const targetUid=String(event.target||"");
   if(!targetUid)return;
   const target=targetUid===state.uid?localAvatar:remotePlayers.get(targetUid)?.avatar;
   if(!target)return;
-  remote.lastHitEventId=event.id;
   const impulse=Array.isArray(event.impulse)?event.impulse:[0,5,0];
-  startRagdoll(target,impulse,event.hitPoint||null);
+  startRagdoll(target,impulse,event.hitPoint||null,event.hitPart||null);
 }
 
 async function attackPlayerWithBat(){
@@ -3583,20 +4263,15 @@ async function attackPlayerWithBat(){
   if(localAvatar)localAvatar.batSwingUntil=state.batSwingUntil;
   syncPlayer(true);
 
-  if(remotePlayers.size===0){
-    if(!playersSnapshotReady){
-      toast("プレイヤー一覧を同期中です。少し待ってからもう一度攻撃してください");
-    }else if(playersSnapshotCount>0){
-      toast(`オンライン相手 ${playersSnapshotCount} 人のモデル読み込みに失敗しています${remotePlayerLoadError?`: ${remotePlayerLoadError}`:""}`);
-    }else{
-      toast("オンラインの相手がいません");
-    }
+  const attackTargetCount=remotePlayers.size+mobs.size;
+  if(attackTargetCount===0){
+    toast("攻撃できるプレイヤーやモブが近くにいません");
     return true;
   }
 
   raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
   raycaster.near=0;
-  raycaster.far=4.2;
+  raycaster.far=5.2;
   const meshes=getPlayerHitMeshes();
   let hit=null;
   if(meshes.length){
@@ -3604,21 +4279,17 @@ async function attackPlayerWithBat(){
       item.object.userData.hitboxPart&&item.object.visible!==false
     )||null;
   }
-  if(!hit)hit=findAvatarRayBoxHit(raycaster.ray,4.2);
+  if(!hit)hit=findAvatarRayBoxHit(raycaster.ray,5.2);
 
   const blockHit=raycaster.intersectObjects(blockMeshList,false)[0];
   if(!hit||blockHit&&blockHit.distance<hit.distance){
-    if(remotePlayers.size===0){
-      toast(`オンラインの相手を読み込めていません（読込0人）${remotePlayerLoadError?`: ${remotePlayerLoadError}`:""}`);
-    }else{
-      toast(`プレイヤーは${remotePlayers.size}人読み込み済みですが、照準内にいません`);
-    }
+    toast("照準の先にプレイヤーまたはモブがいません");
     return true;
   }
 
   const targetAvatar=findAvatarForMesh(hit.object);
   if(!targetAvatar||targetAvatar.uid===state.uid){
-    toast("攻撃対象のプレイヤー情報が不完全です");
+    toast("攻撃対象を認識できませんでした");
     return true;
   }
 
@@ -3631,8 +4302,36 @@ async function attackPlayerWithBat(){
   const vertical=THREE.MathUtils.clamp(4.6+lever.y*4.2+direction.y*2.5,-1.8,10.5);
   const horizontal=10.8+THREE.MathUtils.clamp(Math.hypot(lever.x,lever.z)*2.2,0,2.2);
   const impulse=[knockDirection.x*horizontal,vertical,knockDirection.z*horizontal];
+  const hitPart=PART_KEYS.includes(hit.object?.userData?.hitboxPart)?hit.object.userData.hitboxPart:null;
+  const mobId=typeof targetAvatar.uid==="string"&&targetAvatar.uid.startsWith("mob:")?targetAvatar.uid.slice(4):null;
+  if(mobId){
+    const mob=mobs.get(mobId);
+    if(!mob){
+      toast("モブ情報を読み込めませんでした");
+      return true;
+    }
+    const hitId=createHitId();
+    const hitRecord={
+      attacker:state.uid,
+      impulse:impulse.map(value=>Number(value.toFixed(4))),
+      hitPoint:contact.toArray().map(value=>Number(value.toFixed(4))),
+      hitPart:hitPart||"",
+      at:Date.now()
+    };
+    if(!(mob.lastProcessedHitIds instanceof Set))mob.lastProcessedHitIds=new Set();
+    mob.lastProcessedHitIds.add(hitId);
+    startMobRagdoll(mob,hitRecord);
+    const hitRef=ref(state.db,`${WORLD_PATH}/mobs/${mob.id}/hits/${hitId}`);
+    set(hitRef,hitRecord).catch(error=>{
+      console.error("Mob hit sync failed",mob.id,error);
+      toast(`モブへの攻撃同期失敗: ${error?.code||error?.message||"Firebaseルールを確認してください"}`);
+    });
+    toast(`${mob.name}をバットで殴った！10秒後に起き上がる`);
+    return true;
+  }
+
   publishHitEvent(targetAvatar.uid,impulse,"bat",contact);
-  startRagdoll(targetAvatar,impulse,contact);
+  startRagdoll(targetAvatar,impulse,contact,hitPart);
   syncPlayer(true);
   toast(`${targetAvatar.tag?.ctx?"プレイヤー":"相手"}をバットで攻撃しました`);
   return true;
@@ -3648,6 +4347,12 @@ function findAvatarForMesh(mesh){
 }
 
 function performPrimaryAction(){
+  const aimedBlock=getTargetHit();
+  const aimedCell=aimedBlock?.object?.userData?.cell;
+  if(aimedCell?.type==="tnt"){
+    detonateTnt(aimedCell);
+    return true;
+  }
   if(state.selectedBlock==="bat")return attackPlayerWithBat();
   breakBlock();
   return true;
@@ -3744,7 +4449,8 @@ function integrateRagdollBody(body,dt){
   if(body.sleeping)return;
   body.velocity.y-=RAGDOLL_GRAVITY*dt;
   body.velocity.multiplyScalar(Math.exp(-1.15*dt));
-  body.angularVelocity.multiplyScalar(Math.exp(-.72*dt));
+  body.angularVelocity.multiplyScalar(Math.exp(-1.05*dt));
+  clampVectorLength(body.angularVelocity,RAGDOLL_SPIN_LIMITS[body.partKey]||7);
   body.position.addScaledVector(body.velocity,dt);
   const angularSpeed=body.angularVelocity.length();
   if(angularSpeed>.0001){
@@ -3769,7 +4475,7 @@ function updateRagdollAvatar(avatar,dt){
   const ragdoll=avatar?.ragdoll;
   if(!ragdoll?.active||!ragdoll.local)return;
   ragdoll.age+=dt;
-  if(keys.has("Space"))ragdoll.wakeRequested=true;
+  if(avatar===localAvatar&&keys.has("Space"))ragdoll.wakeRequested=true;
 
   if(!ragdoll.sleeping){
     const stepCount=Math.max(1,Math.min(4,Math.ceil(dt/(1/60))));
@@ -3813,7 +4519,7 @@ function updateRagdollAvatar(avatar,dt){
   applyRagdollRootPosition(avatar,ragdoll);
   syncRagdollTransforms(avatar,ragdoll);
   checkRagdollPlayerCollisions(avatar);
-  if(ragdoll.wakeRequested&&grounded){
+  if(avatar===localAvatar&&ragdoll.wakeRequested&&grounded){
     endRagdoll(avatar,true,true);
     return;
   }
@@ -4011,6 +4717,7 @@ async function connectFirebase(){
     refs.chat=ref(state.db,`${WORLD_PATH}/chat`);
     refs.skins=ref(state.db,`${WORLD_PATH}/skins`);
     refs.customBlocks=ref(state.db,`${WORLD_PATH}/customBlocks`);
+    refs.mobs=ref(state.db,`${WORLD_PATH}/mobs`);
 
     refs.player=ref(state.db,`${WORLD_PATH}/players/${state.uid}`);
     refs.skin=ref(state.db,`${WORLD_PATH}/skins/${state.uid}`);
@@ -4105,6 +4812,7 @@ async function startGame(){
   state.blockStreamCenterZ=null;
 
   startBlockSync();
+  startMobSync();
   makeLocalAvatar();
   const spawn=findClearPlayerSpawn();
   player.x=spawn.x;
@@ -4608,6 +5316,180 @@ function getPlacementCell(hit){
   };
 }
 
+function spawnExplosionVisual(position){
+  if(!scene)return;
+  const mesh=new THREE.Mesh(
+    new THREE.SphereGeometry(.5,12,8),
+    new THREE.MeshBasicMaterial({color:0xff8b35,transparent:true,opacity:.82,depthWrite:false})
+  );
+  mesh.position.copy(position);
+  mesh.scale.setScalar(.3);
+  scene.add(mesh);
+  explosionEffects.push({mesh,age:0,duration:.62,kind:"explosion"});
+}
+
+function spawnTntFuseVisual(position){
+  if(!scene)return;
+  const mesh=new THREE.Mesh(
+    new THREE.SphereGeometry(.18,8,6),
+    new THREE.MeshBasicMaterial({color:0xff3b25,transparent:true,opacity:.9,depthWrite:false})
+  );
+  mesh.position.copy(position).add(new THREE.Vector3(0,.18,0));
+  scene.add(mesh);
+  explosionEffects.push({mesh,age:0,duration:1.55,kind:"fuse"});
+}
+
+function updateExplosionEffects(dt){
+  for(let index=explosionEffects.length-1;index>=0;index--){
+    const effect=explosionEffects[index];
+    effect.age+=dt;
+    const progress=THREE.MathUtils.clamp(effect.age/effect.duration,0,1);
+    if(effect.kind==="fuse"){
+      const pulse=.5+.5*Math.sin(effect.age*27);
+      effect.mesh.scale.setScalar(.8+pulse*.45);
+      effect.mesh.material.opacity=.24+pulse*.72;
+      effect.mesh.material.color.setHex(pulse>.5?0xffffff:0xff3b25);
+    }else{
+      const scale=.25+progress*8.2;
+      effect.mesh.scale.setScalar(scale);
+      effect.mesh.material.opacity=(1-progress)*.78;
+    }
+    if(progress>=1){
+      scene.remove(effect.mesh);
+      effect.mesh.geometry.dispose();
+      effect.mesh.material.dispose();
+      explosionEffects.splice(index,1);
+    }
+  }
+}
+
+function makeBlastImpulse(center,targetPosition,radius=5.6){
+  const delta=targetPosition.clone().sub(center);
+  const distance=delta.length();
+  if(distance>radius)return null;
+  if(distance<.001)delta.set(0,1,0);
+  else delta.normalize();
+  const strength=5.5+18.5*Math.pow(1-distance/radius,1.15);
+  const upward=Math.max(4.5,delta.y*strength+strength*.58);
+  return [
+    Number((delta.x*strength).toFixed(4)),
+    Number(upward.toFixed(4)),
+    Number((delta.z*strength).toFixed(4))
+  ];
+}
+
+async function detonateTnt(cell){
+  if(!cell||!state.uid||!state.db)return;
+  const key=cellKey(cell.x,cell.z,cell.y);
+  if(blockOperations.has(key))return;
+  blockOperations.add(key);
+  const blockRef=ref(state.db,`${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`);
+  try{
+    const result=await runTransaction(blockRef,current=>{
+      if(current&&current.t==="tnt")return null;
+      return;
+    },{applyLocally:false});
+    if(!result.committed){
+      blockOperations.delete(key);
+      toast("TNTは既に起爆されています");
+      return;
+    }
+    const center=new THREE.Vector3(worldX(cell.x),cell.y-.5,worldZ(cell.z));
+    removeBlockMesh(cell.x,cell.z,cell.y);
+    spawnTntFuseVisual(center);
+    toast("TNTに火がついた！");
+    setTimeout(()=>{
+      triggerTntExplosion(center,cell).catch(error=>{
+        console.error("TNT explosion failed",error);
+        toast("TNTの爆発処理に失敗しました");
+      }).finally(()=>blockOperations.delete(key));
+    },1550);
+  }catch(error){
+    console.error("TNT ignition failed",error);
+    toast(`TNT起爆失敗: ${error?.code||error?.message||"Firebaseエラー"}`);
+    blockOperations.delete(key);
+  }
+}
+
+async function triggerTntExplosion(center,sourceCell){
+  spawnExplosionVisual(center);
+  const blockRadius=3.55;
+  const blockTasks=[];
+  for(const mesh of [...blockMeshList]){
+    const cell=mesh?.userData?.cell;
+    if(!cell||cell.type==="tnt"&&cell.x===sourceCell.x&&cell.y===sourceCell.y&&cell.z===sourceCell.z)continue;
+    if(isProtected(cell.x,cell.z))continue;
+    const blockCenter=mesh.position;
+    const distance=blockCenter.distanceTo(center);
+    if(distance>blockRadius)continue;
+    const blockKey=cellKey(cell.x,cell.z,cell.y);
+    if(blockOperations.has(blockKey))continue;
+    blockOperations.add(blockKey);
+    const blockRef=ref(state.db,`${WORLD_PATH}/blocks/${cell.x}/${cell.z}/${cell.y}`);
+    blockTasks.push(remove(blockRef).then(()=>removeBlockMesh(cell.x,cell.z,cell.y)).catch(error=>{
+      console.warn("TNT block damage failed",cell,error);
+    }).finally(()=>blockOperations.delete(blockKey)));
+  }
+
+  const playerHits=[];
+  const allPlayerAvatars=[];
+  if(localAvatar&&state.uid){
+    allPlayerAvatars.push({uid:state.uid,avatar:localAvatar});
+  }
+  for(const remote of remotePlayers.values()){
+    if(remote?.id&&remote.avatar)allPlayerAvatars.push({uid:remote.id,avatar:remote.avatar});
+  }
+  for(const entry of allPlayerAvatars){
+    const root=entry.avatar.root;
+    const targetPosition=root.position.clone().add(new THREE.Vector3(0,.9,0));
+    const impulse=makeBlastImpulse(center,targetPosition,5.8);
+    if(!impulse)continue;
+    const hitPoint=root.position.clone().add(new THREE.Vector3(0,.58,0));
+    const hit={uid:entry.uid,impulse,hitPoint:hitPoint.toArray(),hitPart:"body"};
+    playerHits.push(hit);
+    startRagdoll(entry.avatar,impulse,hitPoint,"body");
+  }
+
+  if(playerHits.length){
+    state.hitEvent={
+      id:createHitId(),
+      target:"",
+      targets:playerHits,
+      center:center.toArray(),
+      kind:"tnt",
+      at:Date.now()
+    };
+    syncPlayer(true);
+  }
+
+  const mobTasks=[];
+  for(const mob of mobs.values()){
+    if(!mob.avatar?.root)continue;
+    const targetPosition=mob.avatar.root.position.clone().add(new THREE.Vector3(0,.9,0));
+    const impulse=makeBlastImpulse(center,targetPosition,5.8);
+    if(!impulse)continue;
+    const hitPoint=mob.avatar.root.position.clone().add(new THREE.Vector3(0,.58,0));
+    const hitId=createHitId();
+    const hitRecord={
+      attacker:state.uid,
+      impulse,
+      hitPoint:hitPoint.toArray().map(value=>Number(value.toFixed(4))),
+      hitPart:"body",
+      at:Date.now()
+    };
+    if(!(mob.lastProcessedHitIds instanceof Set))mob.lastProcessedHitIds=new Set();
+    mob.lastProcessedHitIds.add(hitId);
+    startMobRagdoll(mob,hitRecord);
+    const hitRef=ref(state.db,`${WORLD_PATH}/mobs/${mob.id}/hits/${hitId}`);
+    mobTasks.push(set(hitRef,hitRecord).catch(error=>{
+      console.error("TNT mob damage sync failed",mob.id,error);
+    }));
+  }
+
+  await Promise.allSettled([...blockTasks,...mobTasks]);
+  toast("TNTが爆発した！ブロックとプレイヤー、モブに爆風が当たった");
+}
+
 async function breakBlock(){
   const hit=getTargetHit();
   if(!hit||hit.object.userData.ground)return;
@@ -4617,6 +5499,11 @@ async function breakBlock(){
 
   if(isProtected(cell.x,cell.z)){
     toast("スポーン地点周辺は保護されています");
+    return;
+  }
+
+  if(cell.type==="tnt"){
+    await detonateTnt(cell);
     return;
   }
 
@@ -5069,6 +5956,7 @@ async function leaveWorld(){
   state.chatOpen=false;
   state.inventoryOpen=false;
   state.poseMode=false;
+  stopMobSync();
   keys.clear();
   state.touchMoveX=0;
   state.touchMoveY=0;
@@ -6510,6 +7398,7 @@ function animate(now){
     updateFirstPersonAnimation();
     updateCamera();
     updateRemotePlayers(dt);
+    updateMobs(dt);
     if(localAvatar?.ragdoll?.active&&firstPersonHands)firstPersonHands.visible=false;
     updateAllChatBubbles(now);
     syncPlayer();
@@ -6522,6 +7411,7 @@ function animate(now){
     updateAllChatBubbles(now);
   }
 
+  updateExplosionEffects(dt);
   renderer.render(scene,camera);
 }
 
